@@ -6,6 +6,9 @@ using OpenQA.Selenium;
 
 namespace Msal_Selenium.Msal.Services
 {
+    /// <summary>
+    /// Provides authentication services using MSAL and Selenium for automated browser-based login flows.
+    /// </summary>
     public class MsalAuthenticator
     {
 
@@ -15,6 +18,10 @@ namespace Msal_Selenium.Msal.Services
         private readonly string _keyVaultUrl;
         private readonly string _tenantId;
         private readonly string[] _scopes;
+        private readonly HttpClient _httpClient;
+
+        //TODO! add configurable timeout for the HttpClient
+        //TODO! add configurable names for the session storage keys
 
         /// <summary>
         /// Authority header for the Microsoft Identity platform.
@@ -30,17 +37,43 @@ namespace Msal_Selenium.Msal.Services
         private bool UseKeyVault => !string.IsNullOrEmpty(_keyVaultUrl) && !string.IsNullOrEmpty(_keyVaultClientId);
         private string TokenUrl => $"{Authority}/oauth2/v2.0/token";
 
-        public MsalAuthenticator(MsalConfig config)
+        /// <summary>
+        /// Initializes a new instance of the <see cref="MsalAuthenticator"/> class with the specified MSAL configuration.
+        /// </summary>
+        /// <param name="config">The MSAL configuration containing client ID, client secret, tenant ID, scopes, and optional Key Vault settings.</param>
+        /// <param name="client">The HTTP client used for making requests to the MSAL service.</param>
+        public MsalAuthenticator(HttpClient client, MsalConfig config)
         {
             _ = config ?? throw new ArgumentNullException(nameof(config));
+            _httpClient = client ?? throw new ArgumentNullException(nameof(client));
             // msal config will throw ArgumentNullException if any of the required properties are null
-            _clientId = config.ClientId;
-            _clientSecret = config.ClientSecret;
-            _tenantId = config.TenantId;
             _scopes = config.Scopes;
             _keyVaultClientId = config.KeyVaultClientId ?? string.Empty;
             _keyVaultUrl = config.KeyVaultUrl ?? string.Empty;
+
+            //TODO! set up KV in constructor to pull values for configs 
+            // if (UseKeyVault)
+            // {
+            //     InitializeKeyVault();
+            // }
+
+            _clientId = config.ClientId;
+            _clientSecret = config.ClientSecret;
+            _tenantId = config.TenantId;
         }
+
+        // private void InitializeKeyVault(IConfigurationBuilder configurationBuilder)
+        // {
+        //     //TODO! implement Key Vault initialization logic here if needed
+        //     // This could include setting up authentication to Key Vault, retrieving secrets, adding all the necessary configs
+        //     Uri vaultUri = new(_keyVaultUrl);
+        //     DefaultAzureCredentialOptions credentialOptions = new()
+        //     {
+        //         ManagedIdentityClientId = _keyVaultClientId
+        //     };
+        //     configurationBuilder.AddAzureKeyVault(vaultUri, new DefaultAzureCredential(credentialOptions));
+
+        // }
 
         /// <summary>
         /// Authenticates multiple users using the provided web driver and user dictionary, returning a dictionary of user sessions.
@@ -73,10 +106,11 @@ namespace Msal_Selenium.Msal.Services
 
             var tasks = userDictionary.Select(async userDictionaryItem =>
             {
-                VerifyUsernameIsKeyAndPasswordIsValue(userDictionaryItem);
-                using HttpClient client = new();
-                MsalSession session = await GetMsalSessionAsync(client, userDictionaryItem.Key, userDictionaryItem.Value);
-                return new KeyValuePair<string, MsalSession>(userDictionaryItem.Key, session);
+                string username = userDictionaryItem.Key;
+                string password = userDictionaryItem.Value;
+                CheckUsernameAndPassword(username, password);
+                MsalSession session = await GetMsalSessionAsync(username, password);
+                return new KeyValuePair<string, MsalSession>(username, session);
             });
 
             var results = await Task.WhenAll(tasks);
@@ -109,12 +143,42 @@ namespace Msal_Selenium.Msal.Services
             SetSessionStorageItem(driver, "seleniumRefreshTokenKey", session.RefreshTokenEntity);
         }
 
-        private async Task<MsalSession> GetMsalSessionAsync(HttpClient client, string username, string password)
+        /// <summary>
+        /// This method is for testing the connection to the MSAL service.
+        /// </summary>
+        /// <param name="username"></param>
+        /// <param name="password"></param>
+        /// <param name="returnSession">optional flag to return the session</param>
+        /// <returns></returns>
+        public string TestConnection(string username, string password, bool returnSession = false)
         {
-            ArgumentNullException.ThrowIfNull(client);
-            ArgumentNullException.ThrowIfNull(username);
-            ArgumentNullException.ThrowIfNull(password);
-            MsalToken token = await GetMsalTokenAsync(client, username, password);
+            CheckUsernameAndPassword(username, password);
+
+            if (returnSession)
+            {
+                MsalSession session = GetMsalSessionAsync(username, password).GetAwaiter().GetResult();
+                return JsonConvert.SerializeObject(session, new JsonSerializerSettings
+                {
+                    ContractResolver = new CamelCasePropertyNamesContractResolver(),
+                    NullValueHandling = NullValueHandling.Ignore
+                });
+            }
+            // It does not return a session but checks if the credentials are valid.
+            _ = GetMsalTokenAsync(username, password).GetAwaiter().GetResult();
+            return "Connection successful.";
+        }
+
+        /// <summary>
+        /// Retrieves an MSAL session asynchronously using the provided username and password.
+        /// </summary>
+        /// <param name="username"></param>
+        /// <param name="password"></param>
+        /// <returns></returns>
+        private async Task<MsalSession> GetMsalSessionAsync(string username, string password)
+        {
+            ArgumentNullException.ThrowIfNull(_httpClient);
+            CheckUsernameAndPassword(username, password);
+            MsalToken token = await GetMsalTokenAsync(username, password);
 
             MsalSession session = ParseMsalToken(token);
 
@@ -169,7 +233,7 @@ namespace Msal_Selenium.Msal.Services
         }
 
         //TODO make a way to test this in a console app
-        private async Task<MsalToken> GetMsalTokenAsync(HttpClient client, string username, string password)
+        private async Task<MsalToken> GetMsalTokenAsync(string username, string password)
         {
             var headers = new Dictionary<string, string>
             {
@@ -184,12 +248,12 @@ namespace Msal_Selenium.Msal.Services
             {
                 Content = new FormUrlEncodedContent(headers)
             };
-            if (client.Timeout == TimeSpan.Zero)
+            if (_httpClient.Timeout == TimeSpan.Zero)
             {
-                client.Timeout = TimeSpan.FromSeconds(30); // Set a default timeout if not specified //TODO: make this configurable
+                _httpClient.Timeout = TimeSpan.FromSeconds(30); // Set a default timeout if not specified //TODO: make this configurable
             }
 
-            HttpResponseMessage response = await client.SendAsync(request);
+            HttpResponseMessage response = await _httpClient.SendAsync(request);
             response.EnsureSuccessStatusCode();
 
             string jsonResponse = await response.Content.ReadAsStringAsync();
@@ -203,14 +267,12 @@ namespace Msal_Selenium.Msal.Services
             return JsonConvert.DeserializeObject<MsalToken>(jsonResponse) ?? throw new InvalidOperationException("Failed to deserialize MsalToken from response.");
         }
 
-
-
         /// <summary>
         /// Sets a session storage item in the browser using JavaScript.
         /// </summary>
         /// <param name="driver"></param>
         /// <param name="key"></param>
-        /// <param name="value"></param> <summary>
+        /// <param name="value"></param>
         private static void SetSessionStorageItem(IWebDriver driver, string key, object value)
         {
             string json = JsonConvert.SerializeObject(value, new JsonSerializerSettings
@@ -225,23 +287,28 @@ namespace Msal_Selenium.Msal.Services
         }
 
         /// <summary>
-        /// Checks the userDictionaryItem to ensure the username is the key and password is the value.
-        /// Throws an exception if the username does not contain '@' or if the password is null or empty.
-        /// This is to ensure that the userDictionaryItem is in the correct format for MSAL authentication
+        /// Helper method to check if the username and password are valid.
+        /// Currently checks if username contains '@' and if password is not null or empty.
         /// </summary>
-        /// <param name="userDictionaryItem"></param>
-        /// <returns></returns>
-        private static bool VerifyUsernameIsKeyAndPasswordIsValue(KeyValuePair<string, string> userDictionaryItem)
+        /// <param name="username"></param>
+        /// <param name="password"></param>
+        private static void CheckUsernameAndPassword(string username, string password)
         {
-            if (!userDictionaryItem.Key.Contains('@', StringComparison.OrdinalIgnoreCase))
+            ArgumentNullException.ThrowIfNull(username);
+            ArgumentNullException.ThrowIfNull(password);
+
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
             {
-                throw new ArgumentException("Username must contain '@' character.");
+                throw new ArgumentException("Username and password cannot be null or empty.");
             }
-            if (string.IsNullOrWhiteSpace(userDictionaryItem.Value))
+            if (!username.Contains('@', StringComparison.OrdinalIgnoreCase))
+            {
+                throw new ArgumentException("Username must contain '@' character., username provided was: " + username);
+            }
+            if (string.IsNullOrWhiteSpace(password))
             {
                 throw new ArgumentException("Password cannot be null or empty.");
             }
-            return true;
         }
     }
 }
