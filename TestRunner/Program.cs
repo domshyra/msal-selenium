@@ -24,15 +24,7 @@ class Program
         {
             Console.WriteLine($"{kvp.Key}: {kvp.Value}");
         }
-        var scopes = configBuilder["MsalConfig:Scopes"]?.Split(',').Select(s => s.Trim()).ToArray() ?? [];
-        var msalConfig = new MsalConfig(
-            clientId: configBuilder["MsalConfig:ClientId"]!,
-            clientSecret: configBuilder["MsalConfig:ClientSecret"]!,
-            tenantId: configBuilder["MsalConfig:TenantId"]!,
-            scopes: scopes,
-            keyVaultClientId: configBuilder["MsalConfig:KeyVaultClientId"],
-            keyVaultUrl: configBuilder["MsalConfig:KeyVaultUrl"]
-        );
+        var msalConfig = configBuilder.GetSection("MsalConfig").Get<MsalConfig>();
 
         Console.WriteLine("Hello, World!");
 
