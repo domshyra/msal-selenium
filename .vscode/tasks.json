@@ -1,0 +1,27 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "build",
+			"command": "dotnet",
+			"type": "process",
+			"args": ["build", "${workspaceFolder}/TestRunner/TestRunner.csproj"],
+			"problemMatcher": "$msCompile"
+		},
+		{
+			"label": "copy-appsettings",
+			"type": "shell",
+			"command": "cp",
+			"args": [
+				"${workspaceFolder}/TestRunner/appsettings.json",
+				"${workspaceFolder}/TestRunner/bin/Debug/net6.0/"
+			],
+			"problemMatcher": [],
+			"dependsOn": "build"
+		}
+	],
+	"inputs": [],
+	"options": {
+		"tasks": ["build", "copy-appsettings"]
+	}
+}

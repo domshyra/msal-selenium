@@ -1,0 +1,19 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"name": "Test Msal Authenticator",
+			"type": "coreclr",
+			"request": "launch",
+			"preLaunchTask": "build",
+			"program": "${workspaceFolder}/TestRunner/bin/Debug/net9.0/TestRunner.dll",
+			"args": [],
+			"cwd": "${workspaceFolder}/TestRunner",
+			"stopAtEntry": false,
+			"console": "internalConsole",
+			"env": {
+				"ASPNETCORE_ENVIRONMENT": "Development"
+			}
+		}
+	]
+}

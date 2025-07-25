@@ -152,8 +152,6 @@ namespace Msal_Selenium.Msal.Services
         /// <returns></returns>
         public string TestConnection(string username, string password, bool returnSession = false)
         {
-            CheckUsernameAndPassword(username, password);
-
             if (returnSession)
             {
                 MsalSession session = GetMsalSessionAsync(username, password).GetAwaiter().GetResult();
@@ -176,7 +174,6 @@ namespace Msal_Selenium.Msal.Services
         /// <returns></returns>
         private async Task<MsalSession> GetMsalSessionAsync(string username, string password)
         {
-            ArgumentNullException.ThrowIfNull(_httpClient);
             CheckUsernameAndPassword(username, password);
             MsalToken token = await GetMsalTokenAsync(username, password);
 
@@ -235,6 +232,7 @@ namespace Msal_Selenium.Msal.Services
         //TODO make a way to test this in a console app
         private async Task<MsalToken> GetMsalTokenAsync(string username, string password)
         {
+            ArgumentNullException.ThrowIfNull(_httpClient);
             var headers = new Dictionary<string, string>
             {
                 ["grant_type"] = "password",
@@ -254,7 +252,6 @@ namespace Msal_Selenium.Msal.Services
             }
 
             HttpResponseMessage response = await _httpClient.SendAsync(request);
-            response.EnsureSuccessStatusCode();
 
             string jsonResponse = await response.Content.ReadAsStringAsync();
             if (!response.IsSuccessStatusCode)
