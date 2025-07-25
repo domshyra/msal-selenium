@@ -6,8 +6,6 @@ namespace Msal_Selenium.Msal.Entities
     {
         public string ClientId { get; set; }
         public string CredentialType { get; } = "IdToken";
-        public string Environment { get; } = "login.microsoftonline.com";
-        public string HomeAccountId { get; set; }
         public string IdToken { get; set; }
         public string Realm { get; set; }
 
@@ -18,14 +16,12 @@ namespace Msal_Selenium.Msal.Entities
         /// </summary>
         /// <param name="idToken"></param>
         /// <param name="clientId"></param>
-        /// <param name="homeAccountId"></param>
         /// <param name="realm"></param>
-        public MsalIdTokenEntity(string idToken, string clientId, string homeAccountId, string realm)
+        public MsalIdTokenEntity(string idToken, string clientId, string realm)
         {
-            IdToken = idToken;
-            ClientId = clientId;
-            HomeAccountId = homeAccountId;
-            Realm = realm;
+            IdToken = idToken ?? throw new ArgumentNullException(nameof(idToken));
+            ClientId = clientId ?? throw new ArgumentNullException(nameof(clientId));
+            Realm = realm ?? throw new ArgumentNullException(nameof(realm));
         }
     }
 }
