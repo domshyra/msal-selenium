@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Msal-Selenium", "Msal-Selenium\Msal-Selenium.csproj", "{EA92B0C1-1046-D4C9-091B-3B5D70BC8C2B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{EA92B0C1-1046-D4C9-091B-3B5D70BC8C2B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EA92B0C1-1046-D4C9-091B-3B5D70BC8C2B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EA92B0C1-1046-D4C9-091B-3B5D70BC8C2B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EA92B0C1-1046-D4C9-091B-3B5D70BC8C2B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {C817E7A5-E31D-47A0-AA5C-2746C086111E}
+	EndGlobalSection
+EndGlobal
