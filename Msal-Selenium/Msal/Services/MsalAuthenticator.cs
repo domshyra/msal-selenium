@@ -38,9 +38,9 @@ namespace Msal_Selenium.Msal.Services
         private string TokenUrl => $"{Authority}/oauth2/v2.0/token";
 
         /// <summary>
-        /// Gets a value indicating whether HTTP response headers should be shown when testing the connection.
+        /// Gets a value indicating whether HTTP request should be shown as a curl request when testing the connection.
         /// </summary>
-        public bool ShowHeaders { get; private set; }
+        public bool ShowCurl { get; private set; }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="MsalAuthenticator"/> class with the specified MSAL configuration.
@@ -157,7 +157,7 @@ namespace Msal_Selenium.Msal.Services
         {
             if (showHeaders)
             {
-                this.ShowHeaders = true;
+                this.ShowCurl = true;
             }
             if (returnSession)
             {
@@ -223,7 +223,7 @@ namespace Msal_Selenium.Msal.Services
         {
             ArgumentNullException.ThrowIfNull(_httpClient);
             string requestCurl = string.Empty;
-            var headers = new Dictionary<string, string>
+            var content = new Dictionary<string, string>
             {
                 ["grant_type"] = "password",
                 ["client_id"] = _clientId,
@@ -234,7 +234,7 @@ namespace Msal_Selenium.Msal.Services
             };
             HttpRequestMessage? request = new(HttpMethod.Post, TokenUrl)
             {
-                Content = new FormUrlEncodedContent(headers)
+                Content = new FormUrlEncodedContent(content)
             };
             if (_httpClient.Timeout == TimeSpan.Zero)
             {
@@ -248,31 +248,30 @@ namespace Msal_Selenium.Msal.Services
             {
                 var definition = new { error_description = "" };
                 var jsonObj = JsonConvert.DeserializeAnonymousType(jsonResponse, definition);
-                requestCurl = ParseCurl(requestCurl, headers);
+                requestCurl = ParseCurl(requestCurl, content);
                 throw new HttpRequestException($"Failed to acquire token: {response.ReasonPhrase} \r {jsonObj?.error_description} \n\r {requestCurl}");
             }
 
             return JsonConvert.DeserializeObject<MsalToken>(jsonResponse) ?? throw new InvalidOperationException("Failed to deserialize MsalToken from response.");
         }
 
-        private string ParseCurl(string requestCurl, Dictionary<string, string> headers)
+        private string ParseCurl(string requestCurl, Dictionary<string, string> content)
         {
-            if (ShowHeaders)
+            if (ShowCurl)
             {
                 requestCurl = $"curl -X POST {TokenUrl} \\\n";
-                foreach (var header in headers)
+                requestCurl += "  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n";
+                requestCurl += "  -H \"Accept: application/json\" \\\n";
+                if (content != null && content.Count > 0)
                 {
-                    if (header.Key != "password")
-                    {
-                        requestCurl += $"  -H \"{header.Key}: {header.Value}\" \\\n";
-                    }
-                    else
-                    {
-                        requestCurl += $"  -H \"{header.Key}: ***\" \\\n";
-                    }
+                    requestCurl += " \\\n  -d \"grant_type=password\"";
+                    requestCurl += $" \\\n  -d \"client_id={content["client_id"]}\"";
+                    requestCurl += $" \\\n  -d \"client_secret={content["client_secret"]}\"";
+                    requestCurl += $" \\\n  -d \"scope={string.Join(" ", _scopes)}\"";
+                    requestCurl += $" \\\n  -d \"username={content["username"]}\"";
+                    requestCurl += " \\\n  -d \"password=***\"";
                 }
             }
-
             return requestCurl;
         }
 
