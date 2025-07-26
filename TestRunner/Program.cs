@@ -11,7 +11,6 @@ class Program
     static void Main()
     {
         // Build configuration
-        Console.WriteLine(AppContext.BaseDirectory);
         //TODO! add key vault support for storing sensitive data
         var configBuilder = new ConfigurationBuilder()
                  .SetBasePath(AppContext.BaseDirectory)
@@ -24,12 +23,7 @@ class Program
         {
             throw new InvalidOperationException("MsalConfig section is missing or empty in the configuration.");
         }
-        foreach (var kvp in section)
-        {
-            Console.WriteLine($"{kvp.Key}: {kvp.Value}");
-        }
         var msalConfig = configBuilder.GetSection("MsalConfig").Get<MsalConfig>();
-
         string username = configBuilder["MsalConfig:TestUserName"] ?? throw new InvalidOperationException("TestUserName is not configured.");
         string password = configBuilder["MsalConfig:TestUserPassword"] ?? throw new InvalidOperationException("TestUserPassword is not configured.");
 
