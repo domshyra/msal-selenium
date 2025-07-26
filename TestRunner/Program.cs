@@ -2,10 +2,13 @@
 using Msal_Selenium.Msal.Entities;
 using Msal_Selenium.Msal.Services;
 
-// See https://aka.ms/new-console-template for more information
 class Program
 {
-    static void Main(string[] args)
+    /// <summary>
+    /// Tests the MSAL authentication process using the provided configuration settings.
+    /// </summary>
+    /// <exception cref="InvalidOperationException"></exception>
+    static void Main()
     {
         // Build configuration
         Console.WriteLine(AppContext.BaseDirectory);
@@ -30,19 +33,28 @@ class Program
         string username = configBuilder["MsalConfig:TestUserName"] ?? throw new InvalidOperationException("TestUserName is not configured.");
         string password = configBuilder["MsalConfig:TestUserPassword"] ?? throw new InvalidOperationException("TestUserPassword is not configured.");
 
-        HttpClient client = new();
+        using HttpClient client = new();
         // Initialize MsalAuthenticator with the configuration
-        var authenticator = new MsalAuthenticator(client, msalConfig);
+        var authenticator = new MsalAuthenticator(client, msalConfig!);
         Console.WriteLine("Testing MsalAuthenticator...");
 
         Console.WriteLine($"Test User: {username}");
+
+        bool showCurl = GetDebugSettings(configBuilder, "Curl");
+        bool showMsalSession = GetDebugSettings(configBuilder, "MsalSession");
+        //TODO! some how andother scope is being added after MSALConfig is initialized
+        var connectionResult = authenticator.TestConnection(username!, password!, showMsalSession, showCurl);
+        Console.WriteLine(connectionResult);
+    }
+
+    private static bool GetDebugSettings(IConfiguration config, string key)
+    {
         bool showCurl = false;
-        var showCurlConfig = configBuilder["ShowCurlWhenDebugging"];
+        var showCurlConfig = config[$"Debugging:Show{key}"];
         if (!string.IsNullOrEmpty(showCurlConfig))
         {
             bool.TryParse(showCurlConfig, out showCurl);
         }
-        var connectionResult = authenticator.TestConnection(username!, password!, args.Length > 0 && args[0] == "show-session", showCurl);
-        Console.WriteLine(connectionResult);
+        return showCurl;
     }
 }
