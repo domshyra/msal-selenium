@@ -36,7 +36,13 @@ class Program
         Console.WriteLine("Testing MsalAuthenticator...");
 
         Console.WriteLine($"Test User: {username}");
-        var connectionResult = authenticator.TestConnection(username!, password!, args.Length > 0 && args[0] == "show-session");
+        bool showCurl = false;
+        var showCurlConfig = configBuilder["ShowCurlWhenDebugging"];
+        if (!string.IsNullOrEmpty(showCurlConfig))
+        {
+            bool.TryParse(showCurlConfig, out showCurl);
+        }
+        var connectionResult = authenticator.TestConnection(username!, password!, args.Length > 0 && args[0] == "show-session", showCurl);
         Console.WriteLine(connectionResult);
     }
 }

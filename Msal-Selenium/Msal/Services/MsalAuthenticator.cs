@@ -38,6 +38,11 @@ namespace Msal_Selenium.Msal.Services
         private string TokenUrl => $"{Authority}/oauth2/v2.0/token";
 
         /// <summary>
+        /// Gets a value indicating whether HTTP response headers should be shown when testing the connection.
+        /// </summary>
+        public bool ShowHeaders { get; private set; }
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="MsalAuthenticator"/> class with the specified MSAL configuration.
         /// </summary>
         /// <param name="config">The MSAL configuration containing client ID, client secret, tenant ID, scopes, and optional Key Vault settings.</param>
@@ -106,8 +111,7 @@ namespace Msal_Selenium.Msal.Services
 
             var tasks = userDictionary.Select(async userDictionaryItem =>
             {
-                string username = userDictionaryItem.Key;
-                string password = userDictionaryItem.Value;
+                var (username, password) = userDictionaryItem;
                 CheckUsernameAndPassword(username, password);
                 MsalSession session = await GetMsalSessionAsync(username, password);
                 return new KeyValuePair<string, MsalSession>(username, session);
@@ -146,10 +150,15 @@ namespace Msal_Selenium.Msal.Services
         /// </summary>
         /// <param name="username"></param>
         /// <param name="password"></param>
-        /// <param name="returnSession">optional flag to return the session</param>
+        /// <param name="returnSession">If true, returns the MSAL session as a JSON string.</param>
+        /// <param name="showHeaders">optional flag to return the session</param>
         /// <returns></returns>
-        public string TestConnection(string username, string password, bool returnSession = false)
+        public string TestConnection(string username, string password, bool returnSession = false, bool showHeaders = false)
         {
+            if (showHeaders)
+            {
+                this.ShowHeaders = true;
+            }
             if (returnSession)
             {
                 MsalSession session = GetMsalSessionAsync(username, password).GetAwaiter().GetResult();
@@ -172,6 +181,7 @@ namespace Msal_Selenium.Msal.Services
         /// </summary>
         /// <param name="username"></param>
         /// <param name="password"></param>
+        /// <
         /// <returns></returns>
         private async Task<MsalSession> GetMsalSessionAsync(string username, string password)
         {
@@ -201,39 +211,18 @@ namespace Msal_Selenium.Msal.Services
             string? preferredUsername = idToken.Claims.First(c => c.Type == "preferred_username").Value;
             string? name = idToken.Claims.First(c => c.Type == "name").Value;
 
-            var accessTokenEntity = new MsalAccessTokenEntity(
-                token.AccessToken,
-                token.ExpiresIn,
-                token.ExtExpiresIn,
-                _clientId,
-                realm,
-                _scopes);
+            var accessTokenEntity = new MsalAccessTokenEntity(token.AccessToken, token.ExpiresIn, token.ExtExpiresIn, _clientId, realm, _scopes);
+            var idTokenEntity = new MsalIdTokenEntity(token.IdToken, _clientId, realm);
+            var accountEntity = new MsalAccountEntity(idToken, localAccountId, realm, preferredUsername, name);
+            var refreshTokenEntity = new MsalRefreshTokenEntity(token.RefreshToken, token.ExpiresIn, _clientId);
 
-            var idTokenEntity = new MsalIdTokenEntity(
-                            token.IdToken,
-                            _clientId,
-                            realm);
-
-            var accountEntity = new MsalAccountEntity(
-                idToken,
-                localAccountId,
-                realm,
-                preferredUsername,
-                name);
-
-            var refreshTokenEntity = new MsalRefreshTokenEntity(token.RefreshToken,
-            token.ExpiresIn,
-            _clientId);
-
-            var session = new MsalSession(_tenantId, _clientId, _scopes,
-                accessTokenEntity, accountEntity, idTokenEntity, refreshTokenEntity);
-            return session;
+            return new MsalSession(_tenantId, _clientId, _scopes, accessTokenEntity, accountEntity, idTokenEntity, refreshTokenEntity);
         }
 
-        //TODO make a way to test this in a console app
         private async Task<MsalToken> GetMsalTokenAsync(string username, string password)
         {
             ArgumentNullException.ThrowIfNull(_httpClient);
+            string requestCurl = string.Empty;
             var headers = new Dictionary<string, string>
             {
                 ["grant_type"] = "password",
@@ -259,10 +248,32 @@ namespace Msal_Selenium.Msal.Services
             {
                 var definition = new { error_description = "" };
                 var jsonObj = JsonConvert.DeserializeAnonymousType(jsonResponse, definition);
-                throw new HttpRequestException($"Failed to acquire token: {response.ReasonPhrase} \r {jsonObj?.error_description}");
+                requestCurl = ParseCurl(requestCurl, headers);
+                throw new HttpRequestException($"Failed to acquire token: {response.ReasonPhrase} \r {jsonObj?.error_description} \n\r {requestCurl}");
             }
 
             return JsonConvert.DeserializeObject<MsalToken>(jsonResponse) ?? throw new InvalidOperationException("Failed to deserialize MsalToken from response.");
+        }
+
+        private string ParseCurl(string requestCurl, Dictionary<string, string> headers)
+        {
+            if (ShowHeaders)
+            {
+                requestCurl = $"curl -X POST {TokenUrl} \\\n";
+                foreach (var header in headers)
+                {
+                    if (header.Key != "password")
+                    {
+                        requestCurl += $"  -H \"{header.Key}: {header.Value}\" \\\n";
+                    }
+                    else
+                    {
+                        requestCurl += $"  -H \"{header.Key}: ***\" \\\n";
+                    }
+                }
+            }
+
+            return requestCurl;
         }
 
         /// <summary>
