@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Msal_Selenium.Msal.Entities;
+using Msal_Selenium.Msal.Services;
 
 // See https://aka.ms/new-console-template for more information
 class Program
@@ -30,7 +31,7 @@ class Program
 
         HttpClient client = new();
         // Initialize MsalAuthenticator with the configuration
-        var authenticator = new Msal_Selenium.Msal.Services.MsalAuthenticator(client, msalConfig);
+        var authenticator = new MsalAuthenticator(client, msalConfig);
         Console.WriteLine("Testing MsalAuthenticator...");
 
         string username = configBuilder["MsalConfig:TestUserName"] ?? throw new InvalidOperationException("TestUserName is not configured.");

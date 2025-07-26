@@ -258,7 +258,7 @@ namespace Msal_Selenium.Msal.Services
             {
                 var definition = new { error_description = "" };
                 var jsonObj = JsonConvert.DeserializeAnonymousType(jsonResponse, definition);
-                throw new HttpRequestException($"Failed to acquire token: {response.StatusCode} \r {response.ReasonPhrase} \r {jsonObj?.error_description}");
+                throw new HttpRequestException($"Failed to acquire token: {response.ReasonPhrase} \r {jsonObj?.error_description}");
             }
 
             return JsonConvert.DeserializeObject<MsalToken>(jsonResponse) ?? throw new InvalidOperationException("Failed to deserialize MsalToken from response.");
