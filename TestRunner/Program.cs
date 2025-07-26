@@ -27,16 +27,16 @@ class Program
         }
         var msalConfig = configBuilder.GetSection("MsalConfig").Get<MsalConfig>();
 
-        Console.WriteLine("Hello, World!");
+        string username = configBuilder["MsalConfig:TestUserName"] ?? throw new InvalidOperationException("TestUserName is not configured.");
+        string password = configBuilder["MsalConfig:TestUserPassword"] ?? throw new InvalidOperationException("TestUserPassword is not configured.");
 
         HttpClient client = new();
         // Initialize MsalAuthenticator with the configuration
         var authenticator = new MsalAuthenticator(client, msalConfig);
         Console.WriteLine("Testing MsalAuthenticator...");
 
-        string username = configBuilder["MsalConfig:TestUserName"] ?? throw new InvalidOperationException("TestUserName is not configured.");
-        string password = configBuilder["MsalConfig:TestUserPassword"] ?? throw new InvalidOperationException("TestUserPassword is not configured.");
         Console.WriteLine($"Test User: {username}");
-        Console.WriteLine(authenticator.TestConnection(username!, password!, args.Length > 0 && args[0] == "show-session"));
+        var connectionResult = authenticator.TestConnection(username!, password!, args.Length > 0 && args[0] == "show-session");
+        Console.WriteLine(connectionResult);
     }
 }

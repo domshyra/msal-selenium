@@ -61,7 +61,7 @@ namespace Msal_Selenium.Msal.Services
             _clientSecret = config.ClientSecret;
             _tenantId = config.TenantId;
         }
-
+        #region Public Methods
         // private void InitializeKeyVault(IConfigurationBuilder configurationBuilder)
         // {
         //     //TODO! implement Key Vault initialization logic here if needed
@@ -126,11 +126,9 @@ namespace Msal_Selenium.Msal.Services
         /// </summary>
         /// <param name="driver"></param>
         /// <param name="session"></param>
-        public static void SetWebBrowserSessionStorage(IWebDriver driver, MsalSession session)
+        public static void SetWebDriverSessionStorage(IWebDriver driver, MsalSession session)
         {
             ArgumentNullException.ThrowIfNull(driver);
-            ArgumentNullException.ThrowIfNull(session);
-
             if (session.IsValidSession() == false)
             {
                 throw new InvalidOperationException("The provided MsalSession is not valid.");
@@ -165,6 +163,9 @@ namespace Msal_Selenium.Msal.Services
             _ = GetMsalTokenAsync(username, password).GetAwaiter().GetResult();
             return "Connection successful.";
         }
+        #endregion
+
+        #region Private Methods
 
         /// <summary>
         /// Retrieves an MSAL session asynchronously using the provided username and password.
@@ -307,5 +308,7 @@ namespace Msal_Selenium.Msal.Services
                 throw new ArgumentException("Password cannot be null or empty.");
             }
         }
+
+        #endregion
     }
 }

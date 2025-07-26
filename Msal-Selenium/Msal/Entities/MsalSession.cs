@@ -33,6 +33,11 @@ namespace Msal_Selenium.Msal.Entities
 
         public bool IsValidSession()
         {
+            ArgumentNullException.ThrowIfNull(AccessTokenEntity);
+            ArgumentNullException.ThrowIfNull(RefreshTokenEntity);
+            ArgumentNullException.ThrowIfNull(AccountEntity);
+            ArgumentNullException.ThrowIfNull(IdTokenEntity);
+
             return AccessTokenEntity != null && !AccessTokenEntity.IsExpired() &&
                    RefreshTokenEntity != null && !RefreshTokenEntity.IsExpired();
         }
