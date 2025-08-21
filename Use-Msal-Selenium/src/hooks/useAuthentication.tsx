@@ -1,13 +1,13 @@
 import { defaultScope, tenantId } from "@authentication/msalConfig";
 import { useCallback, useEffect } from "react";
 
-import { AuthorizationState } from "@_types/authorization";
 import { checkForSeleniumTokensInSessionStorage } from "@authentication/authorization";
 import { getExpirationTimes } from "@tools/datetime";
 import { useAccessTokenConfig } from "./useAccessTokenConfig";
 import { useAppSelector } from "@redux/hooks";
 import { useAuthorize } from "./useAuthorize";
 import { useMsal } from "@azure/msal-react";
+import { useMsalSelenium } from "./useMsalSelenium";
 import { useState } from "react";
 
 //TODO! add some way to track events or log if a user wants
@@ -15,17 +15,20 @@ import { useState } from "react";
 /**
  * Sets up the authentication for the app from MSAL and handles token expiration.
  */
-export default function useAuthentication(isOnline = true, skipRefresh?: boolean) {
-	const authorization = useAppSelector((state: { authorization: AuthorizationState }) => state.authorization);
-	const initialized = useAppSelector((state) => state.msal.msalInitialized);
-
+export default function useAuthentication(isOnline = true, skipRefresh?: boolean, skipSelenium?: boolean) {
+	const authorization = useAppSelector((state) => state.msalSelenium.authorization);
+	const initialized = useAppSelector((state) => state.msalSelenium.msal.initialized);
 	const { instance, accounts } = useMsal();
-
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);
-
 	const authorize = useAuthorize();
-
 	const accessTokenConfig = useAccessTokenConfig([defaultScope], tenantId);
+	const selenium = useMsalSelenium([defaultScope], tenantId, skipSelenium);
+
+	useEffect(() => {
+		if (initialized && selenium.expiresOn) {
+			setExpiresOn(selenium.expiresOn);
+		}
+	}, [initialized, selenium.expiresOn]);
 
 	/**
 	 * Acquire a token for the user

@@ -14,7 +14,7 @@ class Program
         //TODO! add key vault support for storing sensitive data
         var configBuilder = new ConfigurationBuilder()
                  .SetBasePath(AppContext.BaseDirectory)
-                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                 .AddJsonFile("appsettings.development.json", optional: false, reloadOnChange: true)
                  .Build();
 
         // Bind configuration to MsalConfig
@@ -36,7 +36,7 @@ class Program
 
         bool showCurl = GetDebugSettings(configBuilder, "Curl");
         bool showMsalSession = GetDebugSettings(configBuilder, "MsalSession");
-        //TODO! some how andother scope is being added after MSALConfig is initialized
+        //TODO! some how another scope is being added after MSALConfig is initialized
         var connectionResult = authenticator.TestConnection(username!, password!, showMsalSession, showCurl);
         Console.WriteLine(connectionResult);
     }

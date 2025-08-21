@@ -61,7 +61,7 @@ Use-Msal-Selenium/.pnp
 Use-Msal-Selenium/.pnp.js
 
 # testing
-Web/coverage
+Use-Msal-Selenium/coverage
 
 # production
 Use-Msal-Selenium/build/
@@ -77,3 +77,43 @@ Use-Msal-Selenium/.env.production.local
 Use-Msal-Selenium/npm-debug.log*
 Use-Msal-Selenium/yarn-debug.log*
 Use-Msal-Selenium/yarn-error.log*
+
+
+Demo/Web/.cert/
+Demo/Web/build/
+# dependencies
+Demo/Web/node_modules
+Demo/Web/.pnp
+Demo/Web/.pnp.js
+
+# testing
+Demo/Web/coverage
+
+# production
+Demo/Web/build
+Demo/Web/dist
+
+# misc
+Demo/Web/.DS_Store
+Demo/Web/.env.local
+Demo/Web/.env.development.local
+Demo/Web/.env.test.local
+Demo/Web/.env.production.local
+
+Demo/Web/npm-debug.log*
+Demo/Web/yarn-debug.log*
+Demo/Web/yarn-error.log*
+
+
+# Terraform files
+Demo/.azure/*.tfstate
+Demo/.azure/*.tfstate.backup
+Demo/.azure/.terraform/
+Demo/.azure/.terraform.lock.hcl
+Demo/.azure/.terraform.tfstate.*
+Demo/.azure/.env.local
+
+
+.DS_Store
+Demo/Web/.env.development
+TestRunner/appsettings.development.json

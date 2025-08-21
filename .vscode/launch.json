@@ -14,6 +14,15 @@
 			"env": {
 				"ASPNETCORE_ENVIRONMENT": "Development"
 			}
+		},
+		{
+			"type": "chrome",
+			"request": "launch",
+			"name": "Web",
+			"url": "https://localhost:3700",
+			"webRoot": "${workspaceFolder}/Demo/Web",
+			"preLaunchTask": "start web server",
+			"postDebugTask": "terminate"
 		}
 	]
 }

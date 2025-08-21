@@ -6,7 +6,7 @@ export type Account = {
 };
 
 export type MsalState = {
-	msalInitialized: boolean;
+	initialized: boolean;
 };
 
 export type AuthorizationState = {

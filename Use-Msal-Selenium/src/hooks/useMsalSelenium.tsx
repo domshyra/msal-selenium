@@ -2,7 +2,7 @@ import { checkForSeleniumTokensInSessionStorage, setTokenForSelenium } from "@au
 import { useAppDispatch, useAppSelector } from "@redux/hooks";
 import { useCallback, useEffect, useState } from "react";
 
-import { setMsalInitialized } from "@redux/slices/authorization";
+import { setMsalInitialized } from "@redux/slices/msalSelenium";
 import { useAccessTokenConfig } from "./useAccessTokenConfig";
 import { useAuthorize } from "./useAuthorize";
 import { useMsal } from "@azure/msal-react";
@@ -21,7 +21,7 @@ export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boole
 	const dispatch = useAppDispatch();
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);
 
-	const initialized = useAppSelector((state) => state.msal.msalInitialized);
+	const initialized = useAppSelector((state) => state.msalSelenium.msal.initialized);
 	const setMsalInitializedCallback = useCallback((value: boolean) => dispatch(setMsalInitialized(value)), [dispatch]);
 
 	// Initialize MSAL instance

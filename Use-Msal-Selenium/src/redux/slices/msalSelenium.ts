@@ -14,12 +14,12 @@ const initialState: MsalSeleniumState = {
 		userRoles: [],
 	},
 	msal: {
-		msalInitialized: false,
+		initialized: false,
 	},
 };
 
-const authorization = createSlice({
-	name: "authorization",
+const msalSelenium = createSlice({
+	name: "msalSelenium",
 	initialState: initialState,
 	reducers: {
 		/**
@@ -48,11 +48,11 @@ const authorization = createSlice({
 			}
 		},
 		setMsalInitialized: (state: MsalSeleniumState, action: PayloadAction<boolean>) => {
-			state.msal.msalInitialized = action.payload;
+			state.msal.initialized = action.payload;
 		},
 	},
 });
 
-export const { setAuthorization, setMsalInitialized } = authorization.actions;
+export const { setAuthorization, setMsalInitialized } = msalSelenium.actions;
 
-export default authorization.reducer;
+export default msalSelenium.reducer;
