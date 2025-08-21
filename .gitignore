@@ -52,3 +52,28 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+Use-Msal-Selenium/.cert/
+Use-Msal-Selenium/build/
+# dependencies
+Use-Msal-Selenium/node_modules/
+Use-Msal-Selenium/.pnp
+Use-Msal-Selenium/.pnp.js
+
+# testing
+Web/coverage
+
+# production
+Use-Msal-Selenium/build/
+Use-Msal-Selenium/dist/
+
+# misc
+Use-Msal-Selenium/.DS_Store
+Use-Msal-Selenium/.env.local
+Use-Msal-Selenium/.env.development.local
+Use-Msal-Selenium/.env.test.local
+Use-Msal-Selenium/.env.production.local
+
+Use-Msal-Selenium/npm-debug.log*
+Use-Msal-Selenium/yarn-debug.log*
+Use-Msal-Selenium/yarn-error.log*
