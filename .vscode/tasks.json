@@ -13,7 +13,7 @@
 			"type": "shell",
 			"command": "cp",
 			"args": [
-				"${workspaceFolder}/TestRunner/appsettings.json",
+				"${workspaceFolder}/TestRunner/appsettings.development.json",
 				"${workspaceFolder}/TestRunner/bin/Debug/net9.0/"
 			],
 			"problemMatcher": [],
@@ -54,6 +54,30 @@
 			"type": "shell",
 			"options": {
 				"cwd": "${workspaceFolder}/Demo/Web"
+			}
+		},
+		{
+			"label": "terraform plan",
+			"command": "source plan.sh",
+			"type": "shell",
+			"options": {
+				"cwd": "${workspaceFolder}/Demo/.azure"
+			}
+		},
+		{
+			"label": "terraform apply",
+			"command": "source apply.sh",
+			"type": "shell",
+			"options": {
+				"cwd": "${workspaceFolder}/Demo/.azure"
+			}
+		},
+		{
+			"label": "terraform destroy",
+			"command": "source destroy.sh",
+			"type": "shell",
+			"options": {
+				"cwd": "${workspaceFolder}/Demo/.azure"
 			}
 		}
 	],

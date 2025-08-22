@@ -1,11 +1,6 @@
 #region Terraform Backend and Providers
 terraform {
   backend "azurerm" {
-    # Note: vars aren't allowed in backend configuration
-    resource_group_name  = var.backend.resource_group_name
-    storage_account_name = var.backend_storage_account_name
-    container_name       = var.backend.container_name
-    key                  = var.backend.key
   }
   required_providers {
     azurerm = {
@@ -231,7 +226,7 @@ resource "godaddy-dns_record" "txt" {
   domain = "${var.repo.name}.com"
   type   = "TXT"
   name   = "asuid"
-  data   = azurerm_windows_web_app.msal_selenium_demo[each.value].custom_domain_verification_id
+  data   = azurerm_windows_web_app.msal_selenium_demo.custom_domain_verification_id
   ttl    = 3600 # Set TTL to 1 hour
 }
 resource "godaddy-dns_record" "txt_www" {
@@ -241,7 +236,7 @@ resource "godaddy-dns_record" "txt_www" {
   domain = "${var.repo.name}.com"
   type   = "TXT"
   name   = "asuid.www"
-  data   = azurerm_windows_web_app.msal_selenium_demo[each.value].custom_domain_verification_id
+  data   = azurerm_windows_web_app.msal_selenium_demo.custom_domain_verification_id
   ttl    = 3600 # Set TTL to 1 hour
 }
 locals {

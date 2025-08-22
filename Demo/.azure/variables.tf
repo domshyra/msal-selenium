@@ -34,33 +34,17 @@ variable "repo" {
   })
   default = {
     name       = "msal-selenium"
-    short_name = "RENAME-ME" # note this can only be 11 characters
+    short_name = "msal-selenium" # note this can only be 11 characters
   }
 }
 
 variable "app_services" {
   description = "values for the app service"
   type = object({
-    types          = list(string)
-    node_version   = string
-    dotnet_version = string
+    node_version = string
   })
   default = {
     node_version = "22"
-  }
-}
-#TODO? figure out how to use this in backend configuration
-variable "backend" {
-  description = "Backend configuration variables"
-  type = object({
-    container_name      = string
-    key                 = string
-    resource_group_name = string
-  })
-  default = {
-    container_name      = "template-tfstate"
-    key                 = "terraform.tfstate"
-    resource_group_name = "rg-tfstate"
   }
 }
 #region private variables
@@ -88,11 +72,5 @@ variable "app_service_plan_name" {
   sensitive   = true
   description = "from .env.local or yaml pipeline"
   type        = string
-}
-variable "backend_storage_account_name" {
-  sensitive   = true
-  description = "from .env.local or yaml pipeline"
-  type        = string
-
 }
 #endregion 

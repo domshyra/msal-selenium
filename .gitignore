@@ -117,3 +117,4 @@ Demo/.azure/.env.local
 .DS_Store
 Demo/Web/.env.development
 TestRunner/appsettings.development.json
+Demo/.azure/tfplan

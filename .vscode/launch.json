@@ -23,6 +23,27 @@
 			"webRoot": "${workspaceFolder}/Demo/Web",
 			"preLaunchTask": "start web server",
 			"postDebugTask": "terminate"
+		},
+		{
+			"name": "terraform plan",
+			"type": "node",
+			"request": "launch",
+			"preLaunchTask": "terraform plan",
+			"postDebugTask": "terminate"
+		},
+		{
+			"name": "terraform apply",
+			"type": "node",
+			"request": "launch",
+			"preLaunchTask": "terraform apply",
+			"postDebugTask": "terminate"
+		},
+		{
+			"name": "terraform destroy",
+			"type": "node",
+			"request": "launch",
+			"preLaunchTask": "terraform destroy",
+			"postDebugTask": "terminate"
 		}
 	]
 }

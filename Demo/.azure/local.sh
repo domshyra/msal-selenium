@@ -6,8 +6,12 @@ if [ ! -f .env.local ]; then
   exit 1
 fi
 
-# Load the environment variables from .env file
+# Load the environment variables from .env.local
 source .env.local
+
+# Debug: Print loaded variables
+echo "Loaded backend_storage_account_name: $backend_storage_account_name"
+echo "Loaded backend_container_name: $backend_container_name"
 
 # Read each line in the .env.local file
 while IFS= read -r line || [ -n "$line" ]; do
@@ -25,6 +29,10 @@ while IFS= read -r line || [ -n "$line" ]; do
   # Export the variable with TF_VAR_ prefix
   export TF_VAR_$var_name=$var_value
   echo "Exported $var_name as TF_VAR_$var_name"
-#   env | grep TF_VAR_$var_name # Uncomment this line to see the exported variable
-
 done < .env.local
+
+# Debug: Check if required variables are set
+if [ -z "$backend_storage_account_name" ] || [ -z "$backend_container_name" ]; then
+  echo "Error: Required environment variables are not set."
+  exit 1
+fi
