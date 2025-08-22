@@ -33,6 +33,7 @@ class Program
         Console.WriteLine("Testing MsalAuthenticator...");
 
         Console.WriteLine($"Test User: {username}");
+        LogDebugSettings(configBuilder);
 
         bool showCurl = GetDebugSettings(configBuilder, "Curl");
         bool showMsalSession = GetDebugSettings(configBuilder, "MsalSession");
@@ -47,8 +48,16 @@ class Program
         var showCurlConfig = config[$"Debugging:Show{key}"];
         if (!string.IsNullOrEmpty(showCurlConfig))
         {
-            bool.TryParse(showCurlConfig, out showCurl);
+            _ = bool.TryParse(showCurlConfig, out showCurl);
         }
         return showCurl;
+    }
+
+    private static void LogDebugSettings(IConfiguration config)
+    {
+        bool showCurl = GetDebugSettings(config, "Curl");
+        bool showMsalSession = GetDebugSettings(config, "MsalSession");
+        Console.WriteLine($"Show Curl: {showCurl}");
+        Console.WriteLine($"Show MSAL Session: {showMsalSession}");
     }
 }
