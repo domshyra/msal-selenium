@@ -314,7 +314,7 @@ resource "azurerm_app_service_managed_certificate" "msal_selenium_demo" {
     azurerm_app_service_custom_hostname_binding.msal_selenium_demo
   ]
 
-  custom_hostname_binding_id = azurerm_app_service_custom_hostname_binding.msal_selenium_demo["web"].id
+  custom_hostname_binding_id = azurerm_app_service_custom_hostname_binding.msal_selenium_demo["www_web"].id
   lifecycle {
     ignore_changes        = [thumbprint]
     create_before_destroy = true
@@ -327,7 +327,7 @@ resource "azurerm_app_service_certificate_binding" "msal_selenium_demo" {
     azurerm_app_service_custom_hostname_binding.msal_selenium_demo
   ]
 
-  hostname_binding_id = azurerm_app_service_custom_hostname_binding.msal_selenium_demo["web"].id
+  hostname_binding_id = azurerm_app_service_custom_hostname_binding.msal_selenium_demo["www_web"].id
   certificate_id      = azurerm_app_service_managed_certificate.msal_selenium_demo.id
   ssl_state           = "SniEnabled"
   lifecycle {
