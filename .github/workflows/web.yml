@@ -9,10 +9,19 @@ on:
         paths:
             - Demo/Web/**
             - .github/workflows/web.yml
+    workflow_run:
+        workflows: ["terraform_apply"]
+        branches: [main]
+        types:
+            - completed
     workflow_dispatch:
 
 env:
     repo: msal-selenium
+
+permissions:
+    id-token: write
+    contents: read
 
 jobs:
     build:
