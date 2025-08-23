@@ -2,23 +2,38 @@ import { Box, Button, Container, FormHelperText, Typography } from "@mui/materia
 import { FormProvider, useForm } from "react-hook-form";
 
 import BorderPaper from "@fragments/paper/BorderPaper";
+import { IPublicClientApplication } from "@azure/msal-browser";
 import TextField from "@fragments/textField/TextField";
 import { isLocal } from "@tools/env";
+import { logout } from "@constants/routes";
 import { useAppSelector } from "@redux/hooks";
+import { useIsAuthenticated } from "@azure/msal-react";
+import { useNavigate } from "react-router-dom";
 
 export interface LoginViewProps {
 	registerCallback: () => void;
-	setAccessTokenCallback: (response: { accessToken: string; refreshToken?: string } | null) => void;
 	methods: ReturnType<typeof useForm>;
 	loginCallback: () => void;
 	loading: boolean;
 	helperText: string;
 }
 
-const LoginView = ({ methods, loginCallback, registerCallback, setAccessTokenCallback, loading, helperText }: LoginViewProps) => {
+const LoginView = ({ methods, loginCallback, registerCallback, loading, helperText }: LoginViewProps) => {
 	const authorization = useAppSelector((state) => state.authorization);
+	const authenticated = useIsAuthenticated();
+	const navigate = useNavigate();
+	const handleLogout = async (instance: IPublicClientApplication) => {
+		//This will clear the session cache.
+		await instance.logoutRedirect({
+			//Prevent redirect to Azure logout page so user doesn't log out of AAD entirely.
+			onRedirectNavigate: () => {
+				return false;
+			},
+		});
+		navigate(logout);
+	};
 
-	if (authorization.accessToken) {
+	if (authorization.accessToken && authenticated) {
 		return (
 			<Container maxWidth="sm">
 				<Button onClick={() => setAccessTokenCallback(null)}>Logout</Button>

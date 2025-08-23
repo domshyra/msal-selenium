@@ -1,14 +1,13 @@
 import { Grid, Link, Typography } from "@mui/material";
-import { useAppDispatch, useAppSelector } from "@redux/hooks";
-import { useCallback, useState } from "react";
 
 import AppBarView from "./AppBarView";
 import MenuItem from "@mui/material/MenuItem";
 import { MenuItemProps } from "@fragments/appBar/props";
 import { NavLink } from "react-router-dom";
 import { isLocal } from "@tools/env";
-
-// import { useIsAuthenticated } from "@azure/msal-react";
+import { useAppSelector } from "@redux/hooks";
+import { useIsAuthenticated } from "@azure/msal-react";
+import { useState } from "react";
 
 /**
  * Represents a styled app bar component.
@@ -18,18 +17,18 @@ const AppBar = () => {
 	const [anchorEl, setAnchorEl] = useState<Element | null>(null);
 	const open = Boolean(anchorEl);
 	const authorization = useAppSelector((state) => state.authorization);
+	const accessToken = authorization?.accessToken;
+	const authenticated = useIsAuthenticated();
+
 	const handleClick = (event: { currentTarget: Element }) => {
 		setAnchorEl(event.currentTarget);
 	};
 	const handleClose = () => {
 		setAnchorEl(null);
 	};
-
-	// const authenticated = useIsAuthenticated();
-
 	const hamburgerMenus = (items: MenuItemProps[]) => {
 		return items
-			.filter((x) => (authorization.accessToken && x.protected) || !x.protected)
+			.filter((x) => (accessToken && x.protected) || !x.protected)
 			.map((item) => (
 				<Link underline="none" component={NavLink} to={item.path} key={item.path}>
 					<MenuItem onClick={handleClose} aria-label={`Show ${item.label}`} title={`Show ${item.label}`}>
@@ -40,13 +39,7 @@ const AppBar = () => {
 				</Link>
 			));
 	};
-	const accessToken = authorization?.accessToken;
-	const showHamburgerMenu = accessToken != null || isLocal(); //TODO remove use authenticated if using msal
-	const _dispatch = useAppDispatch();
-
-	const setAccessTokenCallback = useCallback((response: { data: { accessToken: string } } | null) => {
-		console.log(response?.data?.accessToken ?? null);
-	}, []);
+	const showHamburgerMenu = (accessToken != null && authenticated) || isLocal(); //TODO remove use authenticated if using msal
 
 	return (
 		<AppBarView
@@ -56,7 +49,6 @@ const AppBar = () => {
 			handleClick={handleClick}
 			handleClose={handleClose}
 			open={open}
-			setAccessTokenCallback={setAccessTokenCallback}
 			showHamburgerMenu={showHamburgerMenu}
 		/>
 	);

@@ -7,6 +7,5 @@ export type AppBarViewProps = {
 	handleClick: (event: { currentTarget: Element }) => void;
 	handleClose: () => void;
 	open: boolean;
-	setAccessTokenCallback: (response: { data: { accessToken: string } } | null) => void;
 	showHamburgerMenu: boolean;
 };

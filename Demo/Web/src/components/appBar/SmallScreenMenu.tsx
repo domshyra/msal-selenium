@@ -6,7 +6,6 @@ import SettingsButton from "@fragments/appBar/SettingButton";
 
 const SmallScreenMenu = (props: MenuProps) => {
 	const { showHamburgerMenu } = props;
-
 	return (
 		<Box
 			sx={{

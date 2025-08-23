@@ -12,7 +12,7 @@ import SmallScreenMenu from "@components/appBar/SmallScreenMenu";
  * Represents a styled app bar component.
  */
 const AppBarView = (props: AppBarViewProps) => {
-	const { anchorEl, open, hamburgerMenus, handleClick, handleClose, setAccessTokenCallback, accessToken, showHamburgerMenu } = props;
+	const { anchorEl, open, hamburgerMenus, handleClick, handleClose, accessToken, showHamburgerMenu } = props;
 	const theme = useTheme();
 
 	const menuItems: Array<MenuItemProps> = [
@@ -32,7 +32,6 @@ const AppBarView = (props: AppBarViewProps) => {
 						handleClose={handleClose}
 						menuItems={menuItems}
 						open={open}
-						setAccessTokenCallback={setAccessTokenCallback}
 						showHamburgerMenu={showHamburgerMenu}
 					/>
 					<MediumScreenMenu
@@ -43,7 +42,6 @@ const AppBarView = (props: AppBarViewProps) => {
 						handleClose={handleClose}
 						menuItems={menuItems}
 						open={open}
-						setAccessTokenCallback={setAccessTokenCallback}
 						showHamburgerMenu={showHamburgerMenu}
 					/>
 				</Toolbar>

@@ -9,6 +9,7 @@ export const notFound = "*";
 export const settings = "/settings";
 export const seleniumSandbox = "/selenium-sandbox";
 export const authenticated = "/authenticated";
+export const logout = "/logout";
 
 
 

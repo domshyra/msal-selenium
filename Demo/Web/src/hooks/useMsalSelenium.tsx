@@ -21,7 +21,7 @@ export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boole
 	const dispatch = useAppDispatch();
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);
 
-	const initialized = useAppSelector((state) => state.msalSelenium.msal.initialized);
+	const initialized = useAppSelector((state) => state.authorization.msal.initialized);
 	const setMsalInitializedCallback = useCallback((value: boolean) => dispatch(setMsalInitialized(value)), [dispatch]);
 
 	// Initialize MSAL instance

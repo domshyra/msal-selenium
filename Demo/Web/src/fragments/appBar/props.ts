@@ -6,7 +6,6 @@ export type MenuProps = {
 	handleClose: () => void;
 	menuItems: MenuItemProps[];
 	open: boolean;
-	setAccessTokenCallback: (response: { data: { accessToken: string } } | null) => void;
 	showHamburgerMenu?: boolean;
 };
 

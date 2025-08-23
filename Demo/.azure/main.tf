@@ -219,7 +219,8 @@ resource "godaddy-dns_record" "c_name" {
   ttl    = 3600 # Set TTL to 1 hour
 
   lifecycle {
-    ignore_changes = [data]
+    ignore_changes        = [data]
+    create_before_destroy = true
   }
 }
 resource "godaddy-dns_record" "txt" {
@@ -233,7 +234,8 @@ resource "godaddy-dns_record" "txt" {
   ttl    = 3600 # Set TTL to 1 hour
 
   lifecycle {
-    ignore_changes = [data]
+    ignore_changes        = [data]
+    create_before_destroy = true
   }
 }
 resource "godaddy-dns_record" "txt_www" {
@@ -247,7 +249,8 @@ resource "godaddy-dns_record" "txt_www" {
   ttl    = 3600 # Set TTL to 1 hour
 
   lifecycle {
-    ignore_changes = [data]
+    ignore_changes        = [data]
+    create_before_destroy = true
   }
 }
 locals {
@@ -265,7 +268,8 @@ resource "godaddy-dns_record" "a_record" {
   ttl    = 600                              # Set TTL to 10 minutes
 
   lifecycle {
-    ignore_changes = [data]
+    ignore_changes        = [data]
+    create_before_destroy = true
   }
 }
 #endregion
@@ -309,10 +313,10 @@ resource "azurerm_app_service_managed_certificate" "msal_selenium_demo" {
   depends_on = [
     azurerm_app_service_custom_hostname_binding.msal_selenium_demo
   ]
-  for_each = toset(local.dns_types)
 
-  custom_hostname_binding_id = azurerm_app_service_custom_hostname_binding.msal_selenium_demo[each.value].id
+  custom_hostname_binding_id = azurerm_app_service_custom_hostname_binding.msal_selenium_demo["web"].id
   lifecycle {
+    ignore_changes        = [thumbprint]
     create_before_destroy = true
   }
 }
@@ -322,15 +326,41 @@ resource "azurerm_app_service_certificate_binding" "msal_selenium_demo" {
     azurerm_app_service_managed_certificate.msal_selenium_demo,
     azurerm_app_service_custom_hostname_binding.msal_selenium_demo
   ]
-  for_each = toset(local.dns_types)
 
-  hostname_binding_id = azurerm_app_service_custom_hostname_binding.msal_selenium_demo[each.value].id
-  certificate_id      = azurerm_app_service_managed_certificate.msal_selenium_demo[each.value].id
+  hostname_binding_id = azurerm_app_service_custom_hostname_binding.msal_selenium_demo["web"].id
+  certificate_id      = azurerm_app_service_managed_certificate.msal_selenium_demo.id
   ssl_state           = "SniEnabled"
   lifecycle {
-    ignore_changes = [ssl_state]
+    ignore_changes = [ssl_state, thumbprint]
   }
 }
+# resource "azurerm_app_service_managed_certificate" "msal_selenium_demo" {
+#   depends_on = [
+#     azurerm_app_service_custom_hostname_binding.msal_selenium_demo
+#   ]
+#   for_each = toset(local.dns_types)
+
+#   custom_hostname_binding_id = azurerm_app_service_custom_hostname_binding.msal_selenium_demo[each.value].id
+#   lifecycle {
+#     ignore_changes        = [thumbprint]
+#     create_before_destroy = true
+#   }
+# }
+
+# resource "azurerm_app_service_certificate_binding" "msal_selenium_demo" {
+#   depends_on = [
+#     azurerm_app_service_managed_certificate.msal_selenium_demo,
+#     azurerm_app_service_custom_hostname_binding.msal_selenium_demo
+#   ]
+#   for_each = toset(local.dns_types)
+
+#   hostname_binding_id = azurerm_app_service_custom_hostname_binding.msal_selenium_demo[each.value].id
+#   certificate_id      = azurerm_app_service_managed_certificate.msal_selenium_demo[each.value].id
+#   ssl_state           = "SniEnabled"
+#   lifecycle {
+#     ignore_changes = [ssl_state, thumbprint]
+#   }
+# }
 
 #endregion
 

@@ -16,8 +16,8 @@ import { useState } from "react";
  * Sets up the authentication for the app from MSAL and handles token expiration.
  */
 export default function useAuthentication(isOnline = true, skipRefresh?: boolean, skipSelenium?: boolean) {
-	const authorization = useAppSelector((state) => state.msalSelenium.authorization);
-	const initialized = useAppSelector((state) => state.msalSelenium.msal.initialized);
+	const authorization = useAppSelector((state) => state.authorization.authorization);
+	const initialized = useAppSelector((state) => state.authorization.msal.initialized);
 	const { instance, accounts } = useMsal();
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);
 	const authorize = useAuthorize();

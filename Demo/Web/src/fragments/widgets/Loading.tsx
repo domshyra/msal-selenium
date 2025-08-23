@@ -1,16 +1,16 @@
-import { Backdrop, CircularProgress } from "@mui/material";
-
-import { white } from "@styles/themes/colors";
+import { Backdrop, CircularProgress, useTheme } from "@mui/material";
 
 function Loading({ open }: { open: boolean }) {
+	const theme = useTheme();
 	return (
 		<Backdrop
-			id="Overlay"
+			id="backdrop-loading"
+			data-testid="backdrop-loading"
 			open={open}
 			sx={{
-				color: white,
+				color: theme.palette.text.primary,
 				zIndex: (theme) => theme.zIndex.drawer + 1,
-			}} //https://mui.com/material-ui/customization/z-index/
+			}}
 		>
 			<CircularProgress color="inherit" />
 		</Backdrop>
@@ -18,4 +18,3 @@ function Loading({ open }: { open: boolean }) {
 }
 
 export default Loading;
-

@@ -9,14 +9,17 @@ import {
 import {
 	AuthenticationScheme,
 	ExternalTokenResponse,
+	IPublicClientApplication,
 	IdTokenClaims,
 	LoadTokenOptions,
 	PublicClientApplication,
 	SilentRequest,
 } from "@azure/msal-browser";
+import { NavigateOptions, To } from "react-router-dom";
 import { clientId, msalConfig, readScope, scopes, tenantId } from "@authentication/msalConfig";
 
 import { jwtDecode } from "jwt-decode";
+import { logout } from "@constants/routes";
 
 const target = ["openid", "profile", "offline_access", readScope.toLowerCase()].join(" ");
 
@@ -292,7 +295,25 @@ async function setTokenForSelenium() {
 	return null;
 }
 
-export { buildTenantProfile, checkForSeleniumTokensInSessionStorage, loginWithBearerToken, retrieveAuthenticationTokens, setTokenForSelenium };
+const handleLogout = async (instance: IPublicClientApplication, navigate: (to: To, options?: NavigateOptions) => void) => {
+	//This will clear the session cache.
+	await instance.logoutRedirect({
+		//Prevent redirect to Azure logout page so user doesn't log out of AAD entirely.
+		onRedirectNavigate: () => {
+			return false;
+		},
+	});
+	navigate(logout);
+};
+
+export {
+	buildTenantProfile,
+	checkForSeleniumTokensInSessionStorage,
+	handleLogout,
+	loginWithBearerToken,
+	retrieveAuthenticationTokens,
+	setTokenForSelenium,
+};
 
 
 

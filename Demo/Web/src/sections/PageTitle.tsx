@@ -31,7 +31,7 @@ const getPageTitle = (path: string) => {
 	const title = path
 		.split("/")
 		.filter((p) => p)
-		.map((p) => p.replace(/-/g, " ").toUpperCase())
+		.map((p) => p.replace(/-/g, " "))
 		.join(" - ");
 	return title;
 };

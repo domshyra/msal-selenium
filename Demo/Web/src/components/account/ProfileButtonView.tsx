@@ -1,18 +1,20 @@
 import AccountCircle from "@mui/icons-material/AccountCircle";
-import { IPublicClientApplication } from "@azure/msal-browser";
 import { IconButton } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
+import { handleLogout } from "@authentication/authorization";
+import { useMsal } from "@azure/msal-react";
+import { useNavigate } from "react-router-dom";
 
 interface ProfileButtonViewProps {
 	anchorEl: Element | null;
 	handleClickProfile: (event: { currentTarget: Element }) => void;
 	handleCloseProfile: () => void;
-	handleLogout: (instance: IPublicClientApplication) => Promise<void>;
-	instance: IPublicClientApplication;
 }
 
-const ProfileButtonView = ({ anchorEl, handleClickProfile, handleCloseProfile, handleLogout, instance }: ProfileButtonViewProps) => {
+const ProfileButtonView = ({ anchorEl, handleClickProfile, handleCloseProfile }: ProfileButtonViewProps) => {
+	const { instance } = useMsal();
+	const navigate = useNavigate();
 	return (
 		<>
 			<IconButton
@@ -42,12 +44,7 @@ const ProfileButtonView = ({ anchorEl, handleClickProfile, handleCloseProfile, h
 				open={Boolean(anchorEl)}
 				onClose={handleCloseProfile}
 			>
-				<MenuItem
-					onClick={async () => {
-						await handleLogout(instance);
-					}}
-					id="logout-btn-confirm"
-				>
+				<MenuItem onClick={() => handleLogout(instance, navigate)} aria-label="Log out" title="Log out" id="logout-btn-confirm">
 					Log Out
 				</MenuItem>
 			</Menu>
