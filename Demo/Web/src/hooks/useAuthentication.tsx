@@ -92,7 +92,7 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 	// only run this if we are in a production build, otherwise we are local and instances are short
 	useEffect(() => {
 		if (expiresOn && !skipRefresh) {
-			const { currentTime, timeToExpireInMilliseconds, expiresOnDt } = getExpirationTimes(expiresOn);
+			const { timeToExpireInMilliseconds } = getExpirationTimes(expiresOn);
 
 			// appInsights.trackEvent({
 			// 	name: "Token timeout set",

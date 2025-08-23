@@ -16,7 +16,6 @@ on:
 jobs:
     build-nuget:
         runs-on: windows-latest
-
         defaults:
             run:
                 working-directory: Msal-Selenium
@@ -56,7 +55,8 @@ jobs:
 
     test:
         runs-on: windows-latest
-
+        needs: 
+            - build-nuget
         defaults:
             run:
                 working-directory: Msal-Selenium

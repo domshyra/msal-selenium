@@ -43,6 +43,7 @@ const LoginPage = () => {
 		[setSnackbarMessage]
 	);
 
+	//TODO: This method doesn't work anymore
 	const loginCallback = useCallback(() => {
 		const values = methods.getValues();
 		setLoading(true);
@@ -99,14 +100,7 @@ const LoginPage = () => {
 	}, [handleError, methods, navigate, register, setSnackbarMessage]);
 
 	return (
-		<LoginView
-			methods={methods}
-			loginCallback={loginCallback}
-			registerCallback={registerCallback}
-			setAccessTokenCallback={setAccessTokenCallback}
-			loading={loading}
-			helperText={helperText}
-		/>
+		<LoginView methods={methods} loginCallback={loginCallback} registerCallback={registerCallback} loading={loading} helperText={helperText} />
 	);
 };
 

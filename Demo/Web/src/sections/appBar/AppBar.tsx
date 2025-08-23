@@ -16,7 +16,7 @@ const AppBar = () => {
 	//for hamburger menu
 	const [anchorEl, setAnchorEl] = useState<Element | null>(null);
 	const open = Boolean(anchorEl);
-	const authorization = useAppSelector((state) => state.authorization);
+	const authorization = useAppSelector((state) => state.authorization.authorization);
 	const accessToken = authorization?.accessToken;
 	const authenticated = useIsAuthenticated();
 

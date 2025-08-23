@@ -10,7 +10,7 @@ import { useCheckForSeleniumTokensInSessionStorage } from "@hooks/useCheckForSel
 function ProtectedRoute() {
 	useAuthentication();
 	const isAuthenticated = useIsAuthenticated();
-	const authorization = useAppSelector((state) => state.authorization);
+	const authorization = useAppSelector((state) => state.authorization.authorization);
 	const sel = useCheckForSeleniumTokensInSessionStorage();
 
 	return (
