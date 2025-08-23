@@ -42,7 +42,7 @@ jobs:
               uses: actions/upload-artifact@v4
               with:
                   name: node-app
-                  path: Web/release.zip
+                  path: Demo/Web/release.zip
                   if-no-files-found: error
 
     deploy:
