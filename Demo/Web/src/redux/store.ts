@@ -1,6 +1,7 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
 
 import { accountApi } from "./services/accountApi";
+import authorization from "./slices/authorization";
 import connectionStatus from "./slices/connectionStatus";
 import snackbar from "./slices/snackbar";
 import themeMode from "./slices/themeMode";
@@ -10,6 +11,7 @@ const rootReducer = combineReducers({
 	snackbar,
 	connectionStatus,
 	themeMode,
+	authorization,
 	[accountApi.reducerPath]: accountApi.reducer,
 });
 

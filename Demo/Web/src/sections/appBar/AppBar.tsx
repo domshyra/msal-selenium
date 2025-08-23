@@ -7,7 +7,6 @@ import MenuItem from "@mui/material/MenuItem";
 import { MenuItemProps } from "@fragments/appBar/props";
 import { NavLink } from "react-router-dom";
 import { isLocal } from "@tools/env";
-import { setAccessToken } from "@redux/slices/authorization";
 
 // import { useIsAuthenticated } from "@azure/msal-react";
 
@@ -43,14 +42,11 @@ const AppBar = () => {
 	};
 	const accessToken = authorization?.accessToken;
 	const showHamburgerMenu = accessToken != null || isLocal(); //TODO remove use authenticated if using msal
-	const dispatch = useAppDispatch();
+	const _dispatch = useAppDispatch();
 
-	const setAccessTokenCallback = useCallback(
-		(response: { data: { accessToken: string } } | null) => {
-			dispatch(setAccessToken(response?.data?.accessToken ?? null));
-		},
-		[dispatch]
-	);
+	const setAccessTokenCallback = useCallback((response: { data: { accessToken: string } } | null) => {
+		console.log(response?.data?.accessToken ?? null);
+	}, []);
 
 	return (
 		<AppBarView

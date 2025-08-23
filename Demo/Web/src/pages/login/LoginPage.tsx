@@ -8,7 +8,6 @@ import LoginView from "./LoginView";
 import { SerializedError } from "@reduxjs/toolkit";
 import { isLocal } from "@tools/env";
 import { root } from "@constants/routes";
-import { setAccessToken } from "@redux/slices/authorization";
 import { useAppDispatch } from "@redux/hooks";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
@@ -30,12 +29,9 @@ const LoginPage = () => {
 		[dispatch]
 	);
 
-	const setAccessTokenCallback = useCallback(
-		(response: any) => {
-			dispatch(setAccessToken(response?.data?.accessToken));
-		},
-		[dispatch]
-	);
+	const setAccessTokenCallback = useCallback((response: any) => {
+		console.log(response);
+	}, []);
 	const navigate = useNavigate();
 
 	const handleError = useCallback(

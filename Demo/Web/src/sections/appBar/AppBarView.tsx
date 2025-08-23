@@ -1,8 +1,7 @@
 import { Box, AppBar as MuiAppBar, Toolbar, useTheme } from "@mui/material";
-import { muiCharts, muiComponents, root } from "@constants/routes";
+import { root, seleniumSandbox } from "@constants/routes";
 
 import { AppBarViewProps } from "./props";
-import BarChartIcon from "@mui/icons-material/BarChart";
 import HomeIcon from "@mui/icons-material/Home";
 import MediumScreenMenu from "@components/appBar/MediumScreenMenu";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
@@ -17,21 +16,8 @@ const AppBarView = (props: AppBarViewProps) => {
 	const theme = useTheme();
 
 	const menuItems: Array<MenuItemProps> = [
-		{
-			label: "Home",
-			path: root,
-			icon: <HomeIcon />,
-		},
-		{
-			label: "Mui Components",
-			path: `/mui/${muiComponents}`,
-			icon: <MenuBookIcon />,
-		},
-		{
-			label: "Mui Charts",
-			path: `/mui/${muiCharts}`,
-			icon: <BarChartIcon />,
-		},
+		{ label: "Home", path: root, icon: <HomeIcon /> },
+		{ label: "Sandbox", path: seleniumSandbox, icon: <MenuBookIcon /> },
 	];
 
 	return (

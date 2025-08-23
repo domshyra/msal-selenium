@@ -212,12 +212,15 @@ resource "azurerm_windows_web_app" "msal_selenium_demo" {
 resource "godaddy-dns_record" "c_name" {
   depends_on = [azurerm_windows_web_app.msal_selenium_demo]
 
-
   domain = "${var.repo.name}.com"
   type   = "CNAME"
   name   = "www"
   data   = "${var.repo.name}.azurewebsites.net."
   ttl    = 3600 # Set TTL to 1 hour
+
+  lifecycle {
+    ignore_changes = [data]
+  }
 }
 resource "godaddy-dns_record" "txt" {
   depends_on = [azurerm_windows_web_app.msal_selenium_demo]
@@ -228,6 +231,10 @@ resource "godaddy-dns_record" "txt" {
   name   = "asuid"
   data   = azurerm_windows_web_app.msal_selenium_demo.custom_domain_verification_id
   ttl    = 3600 # Set TTL to 1 hour
+
+  lifecycle {
+    ignore_changes = [data]
+  }
 }
 resource "godaddy-dns_record" "txt_www" {
   depends_on = [azurerm_windows_web_app.msal_selenium_demo]
@@ -238,6 +245,10 @@ resource "godaddy-dns_record" "txt_www" {
   name   = "asuid.www"
   data   = azurerm_windows_web_app.msal_selenium_demo.custom_domain_verification_id
   ttl    = 3600 # Set TTL to 1 hour
+
+  lifecycle {
+    ignore_changes = [data]
+  }
 }
 locals {
   app_service_inbound_ip_web = azurerm_windows_web_app.msal_selenium_demo.outbound_ip_address_list[length(azurerm_windows_web_app.msal_selenium_demo.outbound_ip_address_list) - 1]
@@ -252,6 +263,10 @@ resource "godaddy-dns_record" "a_record" {
   name   = "@"
   data   = local.app_service_inbound_ip_web # Use the last outbound IP address from the web app
   ttl    = 600                              # Set TTL to 10 minutes
+
+  lifecycle {
+    ignore_changes = [data]
+  }
 }
 #endregion
 

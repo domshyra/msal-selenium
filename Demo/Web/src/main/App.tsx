@@ -1,13 +1,14 @@
 import { RouteObject, RouterProvider, createBrowserRouter } from "react-router-dom";
-import { account, muiCharts, muiComponents, notFound, root, settings } from "@constants/routes";
+import { account, authenticated, notFound, root, seleniumSandbox, settings } from "@constants/routes";
 
-import Charts from "@pages/mui/Charts";
-import Components from "@pages/mui/Components";
+import AuthenticatedPage from "@pages/authenticated/Authenticated";
 import CrumbLink from "src/fragments/breadcrumbs/CrumbLink";
-import HelloWorld from "@pages/HelloWorld";
+import Home from "@pages/Home";
 import Layout from "./Layout";
 import Login from "@pages/login/LoginPage";
 import NotFound from "@pages/NotFound";
+import ProtectedRoute from "@authentication/ProtectedRoute";
+import Selenium from "@pages/seleniumTest/SeleniumTest";
 import Settings from "@pages/settings/Settings";
 
 const routes: RouteObject[] = [
@@ -19,19 +20,21 @@ const routes: RouteObject[] = [
 				handle: {
 					crumb: () => <CrumbLink to={root} text="Home" />,
 				},
-				Component: HelloWorld,
+				Component: Home,
 			},
+			{ path: account, Component: Login },
+			{ path: seleniumSandbox, Component: Selenium },
+			{ path: settings, Component: Settings },
+			{ path: notFound, Component: NotFound },
 			{
-				path: account,
-				Component: Login,
-			},
-			{
-				path: settings,
-				Component: Settings,
-			},
-			{
-				path: notFound,
-				Component: NotFound,
+				Component: ProtectedRoute,
+				children: [
+					// Protected routes go here
+					{
+						path: authenticated,
+						Component: AuthenticatedPage,
+					},
+				],
 			},
 		],
 	},

@@ -1,5 +1,4 @@
 import { defineConfig } from "vite";
-import fs from "fs";
 import react from "@vitejs/plugin-react";
 import sassDts from "vite-plugin-sass-dts";
 import svgr from "vite-plugin-svgr";
@@ -18,13 +17,13 @@ export default defineConfig(({ command }) => {
 	if (command === "serve") {
 		return {
 			...defaultConfigStuff,
-			server: {
-				port: 3000,
-				https: {
-					key: fs.readFileSync(".cert/key.pem"),
-					cert: fs.readFileSync(".cert/cert.pem"),
-				},
-			},
+			// server: {
+			// 	port: 3000,
+			// 	https: {
+			// 		key: fs.readFileSync(".cert/key.pem"),
+			// 		cert: fs.readFileSync(".cert/cert.pem"),
+			// 	},
+			// },
 			// dev specific config
 		};
 	}

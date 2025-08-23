@@ -1,15 +1,18 @@
 import { Box, Button, Container, FormHelperText, Typography } from "@mui/material";
+import { FormProvider, useForm } from "react-hook-form";
 
 import BorderPaper from "@fragments/paper/BorderPaper";
-import { FormProvider } from "react-hook-form";
-import { PasswordViewProps } from "@pages/password/PasswordView";
 import TextField from "@fragments/textField/TextField";
 import { isLocal } from "@tools/env";
 import { useAppSelector } from "@redux/hooks";
 
-export interface LoginViewProps extends PasswordViewProps {
+export interface LoginViewProps {
 	registerCallback: () => void;
 	setAccessTokenCallback: (response: { accessToken: string; refreshToken?: string } | null) => void;
+	methods: ReturnType<typeof useForm>;
+	loginCallback: () => void;
+	loading: boolean;
+	helperText: string;
 }
 
 const LoginView = ({ methods, loginCallback, registerCallback, setAccessTokenCallback, loading, helperText }: LoginViewProps) => {
