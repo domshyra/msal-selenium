@@ -1,4 +1,4 @@
-[![Web](https://github.com/domshyra/msal-selenium/actions/workflows/web.yml/badge.svg?branch=main)](https://github.com/domshyra/msal-selenium/actions/workflows/web.yml) 
+[![Web](https://github.com/domshyra/msal-selenium/actions/workflows/web.yml/badge.svg?branch=main)](https://github.com/domshyra/msal-selenium/actions/workflows/web.yml) [![Azure](https://github.com/domshyra/msal-selenium/actions/workflows/terraform_apply.yml/badge.svg?branch=main)](https://github.com/domshyra/msal-selenium/actions/workflows/terraform_apply.yml) 
 
 # msal-selenium
 Msal auth with helper functions for selenium using a page object model style

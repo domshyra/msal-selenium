@@ -1,17 +1,14 @@
 # Docs for the Azure Web Apps Deploy action: https://github.com/Azure/webapps-deploy
 # More GitHub Actions for Azure: https://github.com/Azure/actions
 
-name: azure
-
-# TODO: Add ENVIRONMENT variables to the workflow_dispatch event before enabling the workflow
-# TODO enable this workflow when the app is ready
+name: terraform apply
 on:
-    # push:
-    #     branches:
-    #         - main
-    #     paths:
-    #         - .azure/**
-    #         - .github/workflows/terraform_apply.yml
+    push:
+        branches:
+            - main
+        paths:
+            - .azure/**
+            - .github/workflows/terraform_apply.yml
     workflow_dispatch:
 
 permissions:
