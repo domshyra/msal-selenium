@@ -2,15 +2,13 @@
 # More GitHub Actions for Azure: https://github.com/Azure/actions
 
 name: Web
-
-# TODO enable this workflow when the app is ready
 on:
-    # push:
-    #     branches:
-    #         - main
-    #     paths:
-    #         - Demo/Web/**
-    #         - .github/workflows/web.yml
+    push:
+        branches:
+            - main
+        paths:
+            - Demo/Web/**
+            - .github/workflows/web.yml
     workflow_dispatch:
 
 env:
