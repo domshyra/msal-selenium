@@ -1,3 +1,5 @@
+[![Web](https://github.com/domshyra/msal-selenium/actions/workflows/web.yml/badge.svg?branch=main)](https://github.com/domshyra/msal-selenium/actions/workflows/web.yml) 
+
 # msal-selenium
 Msal auth with helper functions for selenium using a page object model style
 
