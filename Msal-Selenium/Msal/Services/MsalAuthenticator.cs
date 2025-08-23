@@ -38,6 +38,11 @@ namespace Msal_Selenium.Msal.Services
         private string TokenUrl => $"{Authority}/oauth2/v2.0/token";
 
         /// <summary>
+        /// Gets a value indicating whether HTTP request should be shown as a curl request when testing the connection.
+        /// </summary>
+        public bool ShowCurl { get; private set; }
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="MsalAuthenticator"/> class with the specified MSAL configuration.
         /// </summary>
         /// <param name="config">The MSAL configuration containing client ID, client secret, tenant ID, scopes, and optional Key Vault settings.</param>
@@ -61,7 +66,7 @@ namespace Msal_Selenium.Msal.Services
             _clientSecret = config.ClientSecret;
             _tenantId = config.TenantId;
         }
-
+        #region Public Methods
         // private void InitializeKeyVault(IConfigurationBuilder configurationBuilder)
         // {
         //     //TODO! implement Key Vault initialization logic here if needed
@@ -106,8 +111,7 @@ namespace Msal_Selenium.Msal.Services
 
             var tasks = userDictionary.Select(async userDictionaryItem =>
             {
-                string username = userDictionaryItem.Key;
-                string password = userDictionaryItem.Value;
+                var (username, password) = userDictionaryItem;
                 CheckUsernameAndPassword(username, password);
                 MsalSession session = await GetMsalSessionAsync(username, password);
                 return new KeyValuePair<string, MsalSession>(username, session);
@@ -126,11 +130,9 @@ namespace Msal_Selenium.Msal.Services
         /// </summary>
         /// <param name="driver"></param>
         /// <param name="session"></param>
-        public static void SetWebBrowserSessionStorage(IWebDriver driver, MsalSession session)
+        public static void SetWebDriverSessionStorage(IWebDriver driver, MsalSession session)
         {
             ArgumentNullException.ThrowIfNull(driver);
-            ArgumentNullException.ThrowIfNull(session);
-
             if (session.IsValidSession() == false)
             {
                 throw new InvalidOperationException("The provided MsalSession is not valid.");
@@ -148,10 +150,15 @@ namespace Msal_Selenium.Msal.Services
         /// </summary>
         /// <param name="username"></param>
         /// <param name="password"></param>
-        /// <param name="returnSession">optional flag to return the session</param>
+        /// <param name="returnSession">If true, returns the MSAL session as a JSON string.</param>
+        /// <param name="showHeaders">optional flag to return the session</param>
         /// <returns></returns>
-        public string TestConnection(string username, string password, bool returnSession = false)
+        public string TestConnection(string username, string password, bool returnSession = false, bool showHeaders = false)
         {
+            if (showHeaders)
+            {
+                this.ShowCurl = true;
+            }
             if (returnSession)
             {
                 MsalSession session = GetMsalSessionAsync(username, password).GetAwaiter().GetResult();
@@ -165,12 +172,16 @@ namespace Msal_Selenium.Msal.Services
             _ = GetMsalTokenAsync(username, password).GetAwaiter().GetResult();
             return "Connection successful.";
         }
+        #endregion
+
+        #region Private Methods
 
         /// <summary>
         /// Retrieves an MSAL session asynchronously using the provided username and password.
         /// </summary>
         /// <param name="username"></param>
         /// <param name="password"></param>
+        /// <
         /// <returns></returns>
         private async Task<MsalSession> GetMsalSessionAsync(string username, string password)
         {
@@ -200,40 +211,19 @@ namespace Msal_Selenium.Msal.Services
             string? preferredUsername = idToken.Claims.First(c => c.Type == "preferred_username").Value;
             string? name = idToken.Claims.First(c => c.Type == "name").Value;
 
-            var accessTokenEntity = new MsalAccessTokenEntity(
-                token.AccessToken,
-                token.ExpiresIn,
-                token.ExtExpiresIn,
-                _clientId,
-                realm,
-                _scopes);
+            var accessTokenEntity = new MsalAccessTokenEntity(token.AccessToken, token.ExpiresIn, token.ExtExpiresIn, _clientId, realm, _scopes);
+            var idTokenEntity = new MsalIdTokenEntity(token.IdToken, _clientId, realm);
+            var accountEntity = new MsalAccountEntity(idToken, localAccountId, realm, preferredUsername, name);
+            var refreshTokenEntity = new MsalRefreshTokenEntity(token.RefreshToken, token.ExpiresIn, _clientId);
 
-            var idTokenEntity = new MsalIdTokenEntity(
-                            token.IdToken,
-                            _clientId,
-                            realm);
-
-            var accountEntity = new MsalAccountEntity(
-                idToken,
-                localAccountId,
-                realm,
-                preferredUsername,
-                name);
-
-            var refreshTokenEntity = new MsalRefreshTokenEntity(token.RefreshToken,
-            token.ExpiresIn,
-            _clientId);
-
-            var session = new MsalSession(_tenantId, _clientId, _scopes,
-                accessTokenEntity, accountEntity, idTokenEntity, refreshTokenEntity);
-            return session;
+            return new MsalSession(_tenantId, _clientId, _scopes, accessTokenEntity, accountEntity, idTokenEntity, refreshTokenEntity);
         }
 
-        //TODO make a way to test this in a console app
         private async Task<MsalToken> GetMsalTokenAsync(string username, string password)
         {
             ArgumentNullException.ThrowIfNull(_httpClient);
-            var headers = new Dictionary<string, string>
+            string requestCurl = string.Empty;
+            var content = new Dictionary<string, string>
             {
                 ["grant_type"] = "password",
                 ["client_id"] = _clientId,
@@ -244,7 +234,7 @@ namespace Msal_Selenium.Msal.Services
             };
             HttpRequestMessage? request = new(HttpMethod.Post, TokenUrl)
             {
-                Content = new FormUrlEncodedContent(headers)
+                Content = new FormUrlEncodedContent(content)
             };
             if (_httpClient.Timeout == TimeSpan.Zero)
             {
@@ -258,10 +248,31 @@ namespace Msal_Selenium.Msal.Services
             {
                 var definition = new { error_description = "" };
                 var jsonObj = JsonConvert.DeserializeAnonymousType(jsonResponse, definition);
-                throw new HttpRequestException($"Failed to acquire token: {response.StatusCode} \r {response.ReasonPhrase} \r {jsonObj?.error_description}");
+                requestCurl = ParseCurl(requestCurl, content);
+                throw new HttpRequestException($"Failed to acquire token: {response.ReasonPhrase} \r {jsonObj?.error_description} \n\r {requestCurl}");
             }
 
             return JsonConvert.DeserializeObject<MsalToken>(jsonResponse) ?? throw new InvalidOperationException("Failed to deserialize MsalToken from response.");
+        }
+
+        private string ParseCurl(string requestCurl, Dictionary<string, string> content)
+        {
+            if (ShowCurl)
+            {
+                requestCurl = $"curl -X POST {TokenUrl} \\\n";
+                requestCurl += "  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n";
+                requestCurl += "  -H \"Accept: application/json\" \\\n";
+                if (content != null && content.Count > 0)
+                {
+                    requestCurl += " \\\n  -d \"grant_type=password\"";
+                    requestCurl += $" \\\n  -d \"client_id={content["client_id"]}\"";
+                    requestCurl += $" \\\n  -d \"client_secret={content["client_secret"]}\"";
+                    requestCurl += $" \\\n  -d \"scope={string.Join(" ", _scopes)}\"";
+                    requestCurl += $" \\\n  -d \"username={content["username"]}\"";
+                    requestCurl += " \\\n  -d \"password=***\"";
+                }
+            }
+            return requestCurl;
         }
 
         /// <summary>
@@ -307,5 +318,7 @@ namespace Msal_Selenium.Msal.Services
                 throw new ArgumentException("Password cannot be null or empty.");
             }
         }
+
+        #endregion
     }
 }
