@@ -8,15 +8,15 @@ const onClick = (direction: string) => {
 	console.info(`${direction} button clicked`);
 };
 
-const CardinalButton = ({ direction }: { direction: string }) => {
+const DirectionalButton = ({ direction }: { direction: string }) => {
 	const id = `${direction.toLowerCase()}-button`;
 
 	const icon =
-		direction.toLowerCase() === "north" ? (
+		direction.toLowerCase() === "up" ? (
 			<ExpandLessIcon />
-		) : direction.toLowerCase() === "south" ? (
+		) : direction.toLowerCase() === "down" ? (
 			<ExpandMoreIcon />
-		) : direction.toLowerCase() === "east" ? (
+		) : direction.toLowerCase() === "right" ? (
 			<ChevronRightIcon />
 		) : (
 			<ChevronLeftIcon />
@@ -30,11 +30,11 @@ const CardinalButton = ({ direction }: { direction: string }) => {
 			onClick={() => onClick(direction)}
 			sx={{
 				position: "absolute",
-				[direction.toLowerCase() === "north"
+				[direction.toLowerCase() === "up"
 					? "top"
-					: direction.toLowerCase() === "south"
+					: direction.toLowerCase() === "down"
 						? "bottom"
-						: direction.toLowerCase() === "east"
+						: direction.toLowerCase() === "right"
 							? "right"
 							: "left"]: "10%",
 			}}
@@ -46,4 +46,4 @@ const CardinalButton = ({ direction }: { direction: string }) => {
 	);
 };
 
-export default CardinalButton;
+export default DirectionalButton;

@@ -1,12 +1,12 @@
 import BorderPaper from "@fragments/paper/BorderPaper";
-import CardinalButton from "@fragments/buttons/CardinalButton";
+import { Box } from "@mui/material";
 import CircleButtons from "@fragments/buttons/CircleButton";
-import { Container } from "@mui/material";
+import DirectionalButton from "@fragments/buttons/DirectionalButton";
 import StartButton from "@fragments/buttons/StartButton";
 
 const Sandbox = () => {
 	return (
-		<Container sx={{ width: "100%" }}>
+		<Box sx={{ width: "100%", display: "flex", justifyContent: "center", mt: 2 }}>
 			<BorderPaper
 				sx={{
 					display: "flex",
@@ -19,14 +19,14 @@ const Sandbox = () => {
 					mx: 12,
 				}}
 			>
-				<CardinalButton direction="North" />
-				<CardinalButton direction="South" />
-				<CardinalButton direction="East" />
-				<CardinalButton direction="West" />
+				<DirectionalButton direction="Up" />
+				<DirectionalButton direction="Down" />
+				<DirectionalButton direction="Left" />
+				<DirectionalButton direction="Right" />
 				<CircleButtons />
 				<StartButton />
 			</BorderPaper>
-		</Container>
+		</Box>
 	);
 };
 
