@@ -28,22 +28,17 @@ const Authenticated = () => {
 				<TabContext value={value}>
 					<Box sx={{ borderBottom: 1, borderColor: "divider" }}>
 						<TabList onChange={handleChange} aria-label="lab API tabs example">
-							<Tab label="Access Token" value="1" />
-
-							<Tab label="Decoded Token" value="2" />
-
-							<Tab label="Claims Table" value="3" />
+							<Tab label="Access Token" value="1" data-testid="access-token-tab" />
+							<Tab label="Decoded Token" value="2" data-testid="decoded-token-tab" />
+							<Tab label="Claims Table" value="3" data-testid="claims-table-tab" />
 						</TabList>
 					</Box>
-
 					<TabPanel value="1">
 						<AccessToken accessToken={authorization.accessToken ?? ""} />
 					</TabPanel>
-
 					<TabPanel value="2">
 						<DecodedToken decodedToken={decodedToken} />
 					</TabPanel>
-
 					<TabPanel value="3">
 						<ClaimsTable jwt={jwt} />
 					</TabPanel>
