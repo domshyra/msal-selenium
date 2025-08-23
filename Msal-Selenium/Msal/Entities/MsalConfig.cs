@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration;
+
 namespace Msal_Selenium.Msal.Entities
 {
     /// <summary>
@@ -40,10 +42,23 @@ namespace Msal_Selenium.Msal.Entities
         /// <returns>
         /// An array of scopes formatted as "{clientId}/{scope}" with the default scopes.
         /// </returns>
-        public string[] Scopes { get; init; }
+        public string[] Scopes { get; set; }
 
         private readonly string[] _defaultScopes = ["offline_access", "openid", "profile", "email"];
 
+        public MsalConfig()
+        {
+
+        }
+        public MsalConfig(Microsoft.Extensions.Configuration.IConfigurationRoot configBuilder)
+        {
+            ClientId = configBuilder["MsalConfig:ClientId"] ?? throw new ArgumentNullException(nameof(ClientId));
+            ClientSecret = configBuilder["MsalConfig:ClientSecret"] ?? throw new ArgumentNullException(nameof(ClientSecret));
+            TenantId = configBuilder["MsalConfig:TenantId"] ?? throw new ArgumentNullException(nameof(TenantId));
+            KeyVaultClientId = configBuilder["MsalConfig:KeyVaultClientId"];
+            KeyVaultUrl = configBuilder["MsalConfig:KeyVaultUrl"];
+            Scopes = InitScopes(configBuilder.GetSection("MsalConfig:Scopes").Get<string[]>(), ClientId);
+        }
         /// <summary>
         /// Initializes a new instance of the <see cref="MsalConfig"/> class with the specified configuration settings.
         /// </summary>
@@ -60,18 +75,23 @@ namespace Msal_Selenium.Msal.Entities
             ClientSecret = clientSecret ?? throw new ArgumentNullException(nameof(clientSecret));
             KeyVaultClientId = keyVaultClientId;
             KeyVaultUrl = keyVaultUrl;
-            Scopes = InitScopes(scopes, clientId);
+            var x = InitScopes(scopes, clientId);
+            Scopes = [];
         }
+
+
 
         private string[] InitScopes(string[]? scopes, string _clientId)
         {
             List<string> msalScopes = [];
             if (scopes != null && scopes.Length > 0)
             {
-                msalScopes = [.. scopes.Select(scope => $"{_clientId}/{scope}")];
+                msalScopes = scopes.Select(scope => $"{_clientId}/{scope}").ToList();
             }
 
-            return msalScopes.Count > 0 ? [.. msalScopes, .. _defaultScopes] : _defaultScopes;
+            msalScopes.AddRange(_defaultScopes);
+
+            return msalScopes.Count > 0 ? msalScopes.ToArray() : _defaultScopes;
         }
     }
 }
