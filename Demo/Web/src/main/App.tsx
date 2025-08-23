@@ -1,5 +1,5 @@
 import { RouteObject, RouterProvider, createBrowserRouter } from "react-router-dom";
-import { account, authenticated, notFound, root, seleniumSandbox, settings } from "@constants/routes";
+import { account, authenticated, notFound, root, seleniumSandbox as sandbox, settings } from "@constants/routes";
 
 import AuthenticatedPage from "@pages/authenticated/Authenticated";
 import CrumbLink from "src/fragments/breadcrumbs/CrumbLink";
@@ -8,7 +8,7 @@ import Layout from "./Layout";
 import Login from "@pages/login/LoginPage";
 import NotFound from "@pages/NotFound";
 import ProtectedRoute from "@authentication/ProtectedRoute";
-import Selenium from "@pages/seleniumTest/SeleniumTest";
+import SandboxPage from "@pages/sandbox/Sandbox";
 import Settings from "@pages/settings/Settings";
 
 const routes: RouteObject[] = [
@@ -23,7 +23,7 @@ const routes: RouteObject[] = [
 				Component: Home,
 			},
 			{ path: account, Component: Login },
-			{ path: seleniumSandbox, Component: Selenium },
+			{ path: sandbox, Component: SandboxPage },
 			{ path: settings, Component: Settings },
 			{ path: notFound, Component: NotFound },
 			{
