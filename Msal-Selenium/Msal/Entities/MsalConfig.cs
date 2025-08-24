@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration;
+
 namespace Msal_Selenium.Msal.Entities
 {
     /// <summary>
@@ -44,6 +46,21 @@ namespace Msal_Selenium.Msal.Entities
 
         private readonly string[] _defaultScopes = ["offline_access", "openid", "profile", "email"];
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="MsalConfig"/> class with the specified configuration settings.
+        /// Used because when doing this normally having an init call will add params twice 
+        /// </summary>
+        /// <param name="configBuilder"></param>
+        /// <exception cref="ArgumentNullException"></exception>
+        public MsalConfig(IConfigurationRoot configBuilder)
+        {
+            ClientId = configBuilder["MsalConfig:ClientId"] ?? throw new ArgumentNullException(nameof(ClientId));
+            ClientSecret = configBuilder["MsalConfig:ClientSecret"] ?? throw new ArgumentNullException(nameof(ClientSecret));
+            TenantId = configBuilder["MsalConfig:TenantId"] ?? throw new ArgumentNullException(nameof(TenantId));
+            KeyVaultClientId = configBuilder["MsalConfig:KeyVaultClientId"];
+            KeyVaultUrl = configBuilder["MsalConfig:KeyVaultUrl"];
+            Scopes = InitScopes(configBuilder.GetSection("MsalConfig:Scopes").Get<string[]>(), ClientId);
+        }
         /// <summary>
         /// Initializes a new instance of the <see cref="MsalConfig"/> class with the specified configuration settings.
         /// </summary>

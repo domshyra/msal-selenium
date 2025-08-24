@@ -23,7 +23,7 @@ class Program
         {
             throw new InvalidOperationException("MsalConfig section is missing or empty in the configuration.");
         }
-        var msalConfig = configBuilder.GetSection("MsalConfig").Get<MsalConfig>();
+        var msalConfig = new MsalConfig(configBuilder);
         string username = configBuilder["MsalConfig:TestUserName"] ?? throw new InvalidOperationException("TestUserName is not configured.");
         string password = configBuilder["MsalConfig:TestUserPassword"] ?? throw new InvalidOperationException("TestUserPassword is not configured.");
 
