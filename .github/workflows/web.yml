@@ -67,6 +67,8 @@ jobs:
               with:
                   name: node-app
 
+            - name: Extract artifact
+              run: Expand-Archive -Path node-app.zip -DestinationPath node-app
 
             - name: Transform dist/assets/*.js variables
               shell: pwsh
@@ -78,6 +80,9 @@ jobs:
                                                           -replace '#{AZURE_APP_REGISTRATION_CLIENT_SECRET}#', '${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}' |
                       Set-Content -Path $_.FullName
                   }
+
+            - name: Zip node-app directory
+              run: Compress-Archive -Path node-app/* -DestinationPath node-app.zip
                   
             - name: Azure Login
               uses: azure/login@v2
