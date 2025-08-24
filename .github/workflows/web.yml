@@ -75,14 +75,15 @@ jobs:
               shell: pwsh
               run: |
                   # Verify the artifact exists
-                  if (!(Test-Path -Path "Demo/Web/release.zip")) {
-                      Write-Error "The artifact 'Demo/Web/release.zip' does not exist."
+                  $artifactPath = (Resolve-Path "Demo/Web/release.zip").Path
+                  if (!(Test-Path -Path $artifactPath)) {
+                      Write-Error "The artifact '$artifactPath' does not exist."
                       exit 1
                   }
-                  Write-Output "The artifact 'Demo/Web/release.zip' exists."
+                  Write-Output "The artifact '$artifactPath' exists."
 
                   # Extract the artifact
-                  Expand-Archive -Path "Demo/Web/release.zip" -DestinationPath "release"
+                  Expand-Archive -Path $artifactPath -DestinationPath "release"
                   Write-Output "Artifact extracted successfully."
 
             - name: Transform production variables
