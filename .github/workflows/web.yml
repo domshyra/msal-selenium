@@ -37,7 +37,7 @@ jobs:
             - name: Transform production variables
               shell: pwsh
               run: |
-                  Get-ChildItem -Path .env.production -Filter *.js -Recurse | ForEach-Object {
+                  Get-ChildItem -Path .env.production -Recurse | ForEach-Object {
                       (Get-Content -Path $_.FullName) -replace '#{AZURE_TENANT_ID}#', '${{ secrets.AZURE_TENANT_ID }}' `
                                                           -replace '#{AZURE_APP_REGISTRATION_CLIENT_ID}#', '${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}' `
                                                           -replace '#{WEB_URL}#', '${{ env.WEB_URL }}' `
@@ -48,7 +48,7 @@ jobs:
             - name: Verify variable transformations
               shell: pwsh
               run: |
-                  $files = Get-ChildItem -Path .env.production -Filter *.js -Recurse
+                  $files = Get-ChildItem -Path .env.production -Recurse
                   $errors = @()
                   foreach ($file in $files) {
                       $content = Get-Content -Path $file.FullName -Raw
