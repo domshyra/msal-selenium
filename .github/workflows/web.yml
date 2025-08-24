@@ -45,13 +45,13 @@ jobs:
                   npm run build --if-present
 
             - name: Zip artifact for deployment
-              run: zip -r release.zip ./dist/*
+              run: zip -r node-app.zip ./dist/*
 
             - name: Upload artifact for deployment job
               uses: actions/upload-artifact@v4
               with:
                   name: node-app
-                  path: Demo/Web/release.zip
+                  path: node-app.zip
                   if-no-files-found: error
 
     deploy:
@@ -66,6 +66,14 @@ jobs:
               uses: actions/download-artifact@v4
               with:
                   name: node-app
+                  path: node-app.zip
+
+            - name: Verify artifact exists
+              run: |
+                  if (!(Test-Path -Path node-app.zip)) {
+                      Write-Error "The artifact 'node-app.zip' does not exist."
+                      exit 1
+                  }
 
             - name: Extract artifact
               run: Expand-Archive -Path node-app.zip -DestinationPath node-app
@@ -76,10 +84,36 @@ jobs:
                   Get-ChildItem -Path dist/assets -Filter *.js -Recurse | ForEach-Object {
                       (Get-Content -Path $_.FullName) -replace '#{AZURE_TENANT_ID}#', '${{ secrets.AZURE_TENANT_ID }}' `
                                                           -replace '#{AZURE_APP_REGISTRATION_CLIENT_ID}#', '${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}' `
-                                                          -replace '#{WEB_URL}#', 'https://msal-selenium.com/' `
+                                                          -replace '#{WEB_URL}#', '${{ env.WEB_URL }}' `
                                                           -replace '#{AZURE_APP_REGISTRATION_CLIENT_SECRET}#', '${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}' |
                       Set-Content -Path $_.FullName
                   }
+
+            - name: Verify variable transformations
+              shell: pwsh
+              run: |
+                  $files = Get-ChildItem -Path dist/assets -Filter *.js -Recurse
+                  $errors = @()
+                  foreach ($file in $files) {
+                      $content = Get-Content -Path $file.FullName -Raw
+                      if ($content -notmatch [regex]::Escape("${{ secrets.AZURE_TENANT_ID }}")) {
+                          $errors += "AZURE_TENANT_ID not transformed in $($file.FullName)"
+                      }
+                      if ($content -notmatch [regex]::Escape("${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}")) {
+                          $errors += "AZURE_APP_REGISTRATION_CLIENT_ID not transformed in $($file.FullName)"
+                      }
+                      if ($content -notmatch "${{ env.WEB_URL }}") {
+                          $errors += "WEB_URL not transformed in $($file.FullName)"
+                      }
+                      if ($content -notmatch [regex]::Escape("${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}")) {
+                          $errors += "AZURE_APP_REGISTRATION_CLIENT_SECRET not transformed in $($file.FullName)"
+                      }
+                  }
+                  if ($errors.Count -gt 0) {
+                      Write-Error "Transformation errors found:`n$($errors -join '`n')"
+                      exit 1
+                  }
+                  Write-Output "All variables successfully transformed."
 
             - name: Zip node-app directory
               run: Compress-Archive -Path node-app/* -DestinationPath node-app.zip
