@@ -51,7 +51,7 @@ jobs:
               uses: actions/upload-artifact@v4
               with:
                   name: release
-                  path: release.zip
+                  path: Demo/Web/release.zip
                   if-no-files-found: error
 
     deploy:
@@ -66,11 +66,11 @@ jobs:
               uses: actions/download-artifact@v4
               with:
                   name: release
-                  path: release.zip
+                  path: Demo/Web/release.zip
 
             - name: Verify artifact exists
               run: |
-                  if (!(Test-Path -Path release.zip)) {
+                  if (!(Test-Path -Path Demo/Web/release.zip)) {
                       Write-Error "The artifact 'release.zip' does not exist."
                       exit 1
                   }
