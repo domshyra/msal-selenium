@@ -2,7 +2,7 @@ import BorderPaper from "@fragments/paper/BorderPaper";
 import { memo } from "react";
 
 const DecodedToken = memo(({ decodedToken }: { decodedToken: string }) => (
-	<BorderPaper>
+	<BorderPaper id="decoded-token-container" data-testid="decoded-token-container">
 		<code
 			style={{
 				fontSize: "10px",

@@ -23,7 +23,7 @@ const routes: RouteObject[] = [
 				Component: Home,
 			},
 			{ path: account, Component: Login },
-			{ path: sandbox, Component: SandboxPage },
+
 			{ path: settings, Component: Settings },
 			{ path: notFound, Component: NotFound },
 			{
@@ -33,6 +33,16 @@ const routes: RouteObject[] = [
 					{
 						path: authenticated,
 						Component: AuthenticatedPage,
+						handle: {
+							crumb: () => <CrumbLink to={root} text="Home" />,
+						},
+					},
+					{
+						path: sandbox,
+						Component: SandboxPage,
+						handle: {
+							crumb: () => <CrumbLink to={root} text="Home" />,
+						},
 					},
 				],
 			},
