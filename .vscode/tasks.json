@@ -43,8 +43,8 @@
 			"type": "process",
 			"args": [
 				"test",
-				"${workspaceFolder}/Demo/Selenium/Tests/Tests.csproj",
-				"--logger:trx" // Optional: Generate a test results file
+				"${workspaceFolder}/Demo/Selenium/Tests/Tests.csproj"
+				// "--logger:trx" // Optional: Generate a test results file
 			],
 			"problemMatcher": "$msCompile",
 			"dependsOn": [
@@ -129,6 +129,17 @@
 		}
 	],
 	"options": {
-		"tasks": ["build", "copy-appsettings"]
+		"tasks": [
+			"build-test-runner",
+			"copy-appsettings-test-runner",
+			"copy-appsettings-selenium-tests",
+			"run-selenium-tests",
+			"build-selenium-tests",
+			"start web server",
+			"terminate",
+			"terraform plan",
+			"terraform apply",
+			"terraform destroy"
+		]
 	}
 }
