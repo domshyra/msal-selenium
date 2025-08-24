@@ -1,11 +1,11 @@
 using Microsoft.Extensions.Configuration;
 
-namespace Msal_Selenium.Msal.Entities
+namespace Msal_Selenium.Models
 {
     /// <summary>
     /// Represents the configuration settings required for MSAL authentication.
     /// </summary>
-    public class MsalConfig
+    public class MsalSeleniumConfig
     {
         /// <summary>
         /// Gets the client ID used to identify the application to MSAL.
@@ -47,12 +47,12 @@ namespace Msal_Selenium.Msal.Entities
         private readonly string[] _defaultScopes = ["offline_access", "openid", "profile", "email"];
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="MsalConfig"/> class with the specified configuration settings.
+        /// Initializes a new instance of the <see cref="MsalSeleniumConfig"/> class with the specified configuration settings.
         /// Used because when doing this normally having an init call will add params twice 
         /// </summary>
         /// <param name="configBuilder"></param>
         /// <exception cref="ArgumentNullException"></exception>
-        public MsalConfig(IConfigurationRoot configBuilder)
+        public MsalSeleniumConfig(IConfigurationRoot configBuilder)
         {
             ClientId = configBuilder["MsalConfig:ClientId"] ?? throw new ArgumentNullException(nameof(ClientId));
             ClientSecret = configBuilder["MsalConfig:ClientSecret"] ?? throw new ArgumentNullException(nameof(ClientSecret));
@@ -62,7 +62,7 @@ namespace Msal_Selenium.Msal.Entities
             Scopes = InitScopes(configBuilder.GetSection("MsalConfig:Scopes").Get<string[]>(), ClientId);
         }
         /// <summary>
-        /// Initializes a new instance of the <see cref="MsalConfig"/> class with the specified configuration settings.
+        /// Initializes a new instance of the <see cref="MsalSeleniumConfig"/> class with the specified configuration settings.
         /// </summary>
         /// <param name="clientId">The client ID used to identify the application to MSAL.</param>
         /// <param name="clientSecret">The client secret used for confidential client authentication in MSAL.</param>
@@ -70,7 +70,7 @@ namespace Msal_Selenium.Msal.Entities
         /// <param name="scopes">The scopes required for MSAL token acquisition.</param>
         /// <param name="keyVaultClientId">Optional client ID used to access Azure Key Vault via MSAL.</param>
         /// <param name="keyVaultUrl">Optional Azure Key Vault URL for secret retrieval using MSAL.</param>
-        public MsalConfig(string clientId, string clientSecret, string tenantId, string[] scopes, string? keyVaultClientId = null, string? keyVaultUrl = null)
+        public MsalSeleniumConfig(string clientId, string clientSecret, string tenantId, string[] scopes, string? keyVaultClientId = null, string? keyVaultUrl = null)
         {
             ClientId = clientId ?? throw new ArgumentNullException(nameof(clientId));
             TenantId = tenantId ?? throw new ArgumentNullException(nameof(tenantId));

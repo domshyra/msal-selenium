@@ -17,7 +17,7 @@ const AccessToken = memo(({ accessToken }: { accessToken: string }) => {
 
 	return (
 		<>
-			<BorderPaper>
+			<BorderPaper id="access-token-container" data-testid="access-token-container">
 				<code style={{ wordBreak: "break-all", fontSize: "10px" }} data-testid="access-token">
 					{accessToken}
 				</code>

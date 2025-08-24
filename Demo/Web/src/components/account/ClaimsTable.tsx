@@ -5,7 +5,7 @@ import { getClaimDescription } from "./claimsDictionary";
 import { memo } from "react";
 
 const ClaimsTable = memo(({ jwt }: { jwt: any }) => (
-	<BorderPaper>
+	<BorderPaper data-testid="claims-table-container" id="claims-table-container">
 		<Table size="small" style={{ maxHeight: "65vh", overflowY: "auto", display: "block", marginBottom: 5 }}>
 			<TableHead>
 				<TableRow>
