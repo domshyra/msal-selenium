@@ -74,6 +74,7 @@ jobs:
                       Write-Error "The artifact 'release.zip' does not exist."
                       exit 1
                   }
+                  Write-Output "The artifact 'release.zip' exists."
 
             - name: Extract artifact
               run: Expand-Archive -Path Demo/Web/release.zip -DestinationPath release
