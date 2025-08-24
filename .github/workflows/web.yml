@@ -80,7 +80,7 @@ jobs:
               run: ls -Path Demo/Web
 
             - name: Extract artifact
-              run: Expand-Archive -Path Demo/Web/release.zip -DestinationPath release
+              run: unzip Demo/Web/release.zip -d release
 
             - name: Transform production variables
               shell: pwsh
