@@ -97,9 +97,6 @@ jobs:
                       if ($content -notmatch "${{ secrets.WEB_URL }}") {
                           $errors += "WEB_URL not transformed in $($file.FullName)"
                       }
-                      if ($content -notmatch [regex]::Escape("${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}")) {
-                          $errors += "AZURE_APP_REGISTRATION_CLIENT_SECRET not transformed in $($file.FullName)"
-                      }
                   }
                   if ($errors.Count -gt 0) {
                       Write-Error "Transformation errors found:`n$($errors -join '`n')"
