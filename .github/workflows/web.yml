@@ -45,13 +45,13 @@ jobs:
                   npm run build --if-present
 
             - name: Zip artifact for deployment
-              run: zip -r node-app.zip ./dist/*
+              run: zip -r release.zip ./dist/*
 
             - name: Upload artifact for deployment job
               uses: actions/upload-artifact@v4
               with:
-                  name: node-app
-                  path: node-app.zip
+                  name: release
+                  path: release.zip
                   if-no-files-found: error
 
     deploy:
@@ -65,18 +65,18 @@ jobs:
             - name: Download artifact from build job
               uses: actions/download-artifact@v4
               with:
-                  name: node-app
-                  path: node-app.zip
+                  name: release
+                  path: release.zip
 
             - name: Verify artifact exists
               run: |
-                  if (!(Test-Path -Path node-app.zip)) {
-                      Write-Error "The artifact 'node-app.zip' does not exist."
+                  if (!(Test-Path -Path release.zip)) {
+                      Write-Error "The artifact 'release.zip' does not exist."
                       exit 1
                   }
 
             - name: Extract artifact
-              run: Expand-Archive -Path node-app.zip -DestinationPath node-app
+              run: Expand-Archive -Path release.zip -DestinationPath release
 
             - name: Transform dist/assets/*.js variables
               shell: pwsh
@@ -115,8 +115,8 @@ jobs:
                   }
                   Write-Output "All variables successfully transformed."
 
-            - name: Zip node-app directory
-              run: Compress-Archive -Path node-app/* -DestinationPath node-app.zip
+            - name: Zip release directory
+              run: Compress-Archive -Path release/* -DestinationPath release.zip
                   
             - name: Azure Login
               uses: azure/login@v2
