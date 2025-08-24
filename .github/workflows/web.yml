@@ -80,7 +80,7 @@ jobs:
                   Get-ChildItem -Path "$destinationPath/dist/assets" -Filter *.js -Recurse | ForEach-Object {
                       (Get-Content -Path $_.FullName) -replace '#{AZURE_TENANT_ID}#', '${{ secrets.AZURE_TENANT_ID }}' `
                                                           -replace '#{AZURE_APP_REGISTRATION_CLIENT_ID}#', '${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}' `
-                                                          -replace '#{WEB_URL}#', '${{ env.WEB_URL }}' `
+                                                          -replace '#{WEB_URL}#', '${{ secrets.WEB_URL }}' `
                                                           -replace '#{AZURE_APP_REGISTRATION_CLIENT_SECRET}#', '${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}' |
                       Set-Content -Path $_.FullName
                   }
@@ -94,7 +94,7 @@ jobs:
                       if ($content -notmatch [regex]::Escape("${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}")) {
                           $errors += "AZURE_APP_REGISTRATION_CLIENT_ID not transformed in $($file.FullName)"
                       }
-                      if ($content -notmatch "${{ env.WEB_URL }}") {
+                      if ($content -notmatch "${{ secrets.WEB_URL }}") {
                           $errors += "WEB_URL not transformed in $($file.FullName)"
                       }
                       if ($content -notmatch [regex]::Escape("${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}")) {
