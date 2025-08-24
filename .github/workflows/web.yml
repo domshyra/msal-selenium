@@ -34,6 +34,43 @@ jobs:
         steps:
             - uses: actions/checkout@v2
 
+            - name: Transform production variables
+              shell: pwsh
+              run: |
+                  Get-ChildItem -Path .env.production -Filter *.js -Recurse | ForEach-Object {
+                      (Get-Content -Path $_.FullName) -replace '#{AZURE_TENANT_ID}#', '${{ secrets.AZURE_TENANT_ID }}' `
+                                                          -replace '#{AZURE_APP_REGISTRATION_CLIENT_ID}#', '${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}' `
+                                                          -replace '#{WEB_URL}#', '${{ env.WEB_URL }}' `
+                                                          -replace '#{AZURE_APP_REGISTRATION_CLIENT_SECRET}#', '${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}' |
+                      Set-Content -Path $_.FullName
+                  }
+
+            - name: Verify variable transformations
+              shell: pwsh
+              run: |
+                  $files = Get-ChildItem -Path .env.production -Filter *.js -Recurse
+                  $errors = @()
+                  foreach ($file in $files) {
+                      $content = Get-Content -Path $file.FullName -Raw
+                      if ($content -notmatch [regex]::Escape("${{ secrets.AZURE_TENANT_ID }}")) {
+                          $errors += "AZURE_TENANT_ID not transformed in $($file.FullName)"
+                      }
+                      if ($content -notmatch [regex]::Escape("${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}")) {
+                          $errors += "AZURE_APP_REGISTRATION_CLIENT_ID not transformed in $($file.FullName)"
+                      }
+                      if ($content -notmatch "${{ env.WEB_URL }}") {
+                          $errors += "WEB_URL not transformed in $($file.FullName)"
+                      }
+                      if ($content -notmatch [regex]::Escape("${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}")) {
+                          $errors += "AZURE_APP_REGISTRATION_CLIENT_SECRET not transformed in $($file.FullName)"
+                      }
+                  }
+                  if ($errors.Count -gt 0) {
+                      Write-Error "Transformation errors found:`n$($errors -join '`n')"
+                      exit 1
+                  }
+                  Write-Output "All variables successfully transformed."
+
             - name: Set up Node.js version
               uses: actions/setup-node@v1
               with:
@@ -68,79 +105,79 @@ jobs:
                   name: release
                   path: Demo/Web/release.zip
 
-            - name: List contents of Demo/Web
-              run: ls -Path Demo/Web
+            # - name: List contents of Demo/Web
+            #   run: ls -Path Demo/Web
 
-            - name: Verify and extract artifact
-              shell: pwsh
-              run: |
-                  # Verify the artifact exists
-                  $artifactPath = (Resolve-Path "Demo/Web/release.zip").Path
-                  if (!(Test-Path -Path $artifactPath)) {
-                      Write-Error "The artifact '$artifactPath' does not exist."
-                      exit 1
-                  }
-                  Write-Output "The artifact '$artifactPath' exists."
+            # - name: Verify and extract artifact
+            #   shell: pwsh
+            #   run: |
+            #       # Verify the artifact exists
+            #       $artifactPath = (Resolve-Path "Demo/Web/release.zip").Path
+            #       if (!(Test-Path -Path $artifactPath)) {
+            #           Write-Error "The artifact '$artifactPath' does not exist."
+            #           exit 1
+            #       }
+            #       Write-Output "The artifact '$artifactPath' exists."
 
-                  # Verify the file is a valid zip archive
-                  try {
-                      Add-Type -AssemblyName System.IO.Compression.FileSystem
-                      $zipTest = [System.IO.Compression.ZipFile]::OpenRead($artifactPath)
-                      $zipTest.Dispose()
-                      Write-Output "The artifact '$artifactPath' is a valid zip archive."
-                  } catch {
-                      Write-Error "The artifact '$artifactPath' is not a valid zip archive."
-                      exit 1
-                  }
+            #       # Verify the file is a valid zip archive
+            #       try {
+            #           Add-Type -AssemblyName System.IO.Compression.FileSystem
+            #           $zipTest = [System.IO.Compression.ZipFile]::OpenRead($artifactPath)
+            #           $zipTest.Dispose()
+            #           Write-Output "The artifact '$artifactPath' is a valid zip archive."
+            #       } catch {
+            #           Write-Error "The artifact '$artifactPath' is not a valid zip archive."
+            #           exit 1
+            #       }
 
-                  # Extract the artifact
-                  try {
-                      Expand-Archive -Path $artifactPath -DestinationPath "release" -Force
-                      Write-Output "Artifact extracted successfully."
-                  } catch {
-                      Write-Error "Failed to extract the artifact '$artifactPath'."
-                      exit 1
-                  }
+            #       # Extract the artifact
+            #       try {
+            #           Expand-Archive -Path $artifactPath -DestinationPath "release" -Force
+            #           Write-Output "Artifact extracted successfully."
+            #       } catch {
+            #           Write-Error "Failed to extract the artifact '$artifactPath'."
+            #           exit 1
+            #       }
 
-            - name: Transform production variables
-              shell: pwsh
-              run: |
-                  Get-ChildItem -Path release/dist/assets -Filter *.js -Recurse | ForEach-Object {
-                      (Get-Content -Path $_.FullName) -replace '#{AZURE_TENANT_ID}#', '${{ secrets.AZURE_TENANT_ID }}' `
-                                                          -replace '#{AZURE_APP_REGISTRATION_CLIENT_ID}#', '${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}' `
-                                                          -replace '#{WEB_URL}#', '${{ env.WEB_URL }}' `
-                                                          -replace '#{AZURE_APP_REGISTRATION_CLIENT_SECRET}#', '${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}' |
-                      Set-Content -Path $_.FullName
-                  }
+            # - name: Transform production variables
+            #   shell: pwsh
+            #   run: |
+            #       Get-ChildItem -Path release/dist/assets -Filter *.js -Recurse | ForEach-Object {
+            #           (Get-Content -Path $_.FullName) -replace '#{AZURE_TENANT_ID}#', '${{ secrets.AZURE_TENANT_ID }}' `
+            #                                               -replace '#{AZURE_APP_REGISTRATION_CLIENT_ID}#', '${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}' `
+            #                                               -replace '#{WEB_URL}#', '${{ env.WEB_URL }}' `
+            #                                               -replace '#{AZURE_APP_REGISTRATION_CLIENT_SECRET}#', '${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}' |
+            #           Set-Content -Path $_.FullName
+            #       }
 
-            - name: Verify variable transformations
-              shell: pwsh
-              run: |
-                  $files = Get-ChildItem -Path dist/assets -Filter *.js -Recurse
-                  $errors = @()
-                  foreach ($file in $files) {
-                      $content = Get-Content -Path $file.FullName -Raw
-                      if ($content -notmatch [regex]::Escape("${{ secrets.AZURE_TENANT_ID }}")) {
-                          $errors += "AZURE_TENANT_ID not transformed in $($file.FullName)"
-                      }
-                      if ($content -notmatch [regex]::Escape("${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}")) {
-                          $errors += "AZURE_APP_REGISTRATION_CLIENT_ID not transformed in $($file.FullName)"
-                      }
-                      if ($content -notmatch "${{ env.WEB_URL }}") {
-                          $errors += "WEB_URL not transformed in $($file.FullName)"
-                      }
-                      if ($content -notmatch [regex]::Escape("${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}")) {
-                          $errors += "AZURE_APP_REGISTRATION_CLIENT_SECRET not transformed in $($file.FullName)"
-                      }
-                  }
-                  if ($errors.Count -gt 0) {
-                      Write-Error "Transformation errors found:`n$($errors -join '`n')"
-                      exit 1
-                  }
-                  Write-Output "All variables successfully transformed."
+            # - name: Verify variable transformations
+            #   shell: pwsh
+            #   run: |
+            #       $files = Get-ChildItem -Path dist/assets -Filter *.js -Recurse
+            #       $errors = @()
+            #       foreach ($file in $files) {
+            #           $content = Get-Content -Path $file.FullName -Raw
+            #           if ($content -notmatch [regex]::Escape("${{ secrets.AZURE_TENANT_ID }}")) {
+            #               $errors += "AZURE_TENANT_ID not transformed in $($file.FullName)"
+            #           }
+            #           if ($content -notmatch [regex]::Escape("${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}")) {
+            #               $errors += "AZURE_APP_REGISTRATION_CLIENT_ID not transformed in $($file.FullName)"
+            #           }
+            #           if ($content -notmatch "${{ env.WEB_URL }}") {
+            #               $errors += "WEB_URL not transformed in $($file.FullName)"
+            #           }
+            #           if ($content -notmatch [regex]::Escape("${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}")) {
+            #               $errors += "AZURE_APP_REGISTRATION_CLIENT_SECRET not transformed in $($file.FullName)"
+            #           }
+            #       }
+            #       if ($errors.Count -gt 0) {
+            #           Write-Error "Transformation errors found:`n$($errors -join '`n')"
+            #           exit 1
+            #       }
+            #       Write-Output "All variables successfully transformed."
 
-            - name: Zip release directory
-              run: Compress-Archive -Path release/* -DestinationPath release.zip
+            # - name: Zip release directory
+            #   run: Compress-Archive -Path release/* -DestinationPath release.zip
                   
             - name: Azure Login
               uses: azure/login@v2
