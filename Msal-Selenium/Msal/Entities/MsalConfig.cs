@@ -42,15 +42,17 @@ namespace Msal_Selenium.Msal.Entities
         /// <returns>
         /// An array of scopes formatted as "{clientId}/{scope}" with the default scopes.
         /// </returns>
-        public string[] Scopes { get; set; }
+        public string[] Scopes { get; init; }
 
         private readonly string[] _defaultScopes = ["offline_access", "openid", "profile", "email"];
 
-        public MsalConfig()
-        {
-
-        }
-        public MsalConfig(Microsoft.Extensions.Configuration.IConfigurationRoot configBuilder)
+        /// <summary>
+        /// Initializes a new instance of the <see cref="MsalConfig"/> class with the specified configuration settings.
+        /// Used because when doing this normally having an init call will add params twice 
+        /// </summary>
+        /// <param name="configBuilder"></param>
+        /// <exception cref="ArgumentNullException"></exception>
+        public MsalConfig(IConfigurationRoot configBuilder)
         {
             ClientId = configBuilder["MsalConfig:ClientId"] ?? throw new ArgumentNullException(nameof(ClientId));
             ClientSecret = configBuilder["MsalConfig:ClientSecret"] ?? throw new ArgumentNullException(nameof(ClientSecret));
@@ -75,23 +77,18 @@ namespace Msal_Selenium.Msal.Entities
             ClientSecret = clientSecret ?? throw new ArgumentNullException(nameof(clientSecret));
             KeyVaultClientId = keyVaultClientId;
             KeyVaultUrl = keyVaultUrl;
-            var x = InitScopes(scopes, clientId);
-            Scopes = [];
+            Scopes = InitScopes(scopes, clientId);
         }
-
-
 
         private string[] InitScopes(string[]? scopes, string _clientId)
         {
             List<string> msalScopes = [];
             if (scopes != null && scopes.Length > 0)
             {
-                msalScopes = scopes.Select(scope => $"{_clientId}/{scope}").ToList();
+                msalScopes = [.. scopes.Select(scope => $"{_clientId}/{scope}")];
             }
 
-            msalScopes.AddRange(_defaultScopes);
-
-            return msalScopes.Count > 0 ? msalScopes.ToArray() : _defaultScopes;
+            return msalScopes.Count > 0 ? [.. msalScopes, .. _defaultScopes] : _defaultScopes;
         }
     }
 }
