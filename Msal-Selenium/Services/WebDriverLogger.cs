@@ -64,5 +64,27 @@ namespace Msal_Selenium.Services
             _output.WriteLine($"Current Url: {currentUrl}");
             return this;
         }
+
+        /// <inheritdoc />
+        public IWebDriverLogger OutputBearingToken(string token)
+        {
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                _output.WriteLine($"Bearer {token}");
+            }
+            else
+            {
+                _output.WriteLine("No token available to log.");
+            }
+            return this;
+        }
+
+        /// <inheritdoc />
+        public IWebDriverLogger OutputPageSource()
+        {
+            var pageSource = _driver.PageSource;
+            _output.WriteLine($"Page Source: {pageSource}");
+            return this;
+        }
     }
 }

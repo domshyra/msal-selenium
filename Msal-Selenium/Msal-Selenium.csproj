@@ -9,10 +9,15 @@
     <Version>0.0.0.1</Version>
     <OutputType>Library</OutputType>
 	  <IsPackable>true</IsPackable>
-	  <Description>Selenium C# functions that interact with Microsoft Authentication Library</Description>
+	  <Description>Selenium C# functions that interact with Microsoft Authentication Library and the UseMsalSelenium hook</Description>
 	  <PackageReleaseNotes>Msal functions setup</PackageReleaseNotes>
 	  <Authors>domshyra</Authors>
-    <UserSecretsId>61840476-4a87-4f5b-934a-93c13857dd0b</UserSecretsId>
+    <PackageReleaseNotes>Initial release</PackageReleaseNotes>
+    <PackageTags>msal;selenium;automation;testing</PackageTags>
+    <PackageIcon>icon.png</PackageIcon>
+    <RepositoryUrl>https://github.com/domshyra/msal-selenium</RepositoryUrl>
+    <PackageLicense>MIT</PackageLicense>
+    <PackageLicenseUrl>https://opensource.org/licenses/MIT</PackageLicenseUrl>
   </PropertyGroup>
 
   <ItemGroup>

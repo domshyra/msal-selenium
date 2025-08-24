@@ -144,6 +144,18 @@ namespace Msal_Selenium.Msal.Services
         }
 
         /// <summary>
+        /// Retrieves a value from the WebDriver's session storage.
+        /// </summary>
+        /// <param name="driver">The WebDriver instance.</param>
+        /// <param name="key">The key of the session storage item to retrieve.</param>
+        /// <returns>The value associated with the specified key in session storage.</returns>
+        public static string GetWebDriverSessionStorage(IWebDriver driver, string key)
+        {
+            IJavaScriptExecutor jsExecutor = (IJavaScriptExecutor)driver;
+            return (jsExecutor.ExecuteScript($"return window.sessionStorage.getItem('{key}');") as string) ?? string.Empty;
+        }
+
+        /// <summary>
         /// This method is for testing the connection to the MSAL service.
         /// </summary>
         /// <param name="username"></param>

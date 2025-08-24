@@ -41,5 +41,16 @@ namespace Msal_Selenium.Services
         /// </summary>
         /// <returns>The current instance of <see cref="IWebDriverLogger"/>.</returns>
         IWebDriverLogger OutputCurrentUrl();
+        /// <summary>
+        /// Outputs the current page source of the WebDriver.
+        /// </summary>
+        /// <param name="token">The token to be used for logging.</param>
+        /// <returns>The current instance of <see cref="IWebDriverLogger"/>.</returns>
+        IWebDriverLogger OutputBearingToken(string token);
+        /// <summary>
+        /// Outputs the current page source of the WebDriver.
+        /// </summary>
+        /// <returns>The current instance of <see cref="IWebDriverLogger"/>.</returns>
+        IWebDriverLogger OutputPageSource();
     }
 }
