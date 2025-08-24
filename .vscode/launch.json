@@ -5,10 +5,24 @@
 			"name": "Test Msal Authenticator",
 			"type": "coreclr",
 			"request": "launch",
-			"preLaunchTask": "build",
+			"preLaunchTask": "build-test-runner",
 			"program": "${workspaceFolder}/TestRunner/bin/Debug/net9.0/TestRunner.dll",
 			"args": [],
 			"cwd": "${workspaceFolder}/TestRunner",
+			"stopAtEntry": false,
+			"console": "internalConsole",
+			"env": {
+				"ASPNETCORE_ENVIRONMENT": "Development"
+			}
+		},
+		{
+			"name": "Selenium Tests",
+			"type": "coreclr",
+			"request": "launch",
+			"preLaunchTask": "run-selenium-tests",
+			"program": "${workspaceFolder}/Demo/Selenium/Tests/bin/Debug/net9.0/Tests.dll",
+			"args": [],
+			"cwd": "${workspaceFolder}/Demo/Selenium/Tests",
 			"stopAtEntry": false,
 			"console": "internalConsole",
 			"env": {

@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration;
+
 namespace Msal_Selenium.Models
 {
     public class UserDictionary
@@ -23,6 +25,20 @@ namespace Msal_Selenium.Models
                     Credentials[kvp.Key] = kvp.Value;
                 }
             }
+        }
+        public static UserDictionary InitializeFromConfig(IConfigurationSection configSection)
+        {
+            var userDict = new Dictionary<string, string>();
+            foreach (var child in configSection.GetChildren())
+            {
+                var key = child.Key;
+                var value = child.Value;
+                if (!string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value))
+                {
+                    userDict[key] = value;
+                }
+            }
+            return new UserDictionary(userDict);
         }
 
         public List<string> GetUserNamesKeys()

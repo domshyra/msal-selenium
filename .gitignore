@@ -118,3 +118,4 @@ Demo/.azure/.env.local
 Demo/Web/.env.development
 TestRunner/appsettings.development.json
 Demo/.azure/tfplan
+Demo/Selenium/appsettings.development.json

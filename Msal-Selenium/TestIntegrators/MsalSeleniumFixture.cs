@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration;
+using Msal_Selenium.Constants;
 using Msal_Selenium.Models;
 using Msal_Selenium.Msal.Entities;
 using Msal_Selenium.Msal.Services;
@@ -9,7 +11,8 @@ namespace Msal_Selenium.TestIntegrators
     /// </summary>
     public class MsalSeleniumFixture : IDisposable
     {
-        private readonly MsalSeleniumConfig _config;
+        protected static HttpClient DefaultHttpClient;
+        protected MsalSeleniumConfig Config { get; private set; }
         /// <summary>
         /// Initializes a new instance of the <see cref="MsalSeleniumFixture"/> class with the specified MSAL configuration and sets the user sessions with authenticated tokens
         /// </summary>
@@ -27,6 +30,26 @@ namespace Msal_Selenium.TestIntegrators
         /// </summary>
         public bool IsAuthenticated => Sessions.SelectMany(kv => kv.Value?.AccessTokenEntity != null ? new[] { kv } : []).Any();
 
+        public MsalSeleniumFixture(string configFilePath = "appsettings.json", HttpClient? client = null)
+        {
+            if (client == null)
+            {
+                DefaultHttpClient = new HttpClient
+                {
+                    Timeout = TimeSpan.FromSeconds(WaitTimer.PageLoadWaitTime)
+                };
+            }
+            var clientToUser = client ?? DefaultHttpClient;
+            IConfigurationBuilder configBuilder = new ConfigurationBuilder()
+                                .SetBasePath(AppContext.BaseDirectory)
+                                .AddJsonFile(configFilePath, optional: false);
+            var configuration = configBuilder.Build();
+            Config = new MsalSeleniumConfig(configuration);
+            var user = configuration.GetSection("Users");
+
+            var userCredentials = UserDictionary.InitializeFromConfig(user);
+            _ = SetClassPropertiesAsync(clientToUser, Config, userCredentials);
+        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="MsalSeleniumFixture"/> class with the specified MSAL configuration.
@@ -35,8 +58,7 @@ namespace Msal_Selenium.TestIntegrators
         /// <param name="config">The MSAL configuration to use.</param>
         public MsalSeleniumFixture(HttpClient client, MsalSeleniumConfig config)
         {
-            _config = config ?? throw new ArgumentNullException(nameof(config));
-            Authenticator = new MsalAuthenticator(client, _config);
+            _ = SetClassPropertiesAsync(client, config);
         }
 
         /// <summary>
@@ -47,9 +69,14 @@ namespace Msal_Selenium.TestIntegrators
         /// <param name="userCredentials">User credentials for authentication.</param>
         public MsalSeleniumFixture(HttpClient client, MsalSeleniumConfig config, UserDictionary userCredentials)
         {
-            _config = config ?? throw new ArgumentNullException(nameof(config));
-            Authenticator = new MsalAuthenticator(client, _config);
-            Sessions = InitializeSessionsAsync(userCredentials).GetAwaiter().GetResult();
+            _ = SetClassPropertiesAsync(client, config, userCredentials);
+        }
+
+        private async Task SetClassPropertiesAsync(HttpClient client, MsalSeleniumConfig config, UserDictionary? userCredentials = null)
+        {
+            Config = config ?? throw new ArgumentNullException(nameof(config));
+            Authenticator = new MsalAuthenticator(client, Config);
+            Sessions = userCredentials != null ? await InitializeSessionsAsync(userCredentials) : [];
         }
 
         /// <summary>

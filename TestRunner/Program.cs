@@ -1,5 +1,5 @@
 ﻿using Microsoft.Extensions.Configuration;
-using Msal_Selenium.Msal.Entities;
+using Msal_Selenium.Models;
 using Msal_Selenium.Msal.Services;
 
 class Program
@@ -23,7 +23,7 @@ class Program
         {
             throw new InvalidOperationException("MsalConfig section is missing or empty in the configuration.");
         }
-        var msalConfig = new MsalConfig(configBuilder);
+        var msalConfig = new MsalSeleniumConfig(configBuilder);
         string username = configBuilder["MsalConfig:TestUserName"] ?? throw new InvalidOperationException("TestUserName is not configured.");
         string password = configBuilder["MsalConfig:TestUserPassword"] ?? throw new InvalidOperationException("TestUserPassword is not configured.");
 
