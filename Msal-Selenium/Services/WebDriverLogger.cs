@@ -4,29 +4,28 @@ using Xunit.Abstractions;
 
 namespace Msal_Selenium.Services
 {
-    /// <summary>
-    /// Class to help with logging WebDriver information with an xunit ITestOutputHelper
-    /// </summary>
-    public class WebDriverLogger
+    /// <inheritdoc />
+    public class WebDriverLogger : IWebDriverLogger
     {
         private readonly IWebDriver _driver;
         private readonly ITestOutputHelper _output;
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="WebDriverLogger"/> class.
-        /// </summary>
-        /// <param name="driver">The WebDriver instance.</param>
-        /// <param name="output">The output helper for logging.</param>
+        /// <inheritdoc />
         public WebDriverLogger(IWebDriver driver, ITestOutputHelper output)
         {
             _driver = driver;
             _output = output;
         }
 
-        /// <summary>
-        /// Outputs all logs from the browser console.
-        /// </summary>
-        public WebDriverLogger OutputConsole()
+        /// <inheritdoc />
+        public IWebDriverLogger OutputLine(string message)
+        {
+            _output.WriteLine(message);
+            return this;
+        }
+
+        /// <inheritdoc />
+        public IWebDriverLogger OutputConsole()
         {
             try
             {
@@ -50,22 +49,16 @@ namespace Msal_Selenium.Services
             return this;
         }
 
-        /// <summary>
-        /// outputs a base64 screenshot of the page at the current state.
-        /// </summary>
-        /// <remarks>https://base64.guru/converter/decode/image can decode</remarks>
-        public WebDriverLogger OutputScreenshot()
+        /// <inheritdoc />
+        public IWebDriverLogger OutputScreenshot()
         {
             var screenshot = _driver.TakeScreenshot();
             _output.WriteLine($"Screenshot: {screenshot.AsBase64EncodedString}");
             return this;
         }
 
-        /// <summary>
-        /// Outputs the current URL of the WebDriver.
-        /// </summary>
-        /// <returns></returns>
-        public WebDriverLogger OutputCurrentUrl()
+        /// <inheritdoc />
+        public IWebDriverLogger OutputCurrentUrl()
         {
             var currentUrl = _driver.Url;
             _output.WriteLine($"Current Url: {currentUrl}");

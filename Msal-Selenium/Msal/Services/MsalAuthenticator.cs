@@ -1,4 +1,5 @@
 using System.IdentityModel.Tokens.Jwt;
+using Msal_Selenium.Models;
 using Msal_Selenium.Msal.Entities;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
@@ -11,7 +12,6 @@ namespace Msal_Selenium.Msal.Services
     /// </summary>
     public class MsalAuthenticator
     {
-
         private readonly string _clientId;
         private readonly string _clientSecret;
         private readonly string _keyVaultClientId;
@@ -47,7 +47,7 @@ namespace Msal_Selenium.Msal.Services
         /// </summary>
         /// <param name="config">The MSAL configuration containing client ID, client secret, tenant ID, scopes, and optional Key Vault settings.</param>
         /// <param name="client">The HTTP client used for making requests to the MSAL service.</param>
-        public MsalAuthenticator(HttpClient client, MsalConfig config)
+        public MsalAuthenticator(HttpClient client, MsalSeleniumConfig config)
         {
             _ = config ?? throw new ArgumentNullException(nameof(config));
             _httpClient = client ?? throw new ArgumentNullException(nameof(client));
@@ -87,7 +87,7 @@ namespace Msal_Selenium.Msal.Services
         /// WebDriverFactory driver = new();
         /// IWebDriver webDriver = driver.Webdriver;
         /// var authenticator = new MsalAuthenticator(config);
-        /// var sessions = await authenticator.AuthenticateUsersAsync(driver, DefaultUserDictionary.GetUserCredentials());
+        /// var sessions = await authenticator.AuthenticateUsersAsync(driver, UserDictionary.GetUserCredentials());
         ///     foreach (var session in sessions)
         ///     {
         ///         Console.WriteLine($"User: {session.Key}, AccessToken: {session.Value.AccessTokenEntity.AccessToken}");
@@ -95,21 +95,19 @@ namespace Msal_Selenium.Msal.Services
         /// </code>
         /// </example>
         /// </summary>
-        /// <param name="driver">The Selenium web driver instance.</param>
         /// <param name="userDictionary">A dictionary containing usernames as keys and passwords as values.</param>
         /// <returns>A dictionary mapping usernames to their corresponding MSAL sessions.</returns>
 
-        public async Task<Dictionary<string, MsalSession>> AuthenticateUsersAsync(IWebDriver driver, Dictionary<string, string> userDictionary)
+        public async Task<Dictionary<string, MsalSession>> AuthenticateUsersAsync(UserDictionary userDictionary)
         {
-            ArgumentNullException.ThrowIfNull(driver);
             ArgumentNullException.ThrowIfNull(userDictionary);
 
-            if (userDictionary.Count == 0)
+            if (userDictionary.Credentials.Count == 0)
             {
                 throw new ArgumentException("User dictionary cannot be empty.");
             }
 
-            var tasks = userDictionary.Select(async userDictionaryItem =>
+            var tasks = userDictionary.Credentials.Select(async userDictionaryItem =>
             {
                 var (username, password) = userDictionaryItem;
                 CheckUsernameAndPassword(username, password);
