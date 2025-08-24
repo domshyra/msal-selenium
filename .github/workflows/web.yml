@@ -76,9 +76,9 @@ jobs:
                   }
 
             - name: Extract artifact
-              run: Expand-Archive -Path Demo/Web/release/release.zip -DestinationPath release
+              run: Expand-Archive -Path Demo/Web/release.zip -DestinationPath release
 
-            - name: Transform dist/assets/*.js variables
+            - name: Transform production variables
               shell: pwsh
               run: |
                   Get-ChildItem -Path release/dist/assets -Filter *.js -Recurse | ForEach-Object {
