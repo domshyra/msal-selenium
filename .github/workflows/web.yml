@@ -68,19 +68,22 @@ jobs:
                   name: release
                   path: Demo/Web/release.zip
 
-            - name: Verify artifact exists
-              run: |
-                  if (!(Test-Path -Path Demo/Web/release.zip)) {
-                      Write-Error "The artifact 'release.zip' does not exist."
-                      exit 1
-                  }
-                  Write-Output "The artifact 'release.zip' exists."
-
             - name: List contents of Demo/Web
               run: ls -Path Demo/Web
 
-            - name: Extract artifact
-              run: unzip Demo/Web/release.zip -d release
+            - name: Verify and extract artifact
+              shell: pwsh
+              run: |
+                  # Verify the artifact exists
+                  if (!(Test-Path -Path "Demo/Web/release.zip")) {
+                      Write-Error "The artifact 'Demo/Web/release.zip' does not exist."
+                      exit 1
+                  }
+                  Write-Output "The artifact 'Demo/Web/release.zip' exists."
+
+                  # Extract the artifact
+                  Expand-Archive -Path "Demo/Web/release.zip" -DestinationPath "release"
+                  Write-Output "Artifact extracted successfully."
 
             - name: Transform production variables
               shell: pwsh
