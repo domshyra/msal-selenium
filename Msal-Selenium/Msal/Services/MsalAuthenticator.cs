@@ -163,7 +163,7 @@ namespace Msal_Selenium.Msal.Services
         /// <param name="returnSession">If true, returns the MSAL session as a JSON string.</param>
         /// <param name="showHeaders">optional flag to return the session</param>
         /// <returns></returns>
-        public string TestConnection(string username, string password, bool returnSession = false, bool showHeaders = false)
+        public (MsalToken token, string curlRequest) TestConnection(string username, string password, bool returnSession = false, bool showHeaders = false)
         {
             if (showHeaders)
             {
@@ -172,15 +172,13 @@ namespace Msal_Selenium.Msal.Services
             if (returnSession)
             {
                 MsalSession session = GetMsalSessionAsync(username, password).GetAwaiter().GetResult();
-                return JsonConvert.SerializeObject(session, new JsonSerializerSettings
+                Console.WriteLine(JsonConvert.SerializeObject(session, new JsonSerializerSettings
                 {
                     ContractResolver = new CamelCasePropertyNamesContractResolver(),
                     NullValueHandling = NullValueHandling.Ignore
-                });
+                }));
             }
-            // It does not return a session but checks if the credentials are valid.
-            _ = GetMsalTokenAsync(username, password).GetAwaiter().GetResult();
-            return "Connection successful.";
+            return GetMsalTokenAsync(username, password).GetAwaiter().GetResult();
         }
         #endregion
 
@@ -196,7 +194,7 @@ namespace Msal_Selenium.Msal.Services
         private async Task<MsalSession> GetMsalSessionAsync(string username, string password)
         {
             CheckUsernameAndPassword(username, password);
-            MsalToken token = await GetMsalTokenAsync(username, password);
+            (MsalToken token, string curl) = await GetMsalTokenAsync(username, password);
 
             MsalSession session = ParseMsalToken(token);
 
@@ -229,7 +227,7 @@ namespace Msal_Selenium.Msal.Services
             return new MsalSession(_tenantId, _clientId, _scopes, accessTokenEntity, accountEntity, idTokenEntity, refreshTokenEntity);
         }
 
-        private async Task<MsalToken> GetMsalTokenAsync(string username, string password)
+        private async Task<(MsalToken token, string curl)> GetMsalTokenAsync(string username, string password)
         {
             ArgumentNullException.ThrowIfNull(_httpClient);
             string requestCurl = string.Empty;
@@ -254,15 +252,16 @@ namespace Msal_Selenium.Msal.Services
             HttpResponseMessage response = await _httpClient.SendAsync(request);
 
             string jsonResponse = await response.Content.ReadAsStringAsync();
+            requestCurl = ParseCurl(requestCurl, content);
             if (!response.IsSuccessStatusCode)
             {
                 var definition = new { error_description = "" };
                 var jsonObj = JsonConvert.DeserializeAnonymousType(jsonResponse, definition);
-                requestCurl = ParseCurl(requestCurl, content);
+
                 throw new HttpRequestException($"Failed to acquire token: {response.ReasonPhrase} \r {jsonObj?.error_description} \n\r {requestCurl}");
             }
 
-            return JsonConvert.DeserializeObject<MsalToken>(jsonResponse) ?? throw new InvalidOperationException("Failed to deserialize MsalToken from response.");
+            return (JsonConvert.DeserializeObject<MsalToken>(jsonResponse) ?? throw new InvalidOperationException("Failed to deserialize MsalToken from response."), requestCurl);
         }
 
         private string ParseCurl(string requestCurl, Dictionary<string, string> content)

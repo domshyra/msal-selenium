@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Msal_Selenium.Models;
 using Msal_Selenium.Msal.Services;
+using Newtonsoft.Json;
 
 class Program
 {
@@ -37,9 +38,9 @@ class Program
 
         bool showCurl = GetDebugSettings(configBuilder, "Curl");
         bool showMsalSession = GetDebugSettings(configBuilder, "MsalSession");
-        //TODO! some how another scope is being added after MSALConfig is initialized
-        var connectionResult = authenticator.TestConnection(username!, password!, showMsalSession, showCurl);
-        Console.WriteLine(connectionResult);
+        var (token, curlRequest) = authenticator.TestConnection(username!, password!, showMsalSession, showCurl);
+        Console.WriteLine(JsonConvert.SerializeObject(token));
+        Console.WriteLine(curlRequest);
     }
 
     private static bool GetDebugSettings(IConfiguration config, string key)
