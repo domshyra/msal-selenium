@@ -82,9 +82,25 @@ jobs:
                   }
                   Write-Output "The artifact '$artifactPath' exists."
 
+                  # Verify the file is a valid zip archive
+                  try {
+                      Add-Type -AssemblyName System.IO.Compression.FileSystem
+                      $zipTest = [System.IO.Compression.ZipFile]::OpenRead($artifactPath)
+                      $zipTest.Dispose()
+                      Write-Output "The artifact '$artifactPath' is a valid zip archive."
+                  } catch {
+                      Write-Error "The artifact '$artifactPath' is not a valid zip archive."
+                      exit 1
+                  }
+
                   # Extract the artifact
-                  Expand-Archive -Path $artifactPath -DestinationPath "release"
-                  Write-Output "Artifact extracted successfully."
+                  try {
+                      Expand-Archive -Path $artifactPath -DestinationPath "release" -Force
+                      Write-Output "Artifact extracted successfully."
+                  } catch {
+                      Write-Error "Failed to extract the artifact '$artifactPath'."
+                      exit 1
+                  }
 
             - name: Transform production variables
               shell: pwsh
