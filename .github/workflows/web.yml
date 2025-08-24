@@ -87,9 +87,9 @@ jobs:
             - name: Upload artifact for deployment job
               uses: actions/upload-artifact@v4
               with:
-                  name: release
-                  path: Demo/Web/release.zip
-                  if-no-files-found: error
+                name: node-app
+                path: Demo/Web/release.zip
+                if-no-files-found: error
 
     deploy:
         runs-on: windows-latest
@@ -102,8 +102,7 @@ jobs:
             - name: Download artifact from build job
               uses: actions/download-artifact@v4
               with:
-                  name: release
-                  path: Demo/Web/release.zip
+                  name: node-app
 
             # - name: List contents of Demo/Web
             #   run: ls -Path Demo/Web
