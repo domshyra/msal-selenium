@@ -84,6 +84,28 @@ jobs:
                                                           -replace '#{AZURE_APP_REGISTRATION_CLIENT_SECRET}#', '${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}' |
                       Set-Content -Path $_.FullName
                   }
+                  $files = Get-ChildItem -Path "$destinationPath/dist/assets" -Filter *.js -Recurse
+                  $errors = @()
+                  foreach ($file in $files) {
+                      $content = Get-Content -Path $file.FullName -Raw
+                      if ($content -notmatch [regex]::Escape("${{ secrets.AZURE_TENANT_ID }}")) {
+                          $errors += "AZURE_TENANT_ID not transformed in $($file.FullName)"
+                      }
+                      if ($content -notmatch [regex]::Escape("${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}")) {
+                          $errors += "AZURE_APP_REGISTRATION_CLIENT_ID not transformed in $($file.FullName)"
+                      }
+                      if ($content -notmatch "${{ env.WEB_URL }}") {
+                          $errors += "WEB_URL not transformed in $($file.FullName)"
+                      }
+                      if ($content -notmatch [regex]::Escape("${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}")) {
+                          $errors += "AZURE_APP_REGISTRATION_CLIENT_SECRET not transformed in $($file.FullName)"
+                      }
+                  }
+                  if ($errors.Count -gt 0) {
+                      Write-Error "Transformation errors found:`n$($errors -join '`n')"
+                      exit 1
+                  }
+                  Write-Output "All variables successfully transformed."
                   # Re-zip the transformed files
                   Compress-Archive -Path "$destinationPath/*" -DestinationPath $artifactPath -Force
                   
