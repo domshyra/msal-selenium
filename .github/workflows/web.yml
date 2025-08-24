@@ -68,20 +68,19 @@ jobs:
                   name: release
                   path: Demo/Web/release.zip
 
-            - name: Verify artifact exists
+            - name: Process artifact and prepare for deployment
+              shell: pwsh
               run: |
+                  # Verify artifact exists
                   if (!(Test-Path -Path Demo/Web/release.zip)) {
                       Write-Error "The artifact 'release.zip' does not exist."
                       exit 1
                   }
                   Write-Output "The artifact 'release.zip' exists."
+                  # Extract artifact
+                  Expand-Archive -Path Demo/Web/release.zip -DestinationPath release
 
-            - name: Extract artifact
-              run: Expand-Archive -Path Demo/Web/release.zip -DestinationPath release
-
-            - name: Transform production variables
-              shell: pwsh
-              run: |
+                  # Transform production variables
                   Get-ChildItem -Path release/dist/assets -Filter *.js -Recurse | ForEach-Object {
                       (Get-Content -Path $_.FullName) -replace '#{AZURE_TENANT_ID}#', '${{ secrets.AZURE_TENANT_ID }}' `
                                                           -replace '#{AZURE_APP_REGISTRATION_CLIENT_ID}#', '${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}' `
@@ -90,10 +89,8 @@ jobs:
                       Set-Content -Path $_.FullName
                   }
 
-            - name: Verify variable transformations
-              shell: pwsh
-              run: |
-                  $files = Get-ChildItem -Path dist/assets -Filter *.js -Recurse
+                  # Verify variable transformations
+                  $files = Get-ChildItem -Path release/dist/assets -Filter *.js -Recurse
                   $errors = @()
                   foreach ($file in $files) {
                       $content = Get-Content -Path $file.FullName -Raw
@@ -116,9 +113,9 @@ jobs:
                   }
                   Write-Output "All variables successfully transformed."
 
-            - name: Zip release directory
-              run: Compress-Archive -Path release/* -DestinationPath release.zip
-                  
+                  # Zip release directory
+                  Compress-Archive -Path release/* -DestinationPath release.zip
+
             - name: Azure Login
               uses: azure/login@v2
               with:
