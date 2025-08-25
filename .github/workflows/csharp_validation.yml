@@ -124,4 +124,4 @@ jobs:
                     include-prerelease: true
 
             - name: dotnet test
-              run: dotnet test --configuration Release --environment Release
+              run: dotnet test --configuration Release --environment ASPNETCORE_ENVIRONMENT=Release
