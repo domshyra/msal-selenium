@@ -78,7 +78,7 @@ jobs:
         runs-on: windows-latest
         defaults:
             run:
-                working-directory: Msal-Selenium
+                working-directory: Demo/Selenium
 
         steps:
             - uses: actions/checkout@v2
@@ -96,7 +96,7 @@ jobs:
             - name: Transform appsettings.json
               shell: bash
               run: |
-                destinationPath="$(dotnet --info | grep 'Base Path' | awk '{print $3}')/Demo/Selenium"
+                destinationPath="Demo/Selenium"
                 if [ ! -d "$destinationPath" ]; then
                     echo "The path '$destinationPath' does not exist."
                     exit 1
@@ -123,7 +123,7 @@ jobs:
             - build-demo-selenium-xunit
         defaults:
             run:
-                working-directory: Msal-Selenium
+                working-directory: Demo/Selenium
 
         steps:
             - uses: actions/checkout@v2
