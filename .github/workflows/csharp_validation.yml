@@ -96,7 +96,7 @@ jobs:
             - name: Transform appsettings.json
               shell: bash
               run: |
-                destinationPath="Demo/Selenium"
+                destinationPath="$(dotnet --info | grep 'Base Path' | awk '{print $3}')/Demo/Selenium"
                 if [ ! -d "$destinationPath" ]; then
                     echo "The path '$destinationPath' does not exist."
                     exit 1
