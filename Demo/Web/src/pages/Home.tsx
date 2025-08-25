@@ -24,7 +24,7 @@ const Home = () => {
 				</Box>
 			</Typography>
 			<Grid size={12}>
-				<Typography variant="body1" color="textSecondary" align="center">
+				<Typography variant="body1" color="textSecondary" align="center" data-testid="sandbox-description">
 					This is used as a sandbox to demo the nuget package and the react hooks.
 				</Typography>
 			</Grid>
@@ -39,7 +39,7 @@ const Home = () => {
 						style={{ width: "100%", padding: "8px", fontSize: "16px" }}
 					/>
 				</BorderPaper>
-				<Button variant="outlined" color="primary" onClick={handleBearerToken} sx={{ mt: 2 }}>
+				<Button variant="outlined" color="primary" onClick={handleBearerToken} sx={{ mt: 2 }} data-testid="set-session-storage-button">
 					Set sessionStorage & Silent Redirect
 				</Button>
 			</Box>

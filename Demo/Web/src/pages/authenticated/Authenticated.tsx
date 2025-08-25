@@ -23,7 +23,7 @@ const Authenticated = () => {
 	};
 
 	return (
-		<Container sx={{ width: "100%", textAlign: "center" }}>
+		<Container sx={{ width: "100%", textAlign: "center" }} data-testid="authenticated-container">
 			<Typography variant="h4" component="h1" id="authenticated-header" data-testid="authenticated-header">
 				You've made it in {authorization.name ?? authorization.username}!
 			</Typography>
