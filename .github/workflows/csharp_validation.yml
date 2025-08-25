@@ -103,6 +103,8 @@ jobs:
 
             - name: Build with dotnet
               run: dotnet build --configuration Release
+              env:
+                  ASPNETCORE_ENVIRONMENT: Release
 
     test-demo-selenium-xunit:
         runs-on: windows-latest
