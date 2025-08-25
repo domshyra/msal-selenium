@@ -9,7 +9,11 @@ namespace Selenium
         {
             Timeout = TimeSpan.FromSeconds(WaitTimer.PageLoadWaitTime)
         };
-        public TestFixture() : base("appsettings.development.json", HttpClient)
+        public TestFixture() : base(
+            Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Release"
+            ? "appsettings.json"
+            : "appsettings.development.json",
+            HttpClient)
         { }
         public void Dispose()
         {

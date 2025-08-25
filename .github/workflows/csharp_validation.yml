@@ -90,29 +90,49 @@ jobs:
                     dotnet-version: "9.0.x"
                     include-prerelease: true
 
+            - name: Transform appsettings.json
+              run: |
+                sed -i 's/#{AZURE_APP_REGISTRATION_CLIENT_ID}#/$(AZURE_APP_REGISTRATION_CLIENT_ID)/g' Demo/Selenium/appsettings.json
+                sed -i 's/#{AZURE_APP_REGISTRATION_CLIENT_SECRET}#/$(AZURE_APP_REGISTRATION_CLIENT_SECRET)/g' Demo/Selenium/appsettings.json
+                sed -i 's/#{AZURE_TENANT_ID}#/$(AZURE_TENANT_ID)/g' Demo/Selenium/appsettings.json
+                sed -i 's/#{USER_NAME_ADMIN}#/$(USER_NAME_ADMIN)/g' Demo/Selenium/appsettings.json
+                sed -i 's/#{PASSWORD_ADMIN}#/$(PASSWORD_ADMIN)/g' Demo/Selenium/appsettings.json
+                sed -i 's/#{USER_NAME_READONLY}#/$(USER_NAME_READONLY)/g' Demo/Selenium/appsettings.json
+                sed -i 's/#{PASSWORD_READONLY}#/$(PASSWORD_READONLY)/g' Demo/Selenium/appsettings.json
+              env:
+                AZURE_APP_REGISTRATION_CLIENT_ID: ${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}
+                AZURE_APP_REGISTRATION_CLIENT_SECRET: ${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}
+                AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+                USER_NAME_ADMIN: ${{ secrets.USER_NAME_ADMIN }}
+                PASSWORD_ADMIN: ${{ secrets.PASSWORD_ADMIN }}
+                USER_NAME_READONLY: ${{ secrets.USER_NAME_READONLY }}
+                PASSWORD_READONLY: ${{ secrets.PASSWORD_READONLY }}
+
             - name: Restore dependencies
               run: dotnet restore
 
             - name: Build with dotnet
               run: dotnet build --configuration Release
 
-    # test-demo-selenium-xunit:
-    #     runs-on: windows-latest
-    #     needs: 
-    #         - build-nuget
-    #     defaults:
-    #         run:
-    #             working-directory: Msal-Selenium
+    test-demo-selenium-xunit:
+        runs-on: windows-latest
+        needs: 
+            - build-demo-selenium-xunit
+        defaults:
+            run:
+                working-directory: Msal-Selenium
 
-    #     steps:
-    #         - uses: actions/checkout@v2
+        steps:
+            - uses: actions/checkout@v2
 
-    #         - run: ls
-    #         - name: Set up .NET Core
-    #           uses: actions/setup-dotnet@v1
-    #           with:
-    #                 dotnet-version: "9.0.x"
-    #                 include-prerelease: true
+            
 
-    #         - name: dotnet test
-    #           run: dotnet test
+            - run: ls
+            - name: Set up .NET Core
+              uses: actions/setup-dotnet@v1
+              with:
+                    dotnet-version: "9.0.x"
+                    include-prerelease: true
+
+            - name: dotnet test
+              run: dotnet test --configuration Release
