@@ -94,6 +94,7 @@ jobs:
               run: ls -R Demo
       
             - name: Transform appsettings.json
+              shell: bash
               run: |
                 destinationPath="Demo/Selenium"
                 if [ ! -d "$destinationPath" ]; then
