@@ -92,15 +92,19 @@ jobs:
 
             - name: Transform appsettings.json
               run: |
-                $destinationPath = Demo/Selenium
+                $destinationPath = "Demo/Selenium"
+                if (-Not (Test-Path -Path $destinationPath)) {
+                    Write-Error "The path '$destinationPath' does not exist."
+                    exit 1
+                }
                 Get-ChildItem -Path "$destinationPath" -Filter *.json -Recurse | ForEach-Object {
                       (Get-Content -Path $_.FullName) -replace '#{AZURE_TENANT_ID}#', '${{ secrets.AZURE_TENANT_ID }}' `
                                                           -replace '#{AZURE_APP_REGISTRATION_CLIENT_ID}#', '${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}' `
-                                                          -replace '#{AZURE_APP_REGISTRATION_CLIENT_SECRET}#', '${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}' |
+                                                          -replace '#{AZURE_APP_REGISTRATION_CLIENT_SECRET}#', '${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}' `
                                                           -replace '#{USER_NAME_ADMIN}#', '${{ secrets.USER_NAME_ADMIN }}' `
                                                           -replace '#{PASSWORD_ADMIN}#', '${{ secrets.PASSWORD_ADMIN }}' `
-                                                          -replace '#{USER_NAME_READONLY}#', '${{ secrets.USER_NAME_ADMIN }}' `
-                                                          -replace '#{PASSWORD_READONLY}#', '${{ secrets.USER_NAME_ADMIN }}' `
+                                                          -replace '#{USER_NAME_READONLY}#', '${{ secrets.USER_NAME_READONLY }}' `
+                                                          -replace '#{PASSWORD_READONLY}#', '${{ secrets.PASSWORD_READONLY }}' |
                       Set-Content -Path $_.FullName
                   }
               
