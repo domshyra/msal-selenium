@@ -116,7 +116,11 @@ namespace Msal_Selenium.Msal.Services
             });
 
             var results = await Task.WhenAll(tasks);
-            return results.ToDictionary(r => r.Key, r => r.Value);
+            //this will take our user key so that way we don't need to reference it by the actual username
+            return results
+                .ToDictionary(r => userDictionary.Dictionary
+                .FirstOrDefault(pair => string.Equals(pair.Value, r.Key, StringComparison.OrdinalIgnoreCase))
+                .Key, r => r.Value);
         }
         /// <summary>
         /// Sets the MSAL session data in the web browser's session storage.

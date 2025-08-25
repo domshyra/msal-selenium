@@ -44,11 +44,10 @@ namespace Msal_Selenium.TestIntegrators
                                 .SetBasePath(AppContext.BaseDirectory)
                                 .AddJsonFile(configFilePath, optional: false);
             var configuration = configBuilder.Build();
-            Config = new MsalSeleniumConfig(configuration);
             var user = configuration.GetSection("Users");
 
             var userCredentials = UserDictionary.InitializeFromConfig(user);
-            _ = SetClassPropertiesAsync(clientToUser, Config, userCredentials);
+            SetClassPropertiesAsync(clientToUser, new MsalSeleniumConfig(configuration), userCredentials).Wait();
         }
 
         /// <summary>
@@ -58,7 +57,7 @@ namespace Msal_Selenium.TestIntegrators
         /// <param name="config">The MSAL configuration to use.</param>
         public MsalSeleniumFixture(HttpClient client, MsalSeleniumConfig config)
         {
-            _ = SetClassPropertiesAsync(client, config);
+            SetClassPropertiesAsync(client, config).Wait();
         }
 
         /// <summary>
@@ -69,7 +68,7 @@ namespace Msal_Selenium.TestIntegrators
         /// <param name="userCredentials">User credentials for authentication.</param>
         public MsalSeleniumFixture(HttpClient client, MsalSeleniumConfig config, UserDictionary userCredentials)
         {
-            _ = SetClassPropertiesAsync(client, config, userCredentials);
+            SetClassPropertiesAsync(client, config, userCredentials).Wait();
         }
 
         private async Task SetClassPropertiesAsync(HttpClient client, MsalSeleniumConfig config, UserDictionary? userCredentials = null)
@@ -90,7 +89,8 @@ namespace Msal_Selenium.TestIntegrators
             {
                 throw new InvalidOperationException("Authenticator is not initialized.");
             }
-            return await Authenticator.AuthenticateUsersAsync(userCredentials);
+            var sessions = await Authenticator.AuthenticateUsersAsync(userCredentials);
+            return sessions;
         }
 
         /// <summary>
@@ -119,6 +119,8 @@ namespace Msal_Selenium.TestIntegrators
         public void Dispose()
         {
             // Clean up resources here if needed
+            DefaultHttpClient?.Dispose();
+            Sessions.Clear();
         }
     }
 }

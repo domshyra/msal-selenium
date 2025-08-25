@@ -23,7 +23,7 @@
 			"label": "build-selenium-tests",
 			"command": "dotnet",
 			"type": "process",
-			"args": ["build", "${workspaceFolder}/Demo/Selenium/Tests/Tests.csproj"],
+			"args": ["build", "${workspaceFolder}/Demo/Selenium/Selenium.csproj"],
 			"problemMatcher": "$msCompile"
 		},
 		{
@@ -43,7 +43,7 @@
 			"type": "process",
 			"args": [
 				"test",
-				"${workspaceFolder}/Demo/Selenium/Tests/Tests.csproj"
+				"${workspaceFolder}/Demo/Selenium/Selenium.csproj"
 				// "--logger:trx" // Optional: Generate a test results file
 			],
 			"problemMatcher": "$msCompile",
