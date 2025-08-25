@@ -88,7 +88,7 @@ jobs:
             - name: Transform appsettings.json
               shell: bash
               run: |
-                find -name "*.json" -type f | while read -r file; do
+                find -name "appsettings.json" -type f | while read -r file; do
                     sed -i "s/#{AZURE_TENANT_ID}#/${{ secrets.AZURE_TENANT_ID }}/g" "$file"
                     sed -i "s/#{AZURE_APP_REGISTRATION_CLIENT_ID}#/${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}/g" "$file"
                     sed -i "s/#{AZURE_APP_REGISTRATION_CLIENT_SECRET}#/${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}/g" "$file"
@@ -102,9 +102,7 @@ jobs:
               run: dotnet restore
 
             - name: Build with dotnet
-              run: dotnet build --configuration Release
-              env:
-                  ASPNETCORE_ENVIRONMENT: Release
+              run: dotnet build
 
     test-demo-selenium-xunit:
         runs-on: windows-latest
@@ -124,4 +122,4 @@ jobs:
                     include-prerelease: true
 
             - name: dotnet test
-              run: dotnet test --configuration Release --environment ASPNETCORE_ENVIRONMENT=Release
+              run: dotnet test --environment ASPNETCORE_ENVIRONMENT=Release
