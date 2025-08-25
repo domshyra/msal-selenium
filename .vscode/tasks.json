@@ -20,45 +20,6 @@
 			"dependsOn": "build-test-runner"
 		},
 		{
-			"label": "build-selenium-tests",
-			"command": "dotnet",
-			"type": "process",
-			"args": ["build", "${workspaceFolder}/Demo/Selenium/Selenium.csproj"],
-			"problemMatcher": "$msCompile"
-		},
-		{
-			"label": "copy-appsettings-selenium-tests",
-			"type": "shell",
-			"command": "cp",
-			"args": [
-				"${workspaceFolder}/Demo/Selenium/appsettings.development.json",
-				"${workspaceFolder}/Demo/Selenium/bin/Debug/net9.0/"
-			],
-			"problemMatcher": [],
-			"dependsOn": "build-selenium-tests"
-		},
-		{
-			"label": "run-selenium-tests",
-			"command": "dotnet",
-			"type": "process",
-			"args": [
-				"test",
-				"${workspaceFolder}/Demo/Selenium/Selenium.csproj"
-				// "--logger:trx" // Optional: Generate a test results file
-			],
-			"problemMatcher": "$msCompile",
-			"dependsOn": [
-				"copy-appsettings-selenium-tests",
-				"start web server" // Ensure the web server is running
-			]
-			// "options": {
-			// 	"env": {
-			// 		"SELENIUM_BROWSER": "chrome", // Example: Set browser for Selenium
-			// 		"SELENIUM_DRIVER_PATH": "/path/to/chromedriver" // Ensure driver path is correct
-			// 	}
-			// }
-		},
-		{
 			"label": "start web server",
 			"type": "npm",
 			"script": "dev",

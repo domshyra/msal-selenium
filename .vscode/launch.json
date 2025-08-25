@@ -16,20 +16,6 @@
 			}
 		},
 		{
-			"name": "Selenium Tests",
-			"type": "coreclr",
-			"request": "launch",
-			"preLaunchTask": "run-selenium-tests",
-			"program": "${workspaceFolder}/Demo/Selenium/Tests/bin/Debug/net9.0/Tests.dll",
-			"args": [],
-			"cwd": "${workspaceFolder}/Demo/Selenium/Tests",
-			"stopAtEntry": false,
-			"console": "internalConsole",
-			"env": {
-				"ASPNETCORE_ENVIRONMENT": "Development"
-			}
-		},
-		{
 			"type": "chrome",
 			"request": "launch",
 			"name": "Web",
