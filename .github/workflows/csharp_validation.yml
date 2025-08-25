@@ -96,12 +96,7 @@ jobs:
             - name: Transform appsettings.json
               shell: bash
               run: |
-                destinationPath="Demo/Selenium"
-                if [ ! -d "$destinationPath" ]; then
-                    echo "The path '$destinationPath' does not exist."
-                    exit 1
-                fi
-                find "$destinationPath" -name "*.json" -type f | while read -r file; do
+                find -name "*.json" -type f | while read -r file; do
                     sed -i "s/#{AZURE_TENANT_ID}#/${{ secrets.AZURE_TENANT_ID }}/g" "$file"
                     sed -i "s/#{AZURE_APP_REGISTRATION_CLIENT_ID}#/${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}/g" "$file"
                     sed -i "s/#{AZURE_APP_REGISTRATION_CLIENT_SECRET}#/${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}/g" "$file"
