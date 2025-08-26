@@ -1,4 +1,4 @@
-import { defaultScope, tenantId } from "@authentication/msalConfig";
+import { defaultScope, scopes, tenantId } from "@authentication/msalConfig";
 import { useCallback, useEffect } from "react";
 
 import { getExpirationTimes } from "@tools/datetime";
@@ -22,7 +22,7 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 	const { instance, accounts } = useMsal();
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);
 	const authorize = useAuthorizeForRedux();
-	const accessTokenConfig = useAccessTokenConfig([defaultScope], tenantId);
+	const accessTokenConfig = useAccessTokenConfig(scopes, tenantId);
 	const selenium = useMsalSelenium([defaultScope], tenantId, skipSelenium);
 	const account = accounts[0];
 
@@ -36,7 +36,7 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 	 * Acquire a token for the user
 	 */
 	const acquireToken = useCallback(async () => {
-		if (!isOnline) {
+		if (!isOnline || !account) {
 			return;
 		}
 		console.log("Acquiring token silently");

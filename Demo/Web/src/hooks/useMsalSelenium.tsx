@@ -17,7 +17,8 @@ import { useMsal } from "@azure/msal-react";
  * @returns An object containing the token expiration time and initialization status.
  */
 export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boolean) {
-	const { instance } = useMsal();
+	const { instance, accounts } = useMsal();
+	const account = accounts[0];
 	const authorize = useAuthorizeForRedux();
 	const dispatch = useAppDispatch();
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);
@@ -33,6 +34,8 @@ export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boole
 				if (externalTokenResult) {
 					//If we have a token, we can set it in the redux store
 					instance.setActiveAccount(externalTokenResult.account);
+					console.log("account is ", account); // we should have set the account in previous method
+					console.log("externalToken account is ", externalTokenResult.account);
 					const tokenResponse = await instance.acquireTokenSilent(accessTokenConfig(externalTokenResult.account));
 					authorize(tokenResponse);
 					setExpiresOn(JSON.stringify(tokenResponse.expiresOn));
@@ -46,7 +49,7 @@ export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boole
 			}
 		};
 		selenium();
-	}, [accessTokenConfig, authorize, dispatch, initialized, instance, skip]);
+	}, [accessTokenConfig, account, authorize, dispatch, initialized, instance, skip]);
 
 	return { expiresOn, initialized };
 }

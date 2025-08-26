@@ -11,7 +11,7 @@ import themeMode from "./slices/themeMode";
 const persistConfig = {
 	key: "msal-selenium",
 	storage,
-	whitelist: ["msalSelenium"],
+	whitelist: ["authorization"],
 	blacklist: [],
 };
 
