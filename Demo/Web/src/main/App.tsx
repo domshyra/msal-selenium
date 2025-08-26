@@ -1,8 +1,9 @@
 import { RouteObject, RouterProvider, createBrowserRouter } from "react-router-dom";
-import { account, authenticated, logout, notFound, root, seleniumSandbox as sandbox, settings } from "@constants/routes";
+import { account, authenticated, forbidden, logout, notFound, root, seleniumSandbox as sandbox, settings } from "@constants/routes";
 
 import AuthenticatedPage from "@pages/authenticated/Authenticated";
 import CrumbLink from "src/fragments/breadcrumbs/CrumbLink";
+import Forbidden from "@pages/Forbidden";
 import Home from "@pages/Home";
 import Layout from "./Layout";
 import Login from "@pages/login/LoginPage";
@@ -28,6 +29,7 @@ const routes: RouteObject[] = [
 			{ path: settings, Component: Settings },
 			{ path: notFound, Component: NotFound },
 			{ path: logout, Component: Logout },
+			{ path: forbidden, Component: Forbidden },
 			{
 				Component: ProtectedRoute,
 				children: [
