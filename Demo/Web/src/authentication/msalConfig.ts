@@ -19,20 +19,23 @@ export const msalConfig = {
 		storeAuthStateInCookie: false, // Set this to "true" if you are having issues on IE11 or Edge
 	},
 	system: {
-		logLevel: LogLevel.Verbose,
+		logLevel: LogLevel.Trace,
 		loggerCallback: (level: LogLevel, message: string) => {
 			switch (level) {
 				case LogLevel.Error:
-					console.error(message);
+					console.error("MSAL Error: " + message);
 					return;
 				case LogLevel.Info:
-					console.info(message);
+					console.info("MSAL Info: " + message);
 					return;
 				case LogLevel.Verbose:
-					console.debug(message);
+					console.debug("MSAL Verbose: " + message);
 					return;
 				case LogLevel.Warning:
-					console.warn(message);
+					console.warn("MSAL Warning: " + message);
+					return;
+				default:
+					console.log("MSAL LOG: " + message);
 					return;
 			}
 		},

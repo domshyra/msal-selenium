@@ -9,6 +9,7 @@ import {
 import {
 	AuthenticationScheme,
 	ExternalTokenResponse,
+	IPublicClientApplication,
 	IdTokenClaims,
 	LoadTokenOptions,
 	PublicClientApplication,
@@ -17,6 +18,12 @@ import {
 import { clientId, msalConfig, scopes, tenantId } from "@authentication/msalConfig";
 
 import { jwtDecode } from "jwt-decode";
+
+const SELENIUM_ID_TOKEN_KEY = "seleniumIdTokenKey";
+const SELENIUM_ACCOUNT_KEY = "seleniumAccountKey";
+const SELENIUM_ACCESS_TOKEN_KEY = "seleniumAccessTokenKey";
+const SELENIUM_REFRESH_TOKEN_KEY = "seleniumRefreshTokenKey";
+const USING_THE_SELENIUM_FALCON = "usingTheSeleniumFalcon";
 
 const target = ["openid", "profile", "offline_access", scopes[0].toLowerCase()].join(" ");
 
@@ -51,10 +58,10 @@ const loginWithBearerToken = async (token: AadTokenResponse) => {
 	const seleniumAccessToken: MsalAccessTokenEntity = buildAccessTokenEntity(token, homeAccountId, realm);
 	const seleniumRefreshToken: MsalRefreshTokenEntity = buildRefreshTokenEntity(token.refresh_token, token.expires_in, homeAccountId, realm);
 
-	window.sessionStorage.setItem("seleniumIdTokenKey", JSON.stringify(seleniumIdToken));
-	window.sessionStorage.setItem("seleniumAccountKey", JSON.stringify(seleniumAccount));
-	window.sessionStorage.setItem("seleniumAccessTokenKey", JSON.stringify(seleniumAccessToken));
-	window.sessionStorage.setItem("seleniumRefreshTokenKey", JSON.stringify(seleniumRefreshToken));
+	window.sessionStorage.setItem(SELENIUM_ID_TOKEN_KEY, JSON.stringify(seleniumIdToken));
+	window.sessionStorage.setItem(SELENIUM_ACCOUNT_KEY, JSON.stringify(seleniumAccount));
+	window.sessionStorage.setItem(SELENIUM_ACCESS_TOKEN_KEY, JSON.stringify(seleniumAccessToken));
+	window.sessionStorage.setItem(SELENIUM_REFRESH_TOKEN_KEY, JSON.stringify(seleniumRefreshToken));
 };
 
 /**
@@ -209,10 +216,10 @@ const checkForSeleniumTokensInSessionStorage = () => {
 };
 
 function retrieveAuthenticationTokens() {
-	const seleniumIdToken: MsalCredentialEntity = JSON.parse(window.sessionStorage.getItem("seleniumIdTokenKey") ?? "{}");
-	const seleniumAccount: MsalAccountEntity = JSON.parse(window.sessionStorage.getItem("seleniumAccountKey") ?? "{}");
-	const seleniumAccessToken: MsalAccessTokenEntity = JSON.parse(window.sessionStorage.getItem("seleniumAccessTokenKey") ?? "{}");
-	const seleniumRefreshToken: MsalRefreshTokenEntity = JSON.parse(window.sessionStorage.getItem("seleniumRefreshTokenKey") ?? "{}");
+	const seleniumIdToken: MsalCredentialEntity = JSON.parse(window.sessionStorage.getItem(SELENIUM_ID_TOKEN_KEY) ?? "{}");
+	const seleniumAccount: MsalAccountEntity = JSON.parse(window.sessionStorage.getItem(SELENIUM_ACCOUNT_KEY) ?? "{}");
+	const seleniumAccessToken: MsalAccessTokenEntity = JSON.parse(window.sessionStorage.getItem(SELENIUM_ACCESS_TOKEN_KEY) ?? "{}");
+	const seleniumRefreshToken: MsalRefreshTokenEntity = JSON.parse(window.sessionStorage.getItem(SELENIUM_REFRESH_TOKEN_KEY) ?? "{}");
 	return { seleniumIdToken, seleniumAccount, seleniumAccessToken, seleniumRefreshToken };
 }
 
@@ -220,7 +227,7 @@ function retrieveAuthenticationTokens() {
  * Sets the token for Selenium testing.
  *
  */
-async function setTokenForSelenium() {
+async function setTokenForSelenium(instance: IPublicClientApplication) {
 	if (!checkForSeleniumTokensInSessionStorage()) {
 		return null;
 	}
@@ -270,20 +277,29 @@ async function setTokenForSelenium() {
 		clientInfo: seleniumAccount.clientInfo,
 		extendedExpiresOn: 6599,
 	};
-
 	const pca = new PublicClientApplication(msalConfig);
 
 	try {
-		await pca.initialize();
-		pca.getAllAccounts();
-		const authenticationResult = await pca.getTokenCache().loadExternalTokens(silentRequest, serverResponse, loadTokenOptions);
-		console.log("Setting active account:", authenticationResult.account);
-		pca.setActiveAccount(authenticationResult.account);
+		let authenticationResult = null;
+		if (instance == null || instance === undefined) {
+			await pca.initialize();
+			pca.getAllAccounts();
+			authenticationResult = await pca.getTokenCache().loadExternalTokens(silentRequest, serverResponse, loadTokenOptions);
+			console.log("Setting active account:", authenticationResult.account);
+			pca.setActiveAccount(authenticationResult.account);
+		} else {
+			await instance.initialize();
+			instance.getAllAccounts();
+			authenticationResult = await instance.getTokenCache().loadExternalTokens(silentRequest, serverResponse, loadTokenOptions);
+			console.log("Setting active account:", authenticationResult.account);
+			instance.setActiveAccount(authenticationResult.account);
+		}
+		window.sessionStorage.removeItem(SELENIUM_ID_TOKEN_KEY);
+		window.sessionStorage.removeItem(SELENIUM_ACCOUNT_KEY);
+		window.sessionStorage.removeItem(SELENIUM_ACCESS_TOKEN_KEY);
+		window.sessionStorage.removeItem(SELENIUM_REFRESH_TOKEN_KEY);
+		window.sessionStorage.setItem(USING_THE_SELENIUM_FALCON, JSON.stringify({ usingSelenium: true, account: authenticationResult.account }));
 
-		window.sessionStorage.removeItem("seleniumIdTokenKey");
-		window.sessionStorage.removeItem("seleniumAccountKey");
-		window.sessionStorage.removeItem("seleniumAccessTokenKey");
-		window.sessionStorage.removeItem("seleniumRefreshTokenKey");
 		console.log("Tokens set for Selenium");
 
 		return authenticationResult;

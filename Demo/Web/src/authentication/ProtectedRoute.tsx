@@ -19,6 +19,7 @@ function ProtectedRoute() {
 
 	useEffect(() => {
 		if (error instanceof InteractionRequiredAuthError) {
+			console.log("Msal account", account);
 			console.log("Silent token acquisition failed, redirecting to login");
 			console.error(error);
 			login(InteractionType.Redirect, { scopes });
@@ -28,6 +29,7 @@ function ProtectedRoute() {
 		// 	login(InteractionType.Popup, { scopes, account: account });
 		// }
 	}, [account, error, login]);
+
 
 	// return <AuthenticatedTemplate children={authorization.accessToken && userHasRoles ? <Outlet /> : <Loading open={true} />} />;
 

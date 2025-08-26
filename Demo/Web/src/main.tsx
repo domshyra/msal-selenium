@@ -15,11 +15,11 @@ const root = ReactDOM.createRoot(document.getElementById("root") as HTMLElement)
 root.render(
 	<React.StrictMode>
 		<ReduxProvider store={store}>
-				<MsalProvider instance={msalInstance}>
-					<Offline>
-						<App />
-					</Offline>
-				</MsalProvider>
+			<MsalProvider instance={msalInstance}>
+				<Offline>
+					<App />
+				</Offline>
+			</MsalProvider>
 		</ReduxProvider>
 	</React.StrictMode>
 );

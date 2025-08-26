@@ -28,7 +28,7 @@ export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boole
 	useEffect(() => {
 		const selenium = async () => {
 			if (initialized && checkForSeleniumTokensInSessionStorage() && !skip) {
-				const externalTokenResult = await setTokenForSelenium(); //tokens will be removed from session storage after this call
+				const externalTokenResult = await setTokenForSelenium(instance); //tokens will be removed from session storage after this call
 				if (externalTokenResult) {
 					//If we have a token, we can set it in the redux store
 					instance.setActiveAccount(externalTokenResult.account);
