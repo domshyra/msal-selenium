@@ -7,6 +7,7 @@ import {
 	msJwtPayload,
 } from "@_types/authorization";
 import {
+	AuthenticationResult,
 	AuthenticationScheme,
 	ExternalTokenResponse,
 	IPublicClientApplication,
@@ -17,6 +18,7 @@ import {
 } from "@azure/msal-browser";
 import { clientId, msalConfig, scopes, tenantId } from "@authentication/msalConfig";
 
+import { SeleniumFalcon } from "@hooks/useCheckForSeleniumTokensInSessionStore";
 import { jwtDecode } from "jwt-decode";
 
 const SELENIUM_ID_TOKEN_KEY = "seleniumIdTokenKey";
@@ -280,7 +282,7 @@ async function setTokenForSelenium(instance: IPublicClientApplication) {
 	const pca = new PublicClientApplication(msalConfig);
 
 	try {
-		let authenticationResult = null;
+		let authenticationResult: AuthenticationResult | null = null;
 		if (instance == null || instance === undefined) {
 			await pca.initialize();
 			pca.getAllAccounts();
@@ -298,7 +300,10 @@ async function setTokenForSelenium(instance: IPublicClientApplication) {
 		window.sessionStorage.removeItem(SELENIUM_ACCOUNT_KEY);
 		window.sessionStorage.removeItem(SELENIUM_ACCESS_TOKEN_KEY);
 		window.sessionStorage.removeItem(SELENIUM_REFRESH_TOKEN_KEY);
-		window.sessionStorage.setItem(USING_THE_SELENIUM_FALCON, JSON.stringify({ usingSelenium: true, account: authenticationResult.account }));
+		window.sessionStorage.setItem(
+			USING_THE_SELENIUM_FALCON,
+			JSON.stringify({ usingSelenium: true, account: authenticationResult.account } as SeleniumFalcon)
+		);
 
 		console.log("Tokens set for Selenium");
 
