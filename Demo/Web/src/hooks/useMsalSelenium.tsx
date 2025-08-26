@@ -25,12 +25,12 @@ export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boole
 	const initialized = useInitializeMsal();
 	const accessTokenConfig = useAccessTokenConfig(scopes, tenantId);
 
-	const { seleniumTokensInSessionStorage, seleniumFalcon } = useCheckForSeleniumTokensInSessionStorage();
+	const { seleniumSessionStorage, seleniumFalcon } = useCheckForSeleniumTokensInSessionStorage();
 
 	// This use effect is specifically for Selenium testing, which uses session storage to set tokens
 	useEffect(() => {
 		const selenium = async () => {
-			if (initialized && seleniumTokensInSessionStorage && !skip && !seleniumFalcon) {
+			if (initialized && seleniumSessionStorage.tokensInSessionStorage && !skip && !seleniumFalcon.usingSelenium) {
 				const externalTokenResult = await setTokenForSelenium(instance); //tokens will be removed from session storage after this call
 				if (externalTokenResult) {
 					//If we have a token, we can set it in the redux store
@@ -48,7 +48,7 @@ export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boole
 		if (seleniumFalcon.usingSelenium) {
 			console.log("Using Selenium Falcon, skipping msal login");
 		}
-	}, [accessTokenConfig, authorize, dispatch, initialized, instance, seleniumTokensInSessionStorage, skip, seleniumFalcon]);
+	}, [accessTokenConfig, authorize, dispatch, initialized, instance, seleniumSessionStorage.tokensInSessionStorage, skip, seleniumFalcon]);
 
 	return { expiresOn, initialized };
 }

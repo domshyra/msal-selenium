@@ -1,4 +1,4 @@
-import { defaultScope, scopes, tenantId } from "@authentication/msalConfig";
+import { scopes, tenantId } from "@authentication/msalConfig";
 import { useCallback, useEffect } from "react";
 
 import { InteractionRequiredAuthError } from "@azure/msal-browser";
@@ -23,7 +23,7 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);
 	const authorize = useAuthorizeForRedux();
 	const accessTokenConfig = useAccessTokenConfig(scopes, tenantId);
-	const selenium = useMsalSelenium([defaultScope], tenantId, skipSelenium);
+	const selenium = useMsalSelenium(scopes, tenantId, skipSelenium);
 	const account = accounts[0];
 
 	useEffect(() => {

@@ -1,4 +1,4 @@
-import { USING_THE_SELENIUM_FALCON, checkForSeleniumTokensInSessionStorage } from "@authentication/authorization";
+import { SELENIUM_ACCESS_TOKEN_KEY, USING_THE_SELENIUM_FALCON, checkForSeleniumTokensInSessionStorage } from "@authentication/authorization";
 import { useEffect, useState } from "react";
 
 import { AccountInfo } from "@azure/msal-browser";
@@ -9,19 +9,25 @@ export type SeleniumFalcon = {
 	account: AccountInfo;
 	version: number;
 };
-
+export type SeleniumSessionStorageTokens = {
+	tokensInSessionStorage: boolean;
+	version: number;
+};
 export type CheckForResponseType = {
-	seleniumTokensInSessionStorage: boolean;
+	seleniumSessionStorage: SeleniumSessionStorageTokens;
 	seleniumFalcon: SeleniumFalcon;
 };
 
 export function useCheckForSeleniumTokensInSessionStorage(): CheckForResponseType {
-	const [version, setVersion] = useState(0);
+	const [usingSeleniumTokensVersion, setUsingSeleniumTokensVersion] = useState(0);
+	const [seleniumTokensInSessionStorage, setSeleniumTokensInSessionStorage] = useState(0);
 
 	useEffect(() => {
 		const handler = (event: StorageEvent) => {
 			if (event.storageArea === window.sessionStorage && event.key === USING_THE_SELENIUM_FALCON) {
-				setVersion((v) => v + 1);
+				setUsingSeleniumTokensVersion((v) => v + 1);
+			} else if (event.storageArea === window.sessionStorage && event.key === SELENIUM_ACCESS_TOKEN_KEY) {
+				setSeleniumTokensInSessionStorage((v) => v + 1);
 			}
 		};
 		window.addEventListener("storage", handler);
@@ -29,20 +35,24 @@ export function useCheckForSeleniumTokensInSessionStorage(): CheckForResponseTyp
 	}, []);
 
 	const checkForSeleniumTokens = useCallback(() => {
-		return checkForSeleniumTokensInSessionStorage();
-	}, []);
+		const tokensInSessionStorage = checkForSeleniumTokensInSessionStorage();
+		return {
+			tokensInSessionStorage,
+			version: seleniumTokensInSessionStorage,
+		};
+	}, [seleniumTokensInSessionStorage]);
 
 	const usingSeleniumFalcon = useCallback(() => {
 		const json = JSON.parse(window.sessionStorage.getItem(USING_THE_SELENIUM_FALCON) ?? '{"usingSelenium": false}');
 		return {
 			usingSelenium: json.usingSelenium,
 			account: json.account,
-			version: version,
+			version: usingSeleniumTokensVersion,
 		};
-	}, [version]);
+	}, [usingSeleniumTokensVersion]);
 
 	return {
-		seleniumTokensInSessionStorage: checkForSeleniumTokens(),
+		seleniumSessionStorage: checkForSeleniumTokens(),
 		seleniumFalcon: usingSeleniumFalcon(),
 	};
 }

@@ -1,5 +1,4 @@
 import { MsalAuthenticationTemplate, useIsAuthenticated, useMsal } from "@azure/msal-react";
-import { useCallback, useEffect } from "react";
 
 import Forbidden from "@pages/Forbidden";
 import { InteractionType } from "@azure/msal-browser";
@@ -8,20 +7,21 @@ import { Outlet } from "react-router-dom";
 import { useAppSelector } from "@redux/hooks";
 import useAuthentication from "@hooks/useAuthentication";
 import { useCheckForSeleniumTokensInSessionStorage } from "@hooks/useCheckForSeleniumTokensInSessionStore";
+import { useEffect } from "react";
 
 function ProtectedRoute() {
 	useAuthentication();
-	const { accounts, inProgress } = useMsal();
+	const { inProgress } = useMsal();
 	const authorization = useAppSelector((state) => state.authorization.authorization);
-	const userHasRoles = (authorization.userRoles?.length ?? 0) > 0;
+	const userHasRoles: boolean | undefined = authorization?.userRoles ? authorization.userRoles.length > 0 : undefined;
 	//Trigger the auto msal login
-	const { seleniumTokensInSessionStorage, seleniumFalcon } = useCheckForSeleniumTokensInSessionStorage();
+	const { seleniumSessionStorage, seleniumFalcon } = useCheckForSeleniumTokensInSessionStorage();
 	// const { login, error, result } = useMsalAuthentication(InteractionType.Silent, {
 	// 	scopes,
 	// 	account: usingSeleniumFalcon?.usingSelenium ? usingSeleniumFalcon.account : undefined,
 	// });
-	const accountToUse = seleniumFalcon?.usingSelenium ? seleniumFalcon.account : undefined;
-	const msalAuthenticated = useIsAuthenticated(accountToUse);
+	// const accountToUse = seleniumFalcon?.usingSelenium ? seleniumFalcon.account : undefined;
+	const msalAuthenticated = useIsAuthenticated();
 	// const accessTokenConfig = useAccessTokenConfig(scopes, tenantId);
 	// const authorize = useAuthorizeForRedux();
 
@@ -49,25 +49,30 @@ function ProtectedRoute() {
 	// }
 
 	useEffect(() => {
+		if (inProgress) {
+			console.log("MSAL is in progress is", inProgress);
+		}
+	}, [inProgress]);
+
+	useEffect(() => {
 		if (msalAuthenticated) {
 			console.log("MSAL is authenticated");
 		} else {
 			console.log("MSAL is not authenticated");
 		}
-		console.log("Msal accounts", accounts);
-		if (inProgress) {
-			console.log("MSAL is in progress");
-		}
-		console.log("Selenium tokens in session storage:", seleniumTokensInSessionStorage);
+	}, [msalAuthenticated]);
+
+	useEffect(() => {
+		console.log("Selenium tokens in session storage:", seleniumSessionStorage);
 		console.log("Using Selenium Falcon:", seleniumFalcon);
-	}, [accounts, msalAuthenticated, seleniumTokensInSessionStorage, seleniumFalcon, inProgress]);
+	}, [seleniumSessionStorage, seleniumFalcon]);
 
 	//This should be equivalent to authenticated = useIsAuthenticated(account)
 	// return <AuthenticatedTemplate children={showAuthenticatedAndAuthorizedContent() ? <Outlet /> : <Forbidden />} />;
-	const showAuthenticatedAndAuthorizedContent = useCallback(
-		() => authorization.accessToken && userHasRoles,
-		[authorization.accessToken, userHasRoles]
-	);
+	// const showAuthenticatedAndAuthorizedContent = useCallback(
+	// 	() => authorization.accessToken && userHasRoles,
+	// 	[authorization.accessToken, userHasRoles]
+	// );
 
 	// useEffect(() => {
 	// 	const acquireToken = async () => {
@@ -86,15 +91,23 @@ function ProtectedRoute() {
 
 	// return <Outlet />;
 
+	if (inProgress !== "none") {
+		return <Loading open={true} />;
+	}
+
 	if (!msalAuthenticated) {
 		return (
 			<MsalAuthenticationTemplate interactionType={InteractionType.Redirect}>
 				<Loading open={true} />
 			</MsalAuthenticationTemplate>
 		);
+	} else if (authorization.accessToken === null || userHasRoles === undefined) {
+		return <Loading open={true} />;
+	} else if (authorization.accessToken && userHasRoles === false) {
+		return <Forbidden />;
 	}
 
-	return <>{showAuthenticatedAndAuthorizedContent() ? <Outlet /> : <Forbidden />}</>;
+	return <Outlet />;
 }
 
 export default ProtectedRoute;
