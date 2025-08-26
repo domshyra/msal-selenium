@@ -9,7 +9,7 @@ import storage from "redux-persist/lib/storage"; // defaults to localStorage for
 import themeMode from "./slices/themeMode";
 
 const persistConfig = {
-	key: "msal-selenium",
+	key: "root",
 	storage,
 	whitelist: ["authorization"],
 	blacklist: [],

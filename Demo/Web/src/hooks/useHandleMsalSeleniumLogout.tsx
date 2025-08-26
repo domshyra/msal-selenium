@@ -1,0 +1,31 @@
+import { NavigateOptions, To, useNavigate } from "react-router-dom";
+
+import { IPublicClientApplication } from "@azure/msal-browser";
+import { logout } from "@constants/routes";
+import { setLogout } from "@redux/slices/authorization";
+import { useCallback } from "react";
+import { useDispatch } from "react-redux";
+import { useMsal } from "@azure/msal-react";
+
+const useHandleMsalSeleniumLogout = () => {
+	const { instance } = useMsal();
+	const navigate = useNavigate();
+	const dispatch = useDispatch();
+
+	return useCallback(() => {
+		const handleLogout = async (instance: IPublicClientApplication, navigate: (to: To, options?: NavigateOptions) => void) => {
+			//This will clear the session cache.
+			await instance.logoutRedirect({
+				//Prevent redirect to Azure logout page so user doesn't log out of AAD entirely.
+				onRedirectNavigate: () => {
+					return false;
+				},
+			});
+			dispatch(setLogout());
+			navigate(logout);
+		};
+		handleLogout(instance, navigate);
+	}, [dispatch, instance, navigate]);
+};
+
+export default useHandleMsalSeleniumLogout;

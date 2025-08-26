@@ -43,12 +43,6 @@ export const msalConfig = {
 
 export const msalInstance = new PublicClientApplication(msalConfig);
 
-// Add scopes here for ID token to be used at Microsoft identity platform endpoints.
-export const loginRequest = {
-	scopes: ["User.Read"],
-};
+export const defaultScope = `${clientId}/MsalSelenium.Authenticated`;
 
-export const defaultScope = `${clientId}/.default`;
-export const readScope = `${clientId}/User.Read`;
-
-export const scopes = [defaultScope, readScope];
+export const scopes = [defaultScope];

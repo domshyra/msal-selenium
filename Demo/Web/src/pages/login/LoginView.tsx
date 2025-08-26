@@ -1,13 +1,12 @@
 import { Box, Button, Container, FormHelperText, Typography } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
-import { useIsAuthenticated, useMsal } from "@azure/msal-react";
 
 import BorderPaper from "@fragments/paper/BorderPaper";
 import TextField from "@fragments/textField/TextField";
-import { handleLogout } from "@authentication/authorization";
 import { isLocal } from "@tools/env";
 import { useAppSelector } from "@redux/hooks";
-import { useNavigate } from "react-router-dom";
+import useHandleMsalSeleniumLogout from "@hooks/useHandleMsalSeleniumLogout";
+import { useIsAuthenticated } from "@azure/msal-react";
 
 export interface LoginViewProps {
 	registerCallback: () => void;
@@ -20,13 +19,12 @@ export interface LoginViewProps {
 const LoginView = ({ methods, loginCallback, registerCallback, loading, helperText }: LoginViewProps) => {
 	const authorization = useAppSelector((state) => state.authorization.authorization);
 	const authenticated = useIsAuthenticated();
-	const navigate = useNavigate();
-	const { instance } = useMsal();
+	const handleLogout = useHandleMsalSeleniumLogout();
 
 	if (authorization.accessToken && authenticated) {
 		return (
 			<Container maxWidth="sm">
-				<Button onClick={() => handleLogout(instance, navigate)}>Logout</Button>
+				<Button onClick={handleLogout}>Logout</Button>
 			</Container>
 		);
 	}

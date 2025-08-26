@@ -1,8 +1,16 @@
-import { MsalAuthenticationTemplate, useIsAuthenticated, useMsal } from "@azure/msal-react";
+import {
+	AuthenticatedTemplate,
+	MsalAuthenticationTemplate,
+	UnauthenticatedTemplate,
+	useIsAuthenticated,
+	useMsal,
+	useMsalAuthentication,
+} from "@azure/msal-react";
+import { InteractionRequiredAuthError, InteractionType } from "@azure/msal-browser";
 
-import { InteractionType } from "@azure/msal-browser";
 import Loading from "@fragments/widgets/Loading";
 import { Outlet } from "react-router-dom";
+import { scopes } from "./msalConfig";
 import { useAppSelector } from "@redux/hooks";
 import useAuthentication from "@hooks/useAuthentication";
 import { useCheckForSeleniumTokensInSessionStorage } from "@hooks/useCheckForSeleniumTokensInSessionStore";
@@ -18,6 +26,7 @@ function ProtectedRoute() {
 	const accessToken = authorization.accessToken;
 	const isUsingSelenium = useAppSelector((state) => state.authorization.msal.usingSelenium);
 	const sel = useCheckForSeleniumTokensInSessionStorage();
+	// const { login, result, error } = useMsalAuthentication(InteractionType.Silent);
 
 	useEffect(() => {
 		console.log("Check selenium token is: ", sel());
@@ -29,16 +38,36 @@ function ProtectedRoute() {
 		console.log("isUsingSelenium:", isUsingSelenium);
 	}, [sel, account, isAuthenticated, authorization, accessToken, isUsingSelenium, homeAccountId]);
 
-	//Silent should fall back to redirect
+	// useEffect(() => {
+	// 	if (error instanceof InteractionRequiredAuthError) {
+	// 		login(InteractionType.Popup, { scopes: scopes });
+	// 	}
+	// }, [error, login]);
+
+	// // //Silent should fall back to redirect
+	// // return (
+	// // 	<MsalAuthenticationTemplate
+	// // 		interactionType={InteractionType.Silent}
+	// // 		localAccountId={account?.localAccountId}
+	// // 		homeAccountId={account?.homeAccountId}
+	// // 		username={account?.username}
+	// // 	>
+	// // 		{isAuthenticated && authorization.accessToken !== null ? <Outlet /> : <Loading open={true} />}
+	// // 	</MsalAuthenticationTemplate>
+	// // );
+
 	return (
-		<MsalAuthenticationTemplate
-			interactionType={InteractionType.Silent}
-			localAccountId={account?.localAccountId}
-			homeAccountId={account?.homeAccountId}
-			username={account?.username}
-		>
-			{isAuthenticated && authorization.accessToken !== null ? <Outlet /> : <Loading open={true} />}
-		</MsalAuthenticationTemplate>
+		<>
+			<AuthenticatedTemplate>
+				{authorization.accessToken && (authorization.userRoles?.length ?? 0) > 0 ? <Outlet /> : <Loading open={true} />}
+			</AuthenticatedTemplate>
+			<MsalAuthenticationTemplate
+				interactionType={InteractionType.Redirect}
+				localAccountId={account?.localAccountId}
+				homeAccountId={account?.homeAccountId}
+				username={account?.username}
+			></MsalAuthenticationTemplate>
+		</>
 	);
 }
 
