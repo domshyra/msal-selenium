@@ -10,7 +10,6 @@ import {
 	AuthenticationResult,
 	AuthenticationScheme,
 	ExternalTokenResponse,
-	IPublicClientApplication,
 	IdTokenClaims,
 	LoadTokenOptions,
 	PublicClientApplication,
@@ -229,7 +228,7 @@ function retrieveAuthenticationTokens() {
  * Sets the token for Selenium testing.
  *
  */
-async function setTokenForSelenium(instance: IPublicClientApplication) {
+async function setTokenForSelenium() {
 	if (!checkForSeleniumTokensInSessionStorage()) {
 		return null;
 	}
@@ -283,19 +282,20 @@ async function setTokenForSelenium(instance: IPublicClientApplication) {
 
 	try {
 		let authenticationResult: AuthenticationResult | null = null;
-		if (instance == null || instance === undefined) {
-			await pca.initialize();
-			pca.getAllAccounts();
-			authenticationResult = await pca.getTokenCache().loadExternalTokens(silentRequest, serverResponse, loadTokenOptions);
-			console.log("Setting active account:", authenticationResult.account);
-			pca.setActiveAccount(authenticationResult.account);
-		} else {
-			await instance.initialize();
-			instance.getAllAccounts();
-			authenticationResult = await instance.getTokenCache().loadExternalTokens(silentRequest, serverResponse, loadTokenOptions);
-			console.log("Setting active account:", authenticationResult.account);
-			instance.setActiveAccount(authenticationResult.account);
-		}
+		// if (instance == null || instance === undefined) {
+		await pca.initialize();
+		pca.getAllAccounts();
+		authenticationResult = await pca.getTokenCache().loadExternalTokens(silentRequest, serverResponse, loadTokenOptions);
+		console.log("Setting active account:", authenticationResult.account);
+		pca.setActiveAccount(authenticationResult.account);
+		// }
+		// else {
+		// 	await instance.initialize();
+		// 	instance.getAllAccounts();
+		// 	authenticationResult = await instance.getTokenCache().loadExternalTokens(silentRequest, serverResponse, loadTokenOptions);
+		// 	console.log("Setting active account:", authenticationResult.account);
+		// 	instance.setActiveAccount(authenticationResult.account);
+		// }
 		window.sessionStorage.removeItem(SELENIUM_ID_TOKEN_KEY);
 		window.sessionStorage.removeItem(SELENIUM_ACCOUNT_KEY);
 		window.sessionStorage.removeItem(SELENIUM_ACCESS_TOKEN_KEY);

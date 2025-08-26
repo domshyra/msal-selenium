@@ -4,6 +4,7 @@ import { IPublicClientApplication } from "@azure/msal-browser";
 import { logout } from "@constants/routes";
 import { setLogout } from "@redux/slices/authorization";
 import { useCallback } from "react";
+import { useCheckForSeleniumTokensInSessionStorage } from "./useCheckForSeleniumTokensInSessionStore";
 import { useDispatch } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 
@@ -11,6 +12,7 @@ const useHandleMsalSeleniumLogout = () => {
 	const { instance } = useMsal();
 	const navigate = useNavigate();
 	const dispatch = useDispatch();
+	const { seleniumFalcon, clearSeleniumSessionStorage: clearUsingSeleniumTokens } = useCheckForSeleniumTokensInSessionStorage();
 
 	return useCallback(() => {
 		const handleLogout = async (instance: IPublicClientApplication, navigate: (to: To, options?: NavigateOptions) => void) => {
@@ -22,10 +24,14 @@ const useHandleMsalSeleniumLogout = () => {
 				},
 			});
 			dispatch(setLogout());
+			if (seleniumFalcon.usingSelenium) {
+				// Clear Selenium tokens from session storage
+				clearUsingSeleniumTokens();
+			}
 			navigate(logout);
 		};
 		handleLogout(instance, navigate);
-	}, [dispatch, instance, navigate]);
+	}, [dispatch, instance, navigate, seleniumFalcon, clearUsingSeleniumTokens]);
 };
 
 export default useHandleMsalSeleniumLogout;

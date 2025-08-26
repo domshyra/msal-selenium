@@ -1,18 +1,17 @@
 import { MsalAuthenticationTemplate, useIsAuthenticated, useMsal } from "@azure/msal-react";
+import { useCallback, useEffect } from "react";
 
-import Forbidden from "@pages/Forbidden";
 import { InteractionType } from "@azure/msal-browser";
-import Loading from "@fragments/widgets/Loading";
 import { Outlet } from "react-router-dom";
 import { useAppSelector } from "@redux/hooks";
 import useAuthentication from "@hooks/useAuthentication";
 import { useCheckForSeleniumTokensInSessionStorage } from "@hooks/useCheckForSeleniumTokensInSessionStore";
-import { useEffect } from "react";
 
 function ProtectedRoute() {
 	useAuthentication();
 	const { inProgress } = useMsal();
 	const authorization = useAppSelector((state) => state.authorization.authorization);
+	const initialized = useAppSelector((state) => state.authorization.msal.initialized);
 	const userHasRoles: boolean | undefined = authorization?.userRoles ? authorization.userRoles.length > 0 : undefined;
 	//Trigger the auto msal login
 	const { seleniumSessionStorage, seleniumFalcon } = useCheckForSeleniumTokensInSessionStorage();
@@ -72,16 +71,20 @@ function ProtectedRoute() {
 	}, [seleniumAuthenticated]);
 
 	useEffect(() => {
-		console.log("Selenium tokens in session storage:", seleniumSessionStorage);
-		console.log("Using Selenium Falcon:", seleniumFalcon);
+		if (seleniumSessionStorage.tokensInSessionStorage) {
+			console.log("Selenium tokens in session storage:", seleniumSessionStorage);
+		}
+		if (seleniumFalcon.usingSelenium) {
+			console.log("Using Selenium Falcon:", seleniumFalcon);
+		}
 	}, [seleniumSessionStorage, seleniumFalcon]);
 
 	//This should be equivalent to authenticated = useIsAuthenticated(account)
 	// return <AuthenticatedTemplate children={showAuthenticatedAndAuthorizedContent() ? <Outlet /> : <Forbidden />} />;
-	// const showAuthenticatedAndAuthorizedContent = useCallback(
-	// 	() => authorization.accessToken && userHasRoles,
-	// 	[authorization.accessToken, userHasRoles]
-	// );
+	const showAuthenticatedAndAuthorizedContent = useCallback(
+		() => authorization.accessToken && userHasRoles,
+		[authorization.accessToken, userHasRoles]
+	);
 
 	// useEffect(() => {
 	// 	const acquireToken = async () => {
@@ -100,46 +103,52 @@ function ProtectedRoute() {
 
 	// return <Outlet />;
 
-	if (inProgress !== "none") {
-		return <Loading open={true} />;
+	// const isAuthenticated = msalAuthenticated || seleniumAuthenticated;
+
+	// const isSeleniumAuthenticated = seleniumAuthenticated && seleniumFalcon.usingSelenium && !seleniumSessionStorage.tokensInSessionStorage;
+
+	if (!seleniumFalcon.usingSelenium && !seleniumSessionStorage.tokensInSessionStorage && initialized && !seleniumAuthenticated) {
+		<MsalAuthenticationTemplate interactionType={InteractionType.Redirect}></MsalAuthenticationTemplate>;
 	}
 
-	// if (!msalAuthenticated) {
-	// 	return (
-	// 		<MsalAuthenticationTemplate interactionType={InteractionType.Redirect}>
-	// 			<Loading open={true} />
-	// 		</MsalAuthenticationTemplate>
-	// 	);
-	// } else if (authorization.accessToken === null || userHasRoles === undefined) {
-	// 	return <Loading open={true} />;
-	// } else if (authorization.accessToken && userHasRoles === false) {
-	// 	return <Forbidden />;
+	if ((seleniumAuthenticated || msalAuthenticated) && showAuthenticatedAndAuthorizedContent()) {
+		return <Outlet />;
+	}
+	//TODO: having the template break selenium... so lets fix that so that it can only be rendered when a real user is in the application
+	// else if (!msalAuthenticated && !isSeleniumAuthenticated) {
+	// 	return <MsalAuthenticationTemplate interactionType={InteractionType.Redirect}></MsalAuthenticationTemplate>;
 	// }
 
-	// return <Outlet />;
+	return (
+		<>
+			<div>
+				<h3>Debug Vars</h3>
+				<ul>
+					<li>inProgress: {String(inProgress)}</li>
+					<li>authorization: {JSON.stringify(authorization)}</li>
+					<li>initialized: {String(initialized)}</li>
+					<li>userHasRoles: {String(userHasRoles)}</li>
+					<li>seleniumSessionStorage: {JSON.stringify(seleniumSessionStorage)}</li>
+					<li>seleniumFalcon: {JSON.stringify(seleniumFalcon)}</li>
+					<li>accountToUse: {JSON.stringify(accountToUse)}</li>
+					<li>msalAuthenticated: {String(msalAuthenticated)}</li>
+					<li>seleniumAuthenticated: {String(seleniumAuthenticated)}</li>
+					<li>
+						Long ass vars:{" "}
+						{String(
+							!seleniumFalcon.usingSelenium && !seleniumSessionStorage.tokensInSessionStorage && initialized && !seleniumAuthenticated
+						)}
+					</li>
+				</ul>
+			</div>
+		</>
+	);
 
-	//Note: this is written backwards so that MsalAuthenticationTemplate ins't rendered, it will cause a redirect loop for selenium if it's first
-
-	const authed = msalAuthenticated || seleniumAuthenticated;
-
-	if (authed && (authorization.accessToken === null || userHasRoles === undefined)) {
-		return <Loading open={true} />;
-	} else if (authed && authorization.accessToken && userHasRoles === false) {
-		return <Forbidden />;
-	} else if (authed && authorization.accessToken && userHasRoles) {
-		return <Outlet />;
-	} else {
-		return (
-			<MsalAuthenticationTemplate
-				interactionType={InteractionType.Redirect}
-				authenticationRequest={accountToUse ? { account: accountToUse } : undefined}
-			>
-				<Loading open={true} />
-			</MsalAuthenticationTemplate>
-		);
-	}
-
-
+	// return (
+	// 	// <MsalAuthenticationTemplate interactionType={InteractionType.Redirect}>
+	// 	<div>USING MSAL TEMPLATE</div>
+	// 	// </MsalAuthenticationTemplate>
+	// );
 }
 
 export default ProtectedRoute;

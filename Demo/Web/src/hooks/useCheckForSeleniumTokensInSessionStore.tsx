@@ -1,4 +1,11 @@
-import { SELENIUM_ACCESS_TOKEN_KEY, USING_THE_SELENIUM_FALCON, checkForSeleniumTokensInSessionStorage } from "@authentication/authorization";
+import {
+	SELENIUM_ACCESS_TOKEN_KEY,
+	SELENIUM_ACCOUNT_KEY,
+	SELENIUM_ID_TOKEN_KEY,
+	SELENIUM_REFRESH_TOKEN_KEY,
+	USING_THE_SELENIUM_FALCON,
+	checkForSeleniumTokensInSessionStorage,
+} from "@authentication/authorization";
 import { useEffect, useState } from "react";
 
 import { AccountInfo } from "@azure/msal-browser";
@@ -16,6 +23,7 @@ export type SeleniumSessionStorageTokens = {
 export type CheckForResponseType = {
 	seleniumSessionStorage: SeleniumSessionStorageTokens;
 	seleniumFalcon: SeleniumFalcon;
+	clearSeleniumSessionStorage: () => void;
 };
 
 export function useCheckForSeleniumTokensInSessionStorage(): CheckForResponseType {
@@ -32,6 +40,14 @@ export function useCheckForSeleniumTokensInSessionStorage(): CheckForResponseTyp
 		};
 		window.addEventListener("storage", handler);
 		return () => window.removeEventListener("storage", handler);
+	}, []);
+
+	const clearTheFalconStorage = useCallback(() => {
+		window.sessionStorage.removeItem(SELENIUM_ID_TOKEN_KEY);
+		window.sessionStorage.removeItem(SELENIUM_ACCOUNT_KEY);
+		window.sessionStorage.removeItem(SELENIUM_ACCESS_TOKEN_KEY);
+		window.sessionStorage.removeItem(SELENIUM_REFRESH_TOKEN_KEY);
+		window.sessionStorage.removeItem(USING_THE_SELENIUM_FALCON);
 	}, []);
 
 	const checkForSeleniumTokens = useCallback(() => {
@@ -54,5 +70,6 @@ export function useCheckForSeleniumTokensInSessionStorage(): CheckForResponseTyp
 	return {
 		seleniumSessionStorage: checkForSeleniumTokens(),
 		seleniumFalcon: usingSeleniumFalcon(),
+		clearSeleniumSessionStorage: clearTheFalconStorage,
 	};
 }

@@ -25,7 +25,7 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 	const authorize = useAuthorizeForRedux();
 	const accessTokenConfig = useAccessTokenConfig(scopes, tenantId);
 	const selenium = useMsalSelenium(scopes, tenantId, skipSelenium);
-	const { seleniumFalcon } = useCheckForSeleniumTokensInSessionStorage();
+	const { seleniumFalcon, seleniumSessionStorage } = useCheckForSeleniumTokensInSessionStorage();
 	const account = accounts[0];
 
 	useEffect(() => {
@@ -62,9 +62,7 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 				// });
 			} else {
 				//Token can be in the msal cache, but we haven't set it in the hook state store
-				if (expiresOn === null) {
-					setExpiresOn(JSON.stringify(tokenResponse.expiresOn));
-				}
+				setExpiresOn(JSON.stringify(tokenResponse.expiresOn));
 				// appInsights.trackEvent({
 				// 	name: "Token Still in cache",
 				// 	properties: {
@@ -84,12 +82,12 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 			console.error(error);
 			// appInsights.trackException({ exception: error });
 		}
-	}, [isOnline, account, instance, accessTokenConfig, authorize, expiresOn]);
+	}, [isOnline, account, instance, accessTokenConfig, authorize]);
 
 	// Acquire a token if there is no token or the token has expired
 	// This should be called via navs in ProtectedRoute
 	useEffect(() => {
-		if (authorization?.accessToken === null && initialized && !seleniumFalcon.usingSelenium) {
+		if (authorization?.accessToken === null && initialized && !seleniumSessionStorage.tokensInSessionStorage) {
 			// appInsights.trackEvent({ name: "New Token for redux" });
 			console.log("New Token for redux");
 			acquireToken();
@@ -104,6 +102,7 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 		isOnline,
 		initialized,
 		seleniumFalcon.usingSelenium,
+		seleniumSessionStorage.tokensInSessionStorage,
 	]);
 
 	// Set up a timeout to acquire a new token before the current one expires

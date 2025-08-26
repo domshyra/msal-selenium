@@ -1,11 +1,11 @@
 import { checkForSeleniumTokensInSessionStorage, setTokenForSelenium } from "@authentication/authorization";
-import { setMsalInitialized, setUsingSelenium } from "@redux/slices/msalSelenium";
 import { useAppDispatch, useAppSelector } from "@redux/hooks";
+import { setMsalInitialized } from "@redux/slices/msalSelenium";
 import { useCallback, useEffect, useState } from "react";
-
+import { setMsalInitialized } from "@redux/slices/msalSelenium";
+import { useMsal } from "@azure/msal-react";
 import { useAccessTokenConfig } from "./useAccessTokenConfig";
 import { useAuthorizeForRedux } from "./useAuthorizeForRedux";
-import { useMsal } from "@azure/msal-react";
 
 /**
  * Custom hook to handle MSAL authentication specifically for Selenium testing.
@@ -50,7 +50,6 @@ export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boole
 					const tokenResponse = await instance.acquireTokenSilent(accessTokenConfig(externalTokenResult.account));
 					authorize(tokenResponse);
 					setExpiresOn(JSON.stringify(tokenResponse.expiresOn));
-					dispatch(setUsingSelenium(true));
 				} else {
 					console.warn("No token found for Selenium testing");
 				}
