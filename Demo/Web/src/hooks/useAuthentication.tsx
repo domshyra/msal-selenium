@@ -1,6 +1,7 @@
 import { defaultScope, scopes, tenantId } from "@authentication/msalConfig";
 import { useCallback, useEffect } from "react";
 
+import { InteractionRequiredAuthError } from "@azure/msal-browser";
 import { getExpirationTimes } from "@tools/datetime";
 import { useAccessTokenConfig } from "./useAccessTokenConfig";
 import { useAppSelector } from "@redux/hooks";
@@ -73,11 +74,15 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 				// });
 			}
 		} catch (error: any) {
+			if (error instanceof InteractionRequiredAuthError) {
+				console.log("Silent token acquisition failed, interaction required");
+				// appInsights.trackEvent({ name: "Silent token acquisition failed, interaction required" });
+			}
 			console.log("Failed to acquire Token");
 			console.error(error);
 			// appInsights.trackException({ exception: error });
 		}
-	}, [isOnline, instance, accessTokenConfig, account, authorize, expiresOn]);
+	}, [isOnline, account, instance, accessTokenConfig, authorize, expiresOn]);
 
 	// Acquire a token if there is no token or the token has expired
 	// This should be called via navs in ProtectedRoute

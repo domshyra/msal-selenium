@@ -12,7 +12,7 @@ export type SeleniumFalcon = {
 
 export type CheckForResponseType = {
 	seleniumTokensInSessionStorage: boolean;
-	usingSeleniumFalcon: SeleniumFalcon;
+	seleniumFalcon: SeleniumFalcon;
 };
 
 export function useCheckForSeleniumTokensInSessionStorage(): CheckForResponseType {
@@ -43,6 +43,6 @@ export function useCheckForSeleniumTokensInSessionStorage(): CheckForResponseTyp
 
 	return {
 		seleniumTokensInSessionStorage: checkForSeleniumTokens(),
-		usingSeleniumFalcon: usingSeleniumFalcon(),
+		seleniumFalcon: usingSeleniumFalcon(),
 	};
 }
