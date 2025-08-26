@@ -17,7 +17,6 @@ import { useState } from "react";
  */
 export default function useAuthentication(isOnline = true, skipRefresh?: boolean, skipSelenium?: boolean) {
 	const authorization = useAppSelector((state) => state.authorization.authorization);
-	const usingSelenium = useAppSelector((state) => state.authorization.msal.usingSelenium);
 	const initialized = useInitializeMsal();
 	const { instance, accounts } = useMsal();
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);
@@ -40,7 +39,6 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 			return;
 		}
 		console.log("Acquiring token silently");
-		console.log("Using selenium is:", usingSelenium);
 		try {
 			//MSAL uses a cache to store tokens based on specific parameters including scopes, resource and authority, and will retrieve the token from the cache when needed.
 			//It also can perform silent renewal of those tokens when they have expired. MSAL exposes this functionality through the acquireTokenSilent method.
@@ -79,27 +77,17 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 			console.error(error);
 			// appInsights.trackException({ exception: error });
 		}
-	}, [isOnline, usingSelenium, instance, accessTokenConfig, account, authorize, expiresOn]);
+	}, [isOnline, instance, accessTokenConfig, account, authorize, expiresOn]);
 
 	// Acquire a token if there is no token or the token has expired
 	// This should be called via navs in ProtectedRoute
 	useEffect(() => {
-		if (authorization?.accessToken === null && initialized && !usingSelenium) {
+		if (authorization?.accessToken === null && initialized) {
 			// appInsights.trackEvent({ name: "New Token for redux" });
 			console.log("New Token for redux");
 			acquireToken();
 		}
-	}, [
-		accounts,
-		instance,
-		accounts.length,
-		authorization?.accessToken,
-		authorization.expiresOn,
-		acquireToken,
-		isOnline,
-		initialized,
-		usingSelenium,
-	]);
+	}, [accounts, instance, accounts.length, authorization?.accessToken, authorization.expiresOn, acquireToken, isOnline, initialized]);
 
 	// Set up a timeout to acquire a new token before the current one expires
 	// only run this if we are in a production build, otherwise we are local and instances are short

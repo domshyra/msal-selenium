@@ -1,7 +1,6 @@
 import { checkForSeleniumTokensInSessionStorage, setTokenForSelenium } from "@authentication/authorization";
 import { useEffect, useState } from "react";
 
-import { setUsingSelenium } from "@redux/slices/authorization";
 import { useAccessTokenConfig } from "./useAccessTokenConfig";
 import { useAppDispatch } from "@redux/hooks";
 import { useAuthorizeForRedux } from "./useAuthorizeForRedux";
@@ -17,8 +16,7 @@ import { useMsal } from "@azure/msal-react";
  * @returns An object containing the token expiration time and initialization status.
  */
 export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boolean) {
-	const { instance, accounts } = useMsal();
-	const account = accounts[0];
+	const { instance } = useMsal();
 	const authorize = useAuthorizeForRedux();
 	const dispatch = useAppDispatch();
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);
@@ -34,22 +32,17 @@ export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boole
 				if (externalTokenResult) {
 					//If we have a token, we can set it in the redux store
 					instance.setActiveAccount(externalTokenResult.account);
-					console.log("account is ", account); // we should have set the account in previous method
-					console.log("externalToken account is ", externalTokenResult.account);
 					const tokenResponse = await instance.acquireTokenSilent(accessTokenConfig(externalTokenResult.account));
 					authorize(tokenResponse);
 					setExpiresOn(JSON.stringify(tokenResponse.expiresOn));
-					dispatch(setUsingSelenium(true));
-					console.log("Selenium token acquired", tokenResponse.accessToken);
-					console.log("Selenium token expires on", tokenResponse.expiresOn);
 					console.log("Using Selenium set");
 				} else {
-					console.warn("No token found for Selenium testing");
+					console.warn("Saw selenium session items but no valid token found");
 				}
 			}
 		};
 		selenium();
-	}, [accessTokenConfig, account, authorize, dispatch, initialized, instance, skip]);
+	}, [accessTokenConfig, authorize, dispatch, initialized, instance, skip]);
 
 	return { expiresOn, initialized };
 }

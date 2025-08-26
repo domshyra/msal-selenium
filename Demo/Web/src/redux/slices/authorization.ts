@@ -14,7 +14,7 @@ const initialState: MsalSeleniumState = {
 		userRoles: [],
 	},
 	msal: {
-		initialized: false,
+		initialized: false, //todo! i think this hook can be infered too
 	},
 };
 
@@ -50,15 +50,12 @@ const authorization = createSlice({
 		setMsalInitialized: (state: MsalSeleniumState, action: PayloadAction<boolean>) => {
 			state.msal.initialized = action.payload;
 		},
-		setUsingSelenium: (state: MsalSeleniumState, action: PayloadAction<boolean>) => {
-			state.msal.usingSelenium = action.payload;
-		},
 		setLogout: (state: MsalSeleniumState) => {
 			state.authorization = { ...initialState.authorization };
 		},
 	},
 });
 
-export const { setAuthorization, setMsalInitialized, setUsingSelenium, setLogout } = authorization.actions;
+export const { setAuthorization, setMsalInitialized, setLogout } = authorization.actions;
 
 export default authorization.reducer;
