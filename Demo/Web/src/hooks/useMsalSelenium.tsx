@@ -1,10 +1,11 @@
 import { checkForSeleniumTokensInSessionStorage, setTokenForSelenium } from "@authentication/authorization";
-import { setMsalInitialized, setUsingSelenium } from "@redux/slices/authorization";
-import { useAppDispatch, useAppSelector } from "@redux/hooks";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
+import { setUsingSelenium } from "@redux/slices/authorization";
 import { useAccessTokenConfig } from "./useAccessTokenConfig";
+import { useAppDispatch } from "@redux/hooks";
 import { useAuthorizeForRedux } from "./useAuthorizeForRedux";
+import useInitializeMsal from "./useInitializeMsal";
 import { useMsal } from "@azure/msal-react";
 
 /**
@@ -21,22 +22,7 @@ export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boole
 	const dispatch = useAppDispatch();
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);
 
-	const initialized = useAppSelector((state) => state.authorization.msal.initialized);
-	const setMsalInitializedCallback = useCallback((value: boolean) => dispatch(setMsalInitialized(value)), [dispatch]);
-
-	//TODO: make this it's own hook
-	// Initialize MSAL instance
-	useEffect(() => {
-		const initializeMsal = async () => {
-			await instance.initialize();
-			setMsalInitializedCallback(true);
-		};
-		if (!initialized) {
-			// Only initialize if MSAL is not already initialized
-			initializeMsal();
-		}
-	}, [instance, setMsalInitializedCallback, initialized]);
-
+	const initialized = useInitializeMsal();
 	const accessTokenConfig = useAccessTokenConfig(scopes, tenantId);
 
 	// This use effect is specifically for Selenium testing, which uses session storage to set tokens
@@ -51,6 +37,9 @@ export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boole
 					authorize(tokenResponse);
 					setExpiresOn(JSON.stringify(tokenResponse.expiresOn));
 					dispatch(setUsingSelenium(true));
+					console.log("Selenium token acquired", tokenResponse.accessToken);
+					console.log("Selenium token expires on", tokenResponse.expiresOn);
+					console.log("Using Selenium set");
 				} else {
 					console.warn("No token found for Selenium testing");
 				}

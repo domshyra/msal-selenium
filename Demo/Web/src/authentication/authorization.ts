@@ -280,6 +280,8 @@ async function setTokenForSelenium() {
 		await pca.initialize();
 		pca.getAllAccounts();
 		const authenticationResult = await pca.getTokenCache().loadExternalTokens(silentRequest, serverResponse, loadTokenOptions);
+		console.log("Setting active account:", authenticationResult.account);
+		pca.setActiveAccount(authenticationResult.account);
 
 		window.sessionStorage.removeItem("seleniumIdTokenKey");
 		window.sessionStorage.removeItem("seleniumAccountKey");
