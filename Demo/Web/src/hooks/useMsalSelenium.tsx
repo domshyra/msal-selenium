@@ -1,6 +1,6 @@
-import { checkForSeleniumTokensInSessionStorage, setTokenForSelenium } from "@authentication/authorization";
 import { useEffect, useState } from "react";
 
+import { setTokenForSelenium } from "@authentication/authorization";
 import { useAccessTokenConfig } from "./useAccessTokenConfig";
 import { useAppDispatch } from "@redux/hooks";
 import { useAuthorizeForRedux } from "./useAuthorizeForRedux";
