@@ -1,5 +1,5 @@
-import { AuthenticatedTemplate, useMsal, useMsalAuthentication } from "@azure/msal-react";
 import { InteractionRequiredAuthError, InteractionType } from "@azure/msal-browser";
+import { useIsAuthenticated, useMsal, useMsalAuthentication } from "@azure/msal-react";
 
 import Loading from "@fragments/widgets/Loading";
 import { Outlet } from "react-router-dom";
@@ -15,7 +15,8 @@ function ProtectedRoute() {
 	const authorization = useAppSelector((state) => state.authorization.authorization);
 	const userHasRoles = (authorization.userRoles?.length ?? 0) > 0;
 	//Trigger the auto msal login
-	const { login, error } = useMsalAuthentication(InteractionType.Redirect, { scopes }, account);
+	const { login, error, result } = useMsalAuthentication(InteractionType.Silent, { scopes }, account);
+	const authenticated = useIsAuthenticated();
 
 	useEffect(() => {
 		if (error instanceof InteractionRequiredAuthError) {
@@ -23,7 +24,21 @@ function ProtectedRoute() {
 		}
 	}, [error, login]);
 
-	return <AuthenticatedTemplate children={authorization.accessToken && userHasRoles ? <Outlet /> : <Loading open={true} />} />;
+	useEffect(() => {
+		if (result) {
+			console.log("Login successful");
+		}
+	}, [result]);
+
+	// return <AuthenticatedTemplate children={authorization.accessToken && userHasRoles ? <Outlet /> : <Loading open={true} />} />;
+
+	const showAuthenticatedAndAuthorizedContent = authenticated && authorization.accessToken && userHasRoles;
+
+	if (!showAuthenticatedAndAuthorizedContent) {
+		return <Loading open={true} />;
+	}
+
+	return <Outlet />;
 }
 
 export default ProtectedRoute;
