@@ -15,6 +15,7 @@ const initialState: MsalSeleniumState = {
 	},
 	msal: {
 		initialized: false,
+		usingSelenium: false,
 	},
 };
 
@@ -50,9 +51,12 @@ const authorization = createSlice({
 		setMsalInitialized: (state: MsalSeleniumState, action: PayloadAction<boolean>) => {
 			state.msal.initialized = action.payload;
 		},
+		setUsingSelenium: (state: MsalSeleniumState, action: PayloadAction<boolean>) => {
+			state.msal.usingSelenium = action.payload;
+		},
 	},
 });
 
-export const { setAuthorization, setMsalInitialized } = authorization.actions;
+export const { setAuthorization, setMsalInitialized, setUsingSelenium } = authorization.actions;
 
 export default authorization.reducer;

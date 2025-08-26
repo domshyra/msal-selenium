@@ -1,10 +1,10 @@
 import { checkForSeleniumTokensInSessionStorage, setTokenForSelenium } from "@authentication/authorization";
+import { setMsalInitialized, setUsingSelenium } from "@redux/slices/msalSelenium";
 import { useAppDispatch, useAppSelector } from "@redux/hooks";
 import { useCallback, useEffect, useState } from "react";
 
-import { setMsalInitialized } from "@redux/slices/msalSelenium";
 import { useAccessTokenConfig } from "./useAccessTokenConfig";
-import { useAuthorize } from "./useAuthorize";
+import { useAuthorizeForRedux } from "./useAuthorizeForRedux";
 import { useMsal } from "@azure/msal-react";
 
 /**
@@ -17,13 +17,14 @@ import { useMsal } from "@azure/msal-react";
  */
 export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boolean) {
 	const { instance } = useMsal();
-	const authorize = useAuthorize();
+	const authorize = useAuthorizeForRedux();
 	const dispatch = useAppDispatch();
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);
 
 	const initialized = useAppSelector((state) => state.msalSelenium.msal.initialized);
 	const setMsalInitializedCallback = useCallback((value: boolean) => dispatch(setMsalInitialized(value)), [dispatch]);
 
+	//TODO: make this it's own hook
 	// Initialize MSAL instance
 	useEffect(() => {
 		const initializeMsal = async () => {
@@ -49,13 +50,14 @@ export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boole
 					const tokenResponse = await instance.acquireTokenSilent(accessTokenConfig(externalTokenResult.account));
 					authorize(tokenResponse);
 					setExpiresOn(JSON.stringify(tokenResponse.expiresOn));
+					dispatch(setUsingSelenium(true));
 				} else {
 					console.warn("No token found for Selenium testing");
 				}
 			}
 		};
 		selenium();
-	}, [accessTokenConfig, authorize, initialized, instance, skip]);
+	}, [accessTokenConfig, authorize, dispatch, initialized, instance, skip]);
 
 	return { expiresOn, initialized };
 }

@@ -1,14 +1,14 @@
 import { AuthenticationResult, IdTokenClaims } from "@azure/msal-browser";
 
 import { AuthorizationState } from "@_types/authorization";
-import { setAuthorization } from "@redux/slices/authorization";
+import { setAuthorization } from "@redux/slices/msalSelenium";
 import { useAppDispatch } from "@redux/hooks";
 import { useCallback } from "react";
 
 /**
  * Custom hook to handle authorization logic.
  */
-export function useAuthorize() {
+export function useAuthorizeForRedux() {
 	const dispatch = useAppDispatch();
 
 	return useCallback(

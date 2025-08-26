@@ -5,7 +5,7 @@ import { checkForSeleniumTokensInSessionStorage } from "@authentication/authoriz
 import { getExpirationTimes } from "@tools/datetime";
 import { useAccessTokenConfig } from "./useAccessTokenConfig";
 import { useAppSelector } from "@redux/hooks";
-import { useAuthorize } from "./useAuthorize";
+import { useAuthorizeForRedux } from "./useAuthorizeForRedux";
 import { useMsal } from "@azure/msal-react";
 import { useMsalSelenium } from "./useMsalSelenium";
 import { useState } from "react";
@@ -20,7 +20,7 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 	const initialized = useAppSelector((state) => state.authorization.msal.initialized);
 	const { instance, accounts } = useMsal();
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);
-	const authorize = useAuthorize();
+	const authorize = useAuthorizeForRedux();
 	const accessTokenConfig = useAccessTokenConfig([defaultScope], tenantId);
 	const selenium = useMsalSelenium([defaultScope], tenantId, skipSelenium);
 
