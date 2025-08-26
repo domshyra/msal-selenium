@@ -23,7 +23,7 @@ const SELENIUM_ID_TOKEN_KEY = "seleniumIdTokenKey";
 const SELENIUM_ACCOUNT_KEY = "seleniumAccountKey";
 const SELENIUM_ACCESS_TOKEN_KEY = "seleniumAccessTokenKey";
 const SELENIUM_REFRESH_TOKEN_KEY = "seleniumRefreshTokenKey";
-const USING_THE_SELENIUM_FALCON = "usingTheSeleniumFalcon";
+export const USING_THE_SELENIUM_FALCON = "usingTheSeleniumFalcon";
 
 const target = ["openid", "profile", "offline_access", scopes[0].toLowerCase()].join(" ");
 
