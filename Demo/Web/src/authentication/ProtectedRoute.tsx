@@ -1,20 +1,17 @@
-import { AuthenticatedTemplate, MsalAuthenticationTemplate, useIsAuthenticated, useMsal } from "@azure/msal-react";
-import { msalConfig, scopes, tenantId } from "./msalConfig";
+import { MsalAuthenticationTemplate, useIsAuthenticated, useMsal } from "@azure/msal-react";
 import { useCallback, useEffect } from "react";
 
 import Forbidden from "@pages/Forbidden";
 import { InteractionType } from "@azure/msal-browser";
 import Loading from "@fragments/widgets/Loading";
 import { Outlet } from "react-router-dom";
-import { useAccessTokenConfig } from "@hooks/useAccessTokenConfig";
 import { useAppSelector } from "@redux/hooks";
 import useAuthentication from "@hooks/useAuthentication";
-import { useAuthorizeForRedux } from "@hooks/useAuthorizeForRedux";
 import { useCheckForSeleniumTokensInSessionStorage } from "@hooks/useCheckForSeleniumTokensInSessionStore";
 
 function ProtectedRoute() {
 	useAuthentication();
-	const { accounts, instance, inProgress } = useMsal();
+	const { accounts, inProgress } = useMsal();
 	const authorization = useAppSelector((state) => state.authorization.authorization);
 	const userHasRoles = (authorization.userRoles?.length ?? 0) > 0;
 	//Trigger the auto msal login
@@ -25,8 +22,8 @@ function ProtectedRoute() {
 	// });
 	const accountToUse = seleniumFalcon?.usingSelenium ? seleniumFalcon.account : undefined;
 	const msalAuthenticated = useIsAuthenticated(accountToUse);
-	const accessTokenConfig = useAccessTokenConfig(scopes, tenantId);
-	const authorize = useAuthorizeForRedux();
+	// const accessTokenConfig = useAccessTokenConfig(scopes, tenantId);
+	// const authorize = useAuthorizeForRedux();
 
 	// useEffect(() => {
 	// 	if (error instanceof InteractionRequiredAuthError) {
