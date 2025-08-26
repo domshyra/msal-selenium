@@ -9,17 +9,14 @@ import {
 import {
 	AuthenticationScheme,
 	ExternalTokenResponse,
-	IPublicClientApplication,
 	IdTokenClaims,
 	LoadTokenOptions,
 	PublicClientApplication,
 	SilentRequest,
 } from "@azure/msal-browser";
-import { NavigateOptions, To } from "react-router-dom";
 import { clientId, msalConfig, scopes, tenantId } from "@authentication/msalConfig";
 
 import { jwtDecode } from "jwt-decode";
-import { logout } from "@constants/routes";
 
 const target = ["openid", "profile", "offline_access", scopes[0].toLowerCase()].join(" ");
 
