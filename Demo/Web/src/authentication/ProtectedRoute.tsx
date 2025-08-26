@@ -20,8 +20,9 @@ function ProtectedRoute() {
 	// 	scopes,
 	// 	account: usingSeleniumFalcon?.usingSelenium ? usingSeleniumFalcon.account : undefined,
 	// });
-	// const accountToUse = seleniumFalcon?.usingSelenium ? seleniumFalcon.account : undefined;
+	const accountToUse = seleniumFalcon?.usingSelenium ? seleniumFalcon.account : undefined;
 	const msalAuthenticated = useIsAuthenticated();
+	const seleniumAuthenticated = useIsAuthenticated(accountToUse);
 	// const accessTokenConfig = useAccessTokenConfig(scopes, tenantId);
 	// const authorize = useAuthorizeForRedux();
 
@@ -63,6 +64,14 @@ function ProtectedRoute() {
 	}, [msalAuthenticated]);
 
 	useEffect(() => {
+		if (seleniumAuthenticated) {
+			console.log("Selenium MSAL is authenticated");
+		} else {
+			console.log("SeleniumMSAL is not authenticated");
+		}
+	}, [seleniumAuthenticated]);
+
+	useEffect(() => {
 		console.log("Selenium tokens in session storage:", seleniumSessionStorage);
 		console.log("Using Selenium Falcon:", seleniumFalcon);
 	}, [seleniumSessionStorage, seleniumFalcon]);
@@ -95,19 +104,42 @@ function ProtectedRoute() {
 		return <Loading open={true} />;
 	}
 
-	if (!msalAuthenticated) {
+	// if (!msalAuthenticated) {
+	// 	return (
+	// 		<MsalAuthenticationTemplate interactionType={InteractionType.Redirect}>
+	// 			<Loading open={true} />
+	// 		</MsalAuthenticationTemplate>
+	// 	);
+	// } else if (authorization.accessToken === null || userHasRoles === undefined) {
+	// 	return <Loading open={true} />;
+	// } else if (authorization.accessToken && userHasRoles === false) {
+	// 	return <Forbidden />;
+	// }
+
+	// return <Outlet />;
+
+	//Note: this is written backwards so that MsalAuthenticationTemplate ins't rendered, it will cause a redirect loop for selenium if it's first
+
+	const authed = msalAuthenticated || seleniumAuthenticated;
+
+	if (authed && (authorization.accessToken === null || userHasRoles === undefined)) {
+		return <Loading open={true} />;
+	} else if (authed && authorization.accessToken && userHasRoles === false) {
+		return <Forbidden />;
+	} else if (authed && authorization.accessToken && userHasRoles) {
+		return <Outlet />;
+	} else {
 		return (
-			<MsalAuthenticationTemplate interactionType={InteractionType.Redirect}>
+			<MsalAuthenticationTemplate
+				interactionType={InteractionType.Redirect}
+				authenticationRequest={accountToUse ? { account: accountToUse } : undefined}
+			>
 				<Loading open={true} />
 			</MsalAuthenticationTemplate>
 		);
-	} else if (authorization.accessToken === null || userHasRoles === undefined) {
-		return <Loading open={true} />;
-	} else if (authorization.accessToken && userHasRoles === false) {
-		return <Forbidden />;
 	}
 
-	return <Outlet />;
+
 }
 
 export default ProtectedRoute;
