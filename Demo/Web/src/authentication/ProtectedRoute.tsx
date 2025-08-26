@@ -107,8 +107,14 @@ function ProtectedRoute() {
 
 	// const isSeleniumAuthenticated = seleniumAuthenticated && seleniumFalcon.usingSelenium && !seleniumSessionStorage.tokensInSessionStorage;
 
-	if (!seleniumFalcon.usingSelenium && !seleniumSessionStorage.tokensInSessionStorage && initialized && !seleniumAuthenticated) {
-		<MsalAuthenticationTemplate interactionType={InteractionType.Redirect}></MsalAuthenticationTemplate>;
+	if (
+		!seleniumFalcon.usingSelenium &&
+		!seleniumSessionStorage.tokensInSessionStorage &&
+		initialized &&
+		!seleniumAuthenticated &&
+		!msalAuthenticated
+	) {
+		return <MsalAuthenticationTemplate interactionType={InteractionType.Redirect}></MsalAuthenticationTemplate>;
 	}
 
 	if ((seleniumAuthenticated || msalAuthenticated) && showAuthenticatedAndAuthorizedContent()) {
@@ -136,7 +142,11 @@ function ProtectedRoute() {
 					<li>
 						Long ass vars:{" "}
 						{String(
-							!seleniumFalcon.usingSelenium && !seleniumSessionStorage.tokensInSessionStorage && initialized && !seleniumAuthenticated
+							!seleniumFalcon.usingSelenium &&
+								!seleniumSessionStorage.tokensInSessionStorage &&
+								initialized &&
+								!seleniumAuthenticated &&
+								!msalAuthenticated
 						)}
 					</li>
 				</ul>
