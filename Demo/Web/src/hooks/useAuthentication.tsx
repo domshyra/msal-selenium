@@ -6,6 +6,7 @@ import { getExpirationTimes } from "@tools/datetime";
 import { useAccessTokenConfig } from "./useAccessTokenConfig";
 import { useAppSelector } from "@redux/hooks";
 import { useAuthorizeForRedux } from "./useAuthorizeForRedux";
+import { useCheckForSeleniumTokensInSessionStorage } from "./useCheckForSeleniumTokensInSessionStore";
 import useInitializeMsal from "./useInitializeMsal";
 import { useMsal } from "@azure/msal-react";
 import { useMsalSelenium } from "./useMsalSelenium";
@@ -24,6 +25,7 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 	const authorize = useAuthorizeForRedux();
 	const accessTokenConfig = useAccessTokenConfig(scopes, tenantId);
 	const selenium = useMsalSelenium(scopes, tenantId, skipSelenium);
+	const { seleniumFalcon } = useCheckForSeleniumTokensInSessionStorage();
 	const account = accounts[0];
 
 	useEffect(() => {
@@ -87,12 +89,22 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 	// Acquire a token if there is no token or the token has expired
 	// This should be called via navs in ProtectedRoute
 	useEffect(() => {
-		if (authorization?.accessToken === null && initialized) {
+		if (authorization?.accessToken === null && initialized && !seleniumFalcon.usingSelenium) {
 			// appInsights.trackEvent({ name: "New Token for redux" });
 			console.log("New Token for redux");
 			acquireToken();
 		}
-	}, [accounts, instance, accounts.length, authorization?.accessToken, authorization.expiresOn, acquireToken, isOnline, initialized]);
+	}, [
+		accounts,
+		instance,
+		accounts.length,
+		authorization?.accessToken,
+		authorization.expiresOn,
+		acquireToken,
+		isOnline,
+		initialized,
+		seleniumFalcon.usingSelenium,
+	]);
 
 	// Set up a timeout to acquire a new token before the current one expires
 	// only run this if we are in a production build, otherwise we are local and instances are short
