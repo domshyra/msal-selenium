@@ -46,7 +46,7 @@ export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boole
 		};
 		selenium();
 		if (seleniumAccount.usingSelenium) {
-			console.log("Using Selenium Falcon, skipping msal login");
+			console.log("Using the Selenium Falcon, skipping msal login");
 		}
 	}, [accessTokenConfig, authorize, dispatch, initialized, instance, seleniumSessionStorage.tokensInSessionStorage, skip, seleniumAccount]);
 
