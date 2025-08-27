@@ -7,5 +7,4 @@ export type AppBarViewProps = {
 	handleClick: (event: { currentTarget: Element }) => void;
 	handleClose: () => void;
 	open: boolean;
-	showHamburgerMenu: boolean;
 };

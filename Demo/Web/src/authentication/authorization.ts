@@ -7,21 +7,26 @@ import {
 	msJwtPayload,
 } from "@_types/authorization";
 import {
+	AuthenticationResult,
 	AuthenticationScheme,
 	ExternalTokenResponse,
-	IPublicClientApplication,
 	IdTokenClaims,
 	LoadTokenOptions,
 	PublicClientApplication,
 	SilentRequest,
 } from "@azure/msal-browser";
-import { NavigateOptions, To } from "react-router-dom";
-import { clientId, msalConfig, readScope, scopes, tenantId } from "@authentication/msalConfig";
+import { clientId, msalConfig, scopes, tenantId } from "@authentication/msalConfig";
 
+import { SeleniumAccount } from "@hooks/useCheckForSeleniumTokensInSessionStore";
 import { jwtDecode } from "jwt-decode";
-import { logout } from "@constants/routes";
 
-const target = ["openid", "profile", "offline_access", readScope.toLowerCase()].join(" ");
+export const SELENIUM_ID_TOKEN_KEY = "seleniumIdTokenKey";
+export const SELENIUM_ACCOUNT_KEY = "seleniumAccountKey";
+export const SELENIUM_ACCESS_TOKEN_KEY = "seleniumAccessTokenKey";
+export const SELENIUM_REFRESH_TOKEN_KEY = "seleniumRefreshTokenKey";
+export const USING_THE_SELENIUM_FALCON = "usingASeleniumAccount";
+
+const target = ["openid", "profile", "offline_access", scopes[0].toLowerCase()].join(" ");
 
 /**
  * Logs in with a bearer token.
@@ -54,10 +59,10 @@ const loginWithBearerToken = async (token: AadTokenResponse) => {
 	const seleniumAccessToken: MsalAccessTokenEntity = buildAccessTokenEntity(token, homeAccountId, realm);
 	const seleniumRefreshToken: MsalRefreshTokenEntity = buildRefreshTokenEntity(token.refresh_token, token.expires_in, homeAccountId, realm);
 
-	window.sessionStorage.setItem("seleniumIdTokenKey", JSON.stringify(seleniumIdToken));
-	window.sessionStorage.setItem("seleniumAccountKey", JSON.stringify(seleniumAccount));
-	window.sessionStorage.setItem("seleniumAccessTokenKey", JSON.stringify(seleniumAccessToken));
-	window.sessionStorage.setItem("seleniumRefreshTokenKey", JSON.stringify(seleniumRefreshToken));
+	window.sessionStorage.setItem(SELENIUM_ID_TOKEN_KEY, JSON.stringify(seleniumIdToken));
+	window.sessionStorage.setItem(SELENIUM_ACCOUNT_KEY, JSON.stringify(seleniumAccount));
+	window.sessionStorage.setItem(SELENIUM_ACCESS_TOKEN_KEY, JSON.stringify(seleniumAccessToken));
+	window.sessionStorage.setItem(SELENIUM_REFRESH_TOKEN_KEY, JSON.stringify(seleniumRefreshToken));
 };
 
 /**
@@ -212,10 +217,10 @@ const checkForSeleniumTokensInSessionStorage = () => {
 };
 
 function retrieveAuthenticationTokens() {
-	const seleniumIdToken: MsalCredentialEntity = JSON.parse(window.sessionStorage.getItem("seleniumIdTokenKey") ?? "{}");
-	const seleniumAccount: MsalAccountEntity = JSON.parse(window.sessionStorage.getItem("seleniumAccountKey") ?? "{}");
-	const seleniumAccessToken: MsalAccessTokenEntity = JSON.parse(window.sessionStorage.getItem("seleniumAccessTokenKey") ?? "{}");
-	const seleniumRefreshToken: MsalRefreshTokenEntity = JSON.parse(window.sessionStorage.getItem("seleniumRefreshTokenKey") ?? "{}");
+	const seleniumIdToken: MsalCredentialEntity = JSON.parse(window.sessionStorage.getItem(SELENIUM_ID_TOKEN_KEY) ?? "{}");
+	const seleniumAccount: MsalAccountEntity = JSON.parse(window.sessionStorage.getItem(SELENIUM_ACCOUNT_KEY) ?? "{}");
+	const seleniumAccessToken: MsalAccessTokenEntity = JSON.parse(window.sessionStorage.getItem(SELENIUM_ACCESS_TOKEN_KEY) ?? "{}");
+	const seleniumRefreshToken: MsalRefreshTokenEntity = JSON.parse(window.sessionStorage.getItem(SELENIUM_REFRESH_TOKEN_KEY) ?? "{}");
 	return { seleniumIdToken, seleniumAccount, seleniumAccessToken, seleniumRefreshToken };
 }
 
@@ -273,18 +278,33 @@ async function setTokenForSelenium() {
 		clientInfo: seleniumAccount.clientInfo,
 		extendedExpiresOn: 6599,
 	};
-
 	const pca = new PublicClientApplication(msalConfig);
 
 	try {
+		let authenticationResult: AuthenticationResult | null = null;
+		// if (instance == null || instance === undefined) {
 		await pca.initialize();
 		pca.getAllAccounts();
-		const authenticationResult = await pca.getTokenCache().loadExternalTokens(silentRequest, serverResponse, loadTokenOptions);
+		authenticationResult = await pca.getTokenCache().loadExternalTokens(silentRequest, serverResponse, loadTokenOptions);
+		console.log("Setting active account:", authenticationResult.account);
+		pca.setActiveAccount(authenticationResult.account);
+		// }
+		// else {
+		// 	await instance.initialize();
+		// 	instance.getAllAccounts();
+		// 	authenticationResult = await instance.getTokenCache().loadExternalTokens(silentRequest, serverResponse, loadTokenOptions);
+		// 	console.log("Setting active account:", authenticationResult.account);
+		// 	instance.setActiveAccount(authenticationResult.account);
+		// }
+		window.sessionStorage.removeItem(SELENIUM_ID_TOKEN_KEY);
+		window.sessionStorage.removeItem(SELENIUM_ACCOUNT_KEY);
+		window.sessionStorage.removeItem(SELENIUM_ACCESS_TOKEN_KEY);
+		window.sessionStorage.removeItem(SELENIUM_REFRESH_TOKEN_KEY);
+		window.sessionStorage.setItem(
+			USING_THE_SELENIUM_FALCON,
+			JSON.stringify({ usingSelenium: true, account: authenticationResult.account } as SeleniumAccount)
+		);
 
-		window.sessionStorage.removeItem("seleniumIdTokenKey");
-		window.sessionStorage.removeItem("seleniumAccountKey");
-		window.sessionStorage.removeItem("seleniumAccessTokenKey");
-		window.sessionStorage.removeItem("seleniumRefreshTokenKey");
 		console.log("Tokens set for Selenium");
 
 		return authenticationResult;
@@ -295,25 +315,4 @@ async function setTokenForSelenium() {
 	return null;
 }
 
-const handleLogout = async (instance: IPublicClientApplication, navigate: (to: To, options?: NavigateOptions) => void) => {
-	//This will clear the session cache.
-	await instance.logoutRedirect({
-		//Prevent redirect to Azure logout page so user doesn't log out of AAD entirely.
-		onRedirectNavigate: () => {
-			return false;
-		},
-	});
-	navigate(logout);
-};
-
-export {
-	buildTenantProfile,
-	checkForSeleniumTokensInSessionStorage,
-	handleLogout,
-	loginWithBearerToken,
-	retrieveAuthenticationTokens,
-	setTokenForSelenium,
-};
-
-
-
+export { buildTenantProfile, checkForSeleniumTokensInSessionStorage, loginWithBearerToken, retrieveAuthenticationTokens, setTokenForSelenium };
