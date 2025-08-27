@@ -1,7 +1,9 @@
 import { MsalAuthenticationTemplate, useIsAuthenticated, useMsal } from "@azure/msal-react";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 
+import Forbidden from "@pages/Forbidden";
 import { InteractionType } from "@azure/msal-browser";
+import Loading from "@fragments/widgets/Loading";
 import { Outlet } from "react-router-dom";
 import { useAppSelector } from "@redux/hooks";
 import useAuthentication from "@hooks/useAuthentication";
@@ -20,8 +22,8 @@ function ProtectedRoute() {
 	// 	account: usingSeleniumFalcon?.usingSelenium ? usingSeleniumFalcon.account : undefined,
 	// });
 	const accountToUse = seleniumFalcon?.usingSelenium ? seleniumFalcon.account : undefined;
-	const msalAuthenticated = useIsAuthenticated();
-	const seleniumAuthenticated = useIsAuthenticated(accountToUse);
+	const msalAuthenticated = useIsAuthenticated(accountToUse);
+	// const seleniumAuthenticated = useIsAuthenticated(accountToUse);
 	// const accessTokenConfig = useAccessTokenConfig(scopes, tenantId);
 	// const authorize = useAuthorizeForRedux();
 
@@ -62,13 +64,13 @@ function ProtectedRoute() {
 		}
 	}, [msalAuthenticated]);
 
-	useEffect(() => {
-		if (seleniumAuthenticated) {
-			console.log("Selenium MSAL is authenticated");
-		} else {
-			console.log("SeleniumMSAL is not authenticated");
-		}
-	}, [seleniumAuthenticated]);
+	// useEffect(() => {
+	// 	if (seleniumAuthenticated) {
+	// 		console.log("Selenium MSAL is authenticated");
+	// 	} else {
+	// 		console.log("SeleniumMSAL is not authenticated");
+	// 	}
+	// }, [seleniumAuthenticated]);
 
 	useEffect(() => {
 		if (seleniumSessionStorage.tokensInSessionStorage) {
@@ -81,10 +83,7 @@ function ProtectedRoute() {
 
 	//This should be equivalent to authenticated = useIsAuthenticated(account)
 	// return <AuthenticatedTemplate children={showAuthenticatedAndAuthorizedContent() ? <Outlet /> : <Forbidden />} />;
-	const showAuthenticatedAndAuthorizedContent = useCallback(
-		() => authorization.accessToken && userHasRoles,
-		[authorization.accessToken, userHasRoles]
-	);
+	const showAuthorizedContent = useCallback(() => authorization.accessToken && userHasRoles, [authorization.accessToken, userHasRoles]);
 
 	// useEffect(() => {
 	// 	const acquireToken = async () => {
@@ -107,18 +106,24 @@ function ProtectedRoute() {
 
 	// const isSeleniumAuthenticated = seleniumAuthenticated && seleniumFalcon.usingSelenium && !seleniumSessionStorage.tokensInSessionStorage;
 
-	if (
-		!seleniumFalcon.usingSelenium &&
-		!seleniumSessionStorage.tokensInSessionStorage &&
-		initialized &&
-		!seleniumAuthenticated &&
-		!msalAuthenticated
-	) {
-		return <MsalAuthenticationTemplate interactionType={InteractionType.Redirect}></MsalAuthenticationTemplate>;
+	const AuthenticatedContent = useMemo(() => {
+		if (inProgress !== "none") {
+			return <Loading open={true} />;
+		}
+		if (showAuthorizedContent()) {
+			return <Outlet />;
+		}
+		return <Forbidden />;
+	}, [inProgress, showAuthorizedContent]);
+
+	// We want the auto redirect to work if the user is an interactive user and not a selenium user
+	const userIsInteractive = !seleniumFalcon.usingSelenium && !seleniumSessionStorage.tokensInSessionStorage && initialized;
+	if (userIsInteractive && !msalAuthenticated) {
+		return <MsalAuthenticationTemplate interactionType={InteractionType.Redirect}>{AuthenticatedContent}</MsalAuthenticationTemplate>;
 	}
 
-	if ((seleniumAuthenticated || msalAuthenticated) && showAuthenticatedAndAuthorizedContent()) {
-		return <Outlet />;
+	if (msalAuthenticated) {
+		return AuthenticatedContent;
 	}
 	//TODO: having the template break selenium... so lets fix that so that it can only be rendered when a real user is in the application
 	// else if (!msalAuthenticated && !isSeleniumAuthenticated) {
@@ -138,17 +143,8 @@ function ProtectedRoute() {
 					<li>seleniumFalcon: {JSON.stringify(seleniumFalcon)}</li>
 					<li>accountToUse: {JSON.stringify(accountToUse)}</li>
 					<li>msalAuthenticated: {String(msalAuthenticated)}</li>
-					<li>seleniumAuthenticated: {String(seleniumAuthenticated)}</li>
-					<li>
-						Long ass vars:{" "}
-						{String(
-							!seleniumFalcon.usingSelenium &&
-								!seleniumSessionStorage.tokensInSessionStorage &&
-								initialized &&
-								!seleniumAuthenticated &&
-								!msalAuthenticated
-						)}
-					</li>
+					{/* <li>seleniumAuthenticated: {String(seleniumAuthenticated)}</li> */}
+					<li>userIsInteractive: {String(userIsInteractive)}</li>
 				</ul>
 			</div>
 		</>

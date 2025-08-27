@@ -5,7 +5,6 @@ import { MenuProps } from "@fragments/appBar/props";
 import SettingsButton from "@fragments/appBar/SettingButton";
 
 const SmallScreenMenu = (props: MenuProps) => {
-	const { showHamburgerMenu } = props;
 	return (
 		<Box
 			sx={{
@@ -18,7 +17,9 @@ const SmallScreenMenu = (props: MenuProps) => {
 				textAlign: "center",
 			}}
 		>
-			<Box>{showHamburgerMenu ? <Menu {...props} /> : null}</Box>
+			<Box>
+				<Menu {...props} />
+			</Box>
 			<Box sx={{ flexGrow: 1 }} />
 			<AppBarTitle />
 			<Box sx={{ flexGrow: 1 }} />

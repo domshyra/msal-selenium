@@ -15,7 +15,7 @@ import { useIsAuthenticated } from "@azure/msal-react";
  * Represents a styled app bar component.
  */
 const AppBarView = (props: AppBarViewProps) => {
-	const { anchorEl, open, hamburgerMenus, handleClick, handleClose, accessToken, showHamburgerMenu } = props;
+	const { anchorEl, open, hamburgerMenus, handleClick, handleClose, accessToken } = props;
 	const theme = useTheme();
 	const authenticated = useIsAuthenticated();
 	const [menuItems, setMenuItems] = useState<Array<MenuItemProps>>([]);
@@ -44,7 +44,6 @@ const AppBarView = (props: AppBarViewProps) => {
 						handleClose={handleClose}
 						menuItems={menuItems}
 						open={open}
-						showHamburgerMenu={showHamburgerMenu}
 					/>
 					<MediumScreenMenu
 						accessToken={accessToken}
@@ -54,7 +53,6 @@ const AppBarView = (props: AppBarViewProps) => {
 						handleClose={handleClose}
 						menuItems={menuItems}
 						open={open}
-						showHamburgerMenu={showHamburgerMenu}
 					/>
 				</Toolbar>
 			</MuiAppBar>

@@ -4,9 +4,7 @@ import AppBarView from "./AppBarView";
 import MenuItem from "@mui/material/MenuItem";
 import { MenuItemProps } from "@fragments/appBar/props";
 import { NavLink } from "react-router-dom";
-import { isLocal } from "@tools/env";
 import { useAppSelector } from "@redux/hooks";
-import { useIsAuthenticated } from "@azure/msal-react";
 import { useState } from "react";
 
 /**
@@ -18,7 +16,6 @@ const AppBar = () => {
 	const open = Boolean(anchorEl);
 	const authorization = useAppSelector((state) => state.authorization.authorization);
 	const accessToken = authorization?.accessToken;
-	const authenticated = useIsAuthenticated();
 
 	const handleClick = (event: { currentTarget: Element }) => {
 		setAnchorEl(event.currentTarget);
@@ -39,7 +36,6 @@ const AppBar = () => {
 				</Link>
 			));
 	};
-	const showHamburgerMenu = (accessToken != null && authenticated) || isLocal(); //TODO remove use authenticated if using msal
 
 	return (
 		<AppBarView
@@ -49,7 +45,6 @@ const AppBar = () => {
 			handleClick={handleClick}
 			handleClose={handleClose}
 			open={open}
-			showHamburgerMenu={showHamburgerMenu}
 		/>
 	);
 };
