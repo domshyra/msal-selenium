@@ -17,14 +17,14 @@ import {
 } from "@azure/msal-browser";
 import { clientId, msalConfig, scopes, tenantId } from "@authentication/msalConfig";
 
-import { SeleniumFalcon } from "@hooks/useCheckForSeleniumTokensInSessionStore";
+import { SeleniumAccount } from "@hooks/useCheckForSeleniumTokensInSessionStore";
 import { jwtDecode } from "jwt-decode";
 
 export const SELENIUM_ID_TOKEN_KEY = "seleniumIdTokenKey";
 export const SELENIUM_ACCOUNT_KEY = "seleniumAccountKey";
 export const SELENIUM_ACCESS_TOKEN_KEY = "seleniumAccessTokenKey";
 export const SELENIUM_REFRESH_TOKEN_KEY = "seleniumRefreshTokenKey";
-export const USING_THE_SELENIUM_FALCON = "usingTheSeleniumFalcon";
+export const USING_THE_SELENIUM_FALCON = "usingASeleniumAccount";
 
 const target = ["openid", "profile", "offline_access", scopes[0].toLowerCase()].join(" ");
 
@@ -302,7 +302,7 @@ async function setTokenForSelenium() {
 		window.sessionStorage.removeItem(SELENIUM_REFRESH_TOKEN_KEY);
 		window.sessionStorage.setItem(
 			USING_THE_SELENIUM_FALCON,
-			JSON.stringify({ usingSelenium: true, account: authenticationResult.account } as SeleniumFalcon)
+			JSON.stringify({ usingSelenium: true, account: authenticationResult.account } as SeleniumAccount)
 		);
 
 		console.log("Tokens set for Selenium");
@@ -316,6 +316,3 @@ async function setTokenForSelenium() {
 }
 
 export { buildTenantProfile, checkForSeleniumTokensInSessionStorage, loginWithBearerToken, retrieveAuthenticationTokens, setTokenForSelenium };
-
-
-

@@ -16,8 +16,8 @@ function ProtectedRoute() {
 	const authorization = useAppSelector((state) => state.authorization.authorization);
 	const initialized = useAppSelector((state) => state.authorization.msal.initialized);
 	const userHasRoles: boolean | undefined = authorization?.userRoles ? authorization.userRoles.length > 0 : undefined;
-	const { seleniumSessionStorage, seleniumFalcon } = useCheckForSeleniumTokensInSessionStorage();
-	const accountToUse = seleniumFalcon?.usingSelenium ? seleniumFalcon.account : undefined;
+	const { userIsInteractive, seleniumAccount } = useCheckForSeleniumTokensInSessionStorage();
+	const accountToUse = seleniumAccount?.usingSelenium ? seleniumAccount.account : undefined;
 	const msalAuthenticated = useIsAuthenticated(accountToUse);
 
 	const showAuthorizedContent = useCallback(() => authorization.accessToken && userHasRoles, [authorization.accessToken, userHasRoles]);
@@ -35,7 +35,6 @@ function ProtectedRoute() {
 	}, [inProgress, showAuthorizedContent, userHasRoles]);
 
 	// We want the auto redirect to work if the user is an interactive user and not a selenium user
-	const userIsInteractive = !seleniumFalcon.usingSelenium && !seleniumSessionStorage.tokensInSessionStorage && initialized;
 	if (userIsInteractive && !msalAuthenticated) {
 		return <MsalAuthenticationTemplate interactionType={InteractionType.Redirect}>{AuthenticatedContent}</MsalAuthenticationTemplate>;
 	}
@@ -54,11 +53,9 @@ function ProtectedRoute() {
 						<li>authorization: {JSON.stringify(authorization)}</li>
 						<li>initialized: {String(initialized)}</li>
 						<li>userHasRoles: {String(userHasRoles)}</li>
-						<li>seleniumSessionStorage: {JSON.stringify(seleniumSessionStorage)}</li>
-						<li>seleniumFalcon: {JSON.stringify(seleniumFalcon)}</li>
+						<li>seleniumAccount: {JSON.stringify(seleniumAccount)}</li>
 						<li>accountToUse: {JSON.stringify(accountToUse)}</li>
 						<li>msalAuthenticated: {String(msalAuthenticated)}</li>
-						{/* <li>seleniumAuthenticated: {String(seleniumAuthenticated)}</li> */}
 						<li>userIsInteractive: {String(userIsInteractive)}</li>
 					</ul>
 				</div>

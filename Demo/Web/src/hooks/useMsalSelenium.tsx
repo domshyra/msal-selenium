@@ -25,7 +25,7 @@ export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boole
 	const initialized = useInitializeMsal();
 	const accessTokenConfig = useAccessTokenConfig(scopes, tenantId);
 
-	const { seleniumSessionStorage, seleniumFalcon } = useCheckForSeleniumTokensInSessionStorage();
+	const { seleniumSessionStorage, seleniumAccount } = useCheckForSeleniumTokensInSessionStorage();
 
 	// This use effect is specifically for Selenium testing, which uses session storage to set tokens
 	useEffect(() => {
@@ -45,10 +45,10 @@ export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boole
 			}
 		};
 		selenium();
-		if (seleniumFalcon.usingSelenium) {
+		if (seleniumAccount.usingSelenium) {
 			console.log("Using Selenium Falcon, skipping msal login");
 		}
-	}, [accessTokenConfig, authorize, dispatch, initialized, instance, seleniumSessionStorage.tokensInSessionStorage, skip, seleniumFalcon]);
+	}, [accessTokenConfig, authorize, dispatch, initialized, instance, seleniumSessionStorage.tokensInSessionStorage, skip, seleniumAccount]);
 
 	return { expiresOn };
 }

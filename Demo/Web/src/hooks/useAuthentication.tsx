@@ -25,7 +25,7 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 	const authorize = useAuthorizeForRedux();
 	const accessTokenConfig = useAccessTokenConfig(scopes, tenantId);
 	const selenium = useMsalSelenium(scopes, tenantId, skipSelenium);
-	const { seleniumFalcon, seleniumSessionStorage } = useCheckForSeleniumTokensInSessionStorage();
+	const { seleniumAccount, seleniumSessionStorage } = useCheckForSeleniumTokensInSessionStorage();
 	const account = accounts[0];
 
 	useEffect(() => {
@@ -100,7 +100,7 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 		acquireToken,
 		isOnline,
 		initialized,
-		seleniumFalcon.usingSelenium,
+		seleniumAccount.usingSelenium,
 		seleniumSessionStorage.tokensInSessionStorage,
 	]);
 

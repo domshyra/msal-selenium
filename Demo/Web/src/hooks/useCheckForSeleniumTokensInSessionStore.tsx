@@ -9,28 +9,35 @@ import {
 import { useEffect, useState } from "react";
 
 import { AccountInfo } from "@azure/msal-browser";
+import { useAppSelector } from "@redux/hooks";
 import { useCallback } from "react";
 
-export type SeleniumFalcon = {
+export type SeleniumAccount = {
 	usingSelenium: boolean;
 	account?: AccountInfo;
 	version: number;
 };
-export type SeleniumSessionStorageTokens = {
+type SeleniumSessionStorageTokens = {
 	tokensInSessionStorage: boolean;
 	version: number;
 };
-export type CheckForResponseType = {
+type CheckForResponseType = {
 	seleniumSessionStorage: SeleniumSessionStorageTokens;
-	seleniumFalcon: SeleniumFalcon;
+	seleniumAccount: SeleniumAccount;
 	clearSeleniumSessionStorage: () => void;
+	userIsInteractive: boolean;
 };
 
 /**
  * Custom hook to check for Selenium tokens in session storage.
- * @returns An object containing information about Selenium session storage and Falcon usage.
+ * @returns An object containing:
+ *  - seleniumSessionStorage: Information about whether Selenium tokens are in session storage and a version number.
+ *  - seleniumAccount: Information about whether the Selenium Falcon is being used, the associated account (if any), and a version number.
+ *  - clearSeleniumSessionStorage: Function to clear all Selenium-related tokens from session storage.
+ *  - userIsInteractive: Boolean indicating if the user is interactive (not using Selenium and no tokens in session storage, and MSAL is initialized).
  */
 export function useCheckForSeleniumTokensInSessionStorage(): CheckForResponseType {
+	const msalInitialized = useAppSelector((state) => state.authorization.msal.initialized);
 	const [usingSeleniumTokensVersion, setUsingSeleniumTokensVersion] = useState(0);
 	const [seleniumTokensInSessionStorage, setSeleniumTokensInSessionStorage] = useState(0);
 
@@ -65,8 +72,8 @@ export function useCheckForSeleniumTokensInSessionStorage(): CheckForResponseTyp
 	}, [seleniumTokensInSessionStorage]);
 
 	// Check for the Selenium Falcon token, this is a session storage item set after the other 4 tokens are loaded
-	const usingSeleniumFalcon = useCallback(() => {
-		const defaultSeleniumResponse: SeleniumFalcon = { usingSelenium: false, version: usingSeleniumTokensVersion };
+	const usingSeleniumAccount = useCallback(() => {
+		const defaultSeleniumResponse: SeleniumAccount = { usingSelenium: false, version: usingSeleniumTokensVersion };
 		const json = JSON.parse(window.sessionStorage.getItem(USING_THE_SELENIUM_FALCON) ?? JSON.stringify(defaultSeleniumResponse));
 		return {
 			usingSelenium: json.usingSelenium,
@@ -75,9 +82,13 @@ export function useCheckForSeleniumTokensInSessionStorage(): CheckForResponseTyp
 		};
 	}, [usingSeleniumTokensVersion]);
 
+	const seleniumTokensExist = checkForSeleniumTokens();
+	const theSeleniumFalcon = usingSeleniumAccount();
+
 	return {
-		seleniumSessionStorage: checkForSeleniumTokens(),
-		seleniumFalcon: usingSeleniumFalcon(),
+		seleniumSessionStorage: seleniumTokensExist,
+		seleniumAccount: theSeleniumFalcon,
 		clearSeleniumSessionStorage: clearTheFalconStorage,
+		userIsInteractive: !theSeleniumFalcon.usingSelenium && !seleniumTokensExist.tokensInSessionStorage && msalInitialized,
 	};
 }

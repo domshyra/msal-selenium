@@ -16,7 +16,7 @@ const useHandleMsalSeleniumLogout = () => {
 	const { instance } = useMsal();
 	const navigate = useNavigate();
 	const dispatch = useDispatch();
-	const { seleniumFalcon, clearSeleniumSessionStorage: clearUsingSeleniumTokens } = useCheckForSeleniumTokensInSessionStorage();
+	const { seleniumAccount, clearSeleniumSessionStorage: clearUsingSeleniumTokens } = useCheckForSeleniumTokensInSessionStorage();
 
 	return useCallback(() => {
 		const handleLogout = async (instance: IPublicClientApplication, navigate: (to: To, options?: NavigateOptions) => void) => {
@@ -28,14 +28,14 @@ const useHandleMsalSeleniumLogout = () => {
 				},
 			});
 			dispatch(setLogout());
-			if (seleniumFalcon.usingSelenium) {
+			if (seleniumAccount.usingSelenium) {
 				// Clear Selenium tokens from session storage
 				clearUsingSeleniumTokens();
 			}
 			navigate(logout);
 		};
 		handleLogout(instance, navigate);
-	}, [dispatch, instance, navigate, seleniumFalcon, clearUsingSeleniumTokens]);
+	}, [dispatch, instance, navigate, seleniumAccount, clearUsingSeleniumTokens]);
 };
 
 export default useHandleMsalSeleniumLogout;
