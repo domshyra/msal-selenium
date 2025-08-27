@@ -48,7 +48,7 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 			const tokenResponse = await instance.acquireTokenSilent(accessTokenConfig(account));
 			//This will only be set if the token is not in the cache
 			authorize(tokenResponse);
-			console.log("Token acquired", tokenResponse.accessToken);
+			console.log("Bearer", tokenResponse.accessToken);
 			if (!tokenResponse.fromCache) {
 				setExpiresOn(JSON.stringify(tokenResponse.expiresOn));
 				// appInsights.trackEvent({

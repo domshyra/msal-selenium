@@ -8,6 +8,10 @@ import { useCheckForSeleniumTokensInSessionStorage } from "./useCheckForSelenium
 import { useDispatch } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 
+/**
+ * Custom hook to handle MSAL and Selenium logout.
+ * @returns A function to handle logout.
+ */
 const useHandleMsalSeleniumLogout = () => {
 	const { instance } = useMsal();
 	const navigate = useNavigate();

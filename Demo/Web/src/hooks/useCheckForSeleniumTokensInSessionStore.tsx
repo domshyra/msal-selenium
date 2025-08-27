@@ -13,7 +13,7 @@ import { useCallback } from "react";
 
 export type SeleniumFalcon = {
 	usingSelenium: boolean;
-	account: AccountInfo;
+	account?: AccountInfo;
 	version: number;
 };
 export type SeleniumSessionStorageTokens = {
@@ -26,10 +26,15 @@ export type CheckForResponseType = {
 	clearSeleniumSessionStorage: () => void;
 };
 
+/**
+ * Custom hook to check for Selenium tokens in session storage.
+ * @returns An object containing information about Selenium session storage and Falcon usage.
+ */
 export function useCheckForSeleniumTokensInSessionStorage(): CheckForResponseType {
 	const [usingSeleniumTokensVersion, setUsingSeleniumTokensVersion] = useState(0);
 	const [seleniumTokensInSessionStorage, setSeleniumTokensInSessionStorage] = useState(0);
 
+	// set up a listener for when these selenium storage session items change
 	useEffect(() => {
 		const handler = (event: StorageEvent) => {
 			if (event.storageArea === window.sessionStorage && event.key === USING_THE_SELENIUM_FALCON) {
@@ -42,6 +47,7 @@ export function useCheckForSeleniumTokensInSessionStorage(): CheckForResponseTyp
 		return () => window.removeEventListener("storage", handler);
 	}, []);
 
+	// Clear every selenium token we use
 	const clearTheFalconStorage = useCallback(() => {
 		window.sessionStorage.removeItem(SELENIUM_ID_TOKEN_KEY);
 		window.sessionStorage.removeItem(SELENIUM_ACCOUNT_KEY);
@@ -58,8 +64,10 @@ export function useCheckForSeleniumTokensInSessionStorage(): CheckForResponseTyp
 		};
 	}, [seleniumTokensInSessionStorage]);
 
+	// Check for the Selenium Falcon token, this is a session storage item set after the other 4 tokens are loaded
 	const usingSeleniumFalcon = useCallback(() => {
-		const json = JSON.parse(window.sessionStorage.getItem(USING_THE_SELENIUM_FALCON) ?? '{"usingSelenium": false}');
+		const defaultSeleniumResponse: SeleniumFalcon = { usingSelenium: false, version: usingSeleniumTokensVersion };
+		const json = JSON.parse(window.sessionStorage.getItem(USING_THE_SELENIUM_FALCON) ?? JSON.stringify(defaultSeleniumResponse));
 		return {
 			usingSelenium: json.usingSelenium,
 			account: json.account,

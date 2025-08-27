@@ -4,6 +4,11 @@ import { useCallback, useEffect } from "react";
 import { setMsalInitialized } from "@redux/slices/authorization";
 import { useMsal } from "@azure/msal-react";
 
+//!TODO I think msal has this as it's own hook and should use that instead of redefining it. later problem
+/**
+ * Custom hook to initialize MSAL.
+ * @returns A boolean indicating if MSAL is initialized.
+ */
 const useInitializeMsal = () => {
 	const { instance } = useMsal();
 	const dispatch = useAppDispatch();

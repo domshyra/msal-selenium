@@ -6,7 +6,7 @@ import { useAppDispatch } from "@redux/hooks";
 import { useCallback } from "react";
 
 /**
- * Custom hook to handle authorization logic.
+ * Custom hook to handle authorization logic in redux
  */
 export function useAuthorizeForRedux() {
 	const dispatch = useAppDispatch();
