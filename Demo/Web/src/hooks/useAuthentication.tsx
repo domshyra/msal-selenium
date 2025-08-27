@@ -41,7 +41,6 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 		if (!isOnline || !account) {
 			return;
 		}
-		console.log("Acquiring token silently");
 		try {
 			//MSAL uses a cache to store tokens based on specific parameters including scopes, resource and authority, and will retrieve the token from the cache when needed.
 			//It also can perform silent renewal of those tokens when they have expired. MSAL exposes this functionality through the acquireTokenSilent method.
