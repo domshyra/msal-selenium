@@ -107,14 +107,16 @@ function ProtectedRoute() {
 	// const isSeleniumAuthenticated = seleniumAuthenticated && seleniumFalcon.usingSelenium && !seleniumSessionStorage.tokensInSessionStorage;
 
 	const AuthenticatedContent = useMemo(() => {
-		if (inProgress !== "none") {
+		// if msal is loading, or doing things show loading
+		// if we have yet to set the user roles don't show forbidden too early
+		if (inProgress !== "none" || userHasRoles === undefined) {
 			return <Loading open={true} />;
 		}
 		if (showAuthorizedContent()) {
 			return <Outlet />;
 		}
 		return <Forbidden />;
-	}, [inProgress, showAuthorizedContent]);
+	}, [inProgress, showAuthorizedContent, userHasRoles]);
 
 	// We want the auto redirect to work if the user is an interactive user and not a selenium user
 	const userIsInteractive = !seleniumFalcon.usingSelenium && !seleniumSessionStorage.tokensInSessionStorage && initialized;

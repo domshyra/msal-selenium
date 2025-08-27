@@ -11,7 +11,7 @@ const initialState: MsalSeleniumState = {
 		scopes: [],
 		uniqueId: null,
 		username: null,
-		userRoles: [],
+		userRoles: undefined,
 	},
 	msal: {
 		initialized: false, //todo! i think this hook can be infered too
