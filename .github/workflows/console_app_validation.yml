@@ -1,7 +1,7 @@
 # Docs for the Azure Web Apps Deploy action: https://github.com/Azure/webapps-deploy
 # More GitHub Actions for Azure: https://github.com/Azure/actions
 
-name: c# build and validation
+name: console app build and validation
 
 on:
     pull_request:
@@ -63,6 +63,9 @@ jobs:
                   MsalConfig.ClientSecret: ${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}
                   MsalConfig.TestUserName: ${{ secrets.USER_NAME_READONLY }}
                   MsalConfig.TestUserPassword: ${{ secrets.PASSWORD_READONLY }}
+                  Debugging.ShowCurl: "false"
+                  Debugging.ShowMsalSession: "false"
+                  
             - name: Run Console App Tests
               run: |
                   dotnet run --project D:\a\${{env.repo}}\${{env.repo}}\TestRunner\TestRunner.csproj --configuration Release  --environment ASPNETCORE_ENVIRONMENT=Release
