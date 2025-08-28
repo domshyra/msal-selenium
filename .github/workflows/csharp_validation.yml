@@ -5,11 +5,13 @@ name: c# build and validation
 
 on:
     pull_request:
+        branches:
+            - main
         paths:
-          - 'Msal-Selenium/**'
-          - 'TestRunner/**'
-          - 'Demo/Selenium/**'
-          - .github/workflows/csharp_validation.yml
+            - Msal-Selenium/**
+            - TestRunner/**
+            - Demo/Selenium/**
+            - .github/workflows/csharp_validation.yml
     workflow_dispatch:
 
 env:
