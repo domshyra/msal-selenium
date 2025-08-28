@@ -89,19 +89,18 @@ jobs:
                     include-prerelease: true
 
 
-            - run: ls
             - name: App Settings Variable Substitution
               uses: microsoft/variable-substitution@v1
               with:
                 files: 'D:\a\${{env.repo}}\${{env.repo}}\Demo\Selenium\appsettings.json'
               env:
-                AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-                AZURE_APP_REGISTRATION_CLIENT_ID: ${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}
-                AZURE_APP_REGISTRATION_CLIENT_SECRET: ${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}
-                USER_NAME_ADMIN: ${{ secrets.USER_NAME_ADMIN }}
-                PASSWORD_ADMIN: ${{ secrets.PASSWORD_ADMIN }}
-                USER_NAME_READONLY: ${{ secrets.USER_NAME_READONLY }}
-                PASSWORD_READONLY: ${{ secrets.PASSWORD_READONLY }}
+                TenantId: ${{ secrets.AZURE_TENANT_ID }}
+                ClientId: ${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}
+                ClientSecret: ${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}
+                usernameadmin: ${{ secrets.USER_NAME_ADMIN }}
+                passwordadmin: ${{ secrets.PASSWORD_ADMIN }}
+                usernamereadonly: ${{ secrets.USER_NAME_READONLY }}
+                passwordreadonly: ${{ secrets.PASSWORD_READONLY }}
 
             # TODO! this transform doesn't work
             # - name: Transform appsettings.json
