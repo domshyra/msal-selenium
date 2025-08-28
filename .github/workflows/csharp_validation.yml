@@ -34,7 +34,7 @@ jobs:
             - name: Build with dotnet
               run: dotnet build --configuration Release
 
-    test-runner-build:
+    build-console-app:
         runs-on: windows-latest
 
         defaults:
@@ -53,7 +53,7 @@ jobs:
             - name: Build with dotnet
               run: dotnet build
 
-    test:
+    test-nuget:
         runs-on: windows-latest
         needs: 
             - build-nuget
@@ -157,10 +157,10 @@ jobs:
             - name: dotnet test
               run: dotnet test --environment ASPNETCORE_ENVIRONMENT=Release
 
-    test-console-runner:
+    test-console-app:
         runs-on: windows-latest
         needs: 
-            - test-runner-build
+            - build-console-app
         defaults:
             run:
                 working-directory: TestRunner
@@ -187,5 +187,5 @@ jobs:
                 MsalConfig.TestUserPassword: ${{ secrets.PASSWORD_READONLY }}
             - name: Run Console App Tests
               run: |
-                dotnet run --project TestRunner/TestRunner.csproj --configuration Release
+                dotnet run --project D:\a\${{env.repo}}\${{env.repo}}\TestRunner\TestRunner.csproj --configuration Release
 
