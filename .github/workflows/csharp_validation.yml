@@ -5,12 +5,11 @@ name: c# build and validation
 
 on:
     pull_request:
-        branches:
-            - main
         paths:
-            - Msal-Selenium/**
-            - TestRunner/**
-            - .github/workflows/csharp_validation.yml
+          - 'Msal-Selenium/**'
+          - 'TestRunner/**'
+          - 'Demo/Selenium/**'
+          - .github/workflows/csharp_validation.yml
     workflow_dispatch:
 
 env:
@@ -19,6 +18,10 @@ env:
 jobs:
     build-nuget:
         runs-on: windows-latest
+        if: |
+            github.event_name == 'push' &&
+            github.event.after &&
+            contains(github.event.after, 'Msal-Selenium/')
         defaults:
             run:
                 working-directory: Msal-Selenium
@@ -36,7 +39,10 @@ jobs:
 
     build-console-app:
         runs-on: windows-latest
-
+        if: |
+            github.event_name == 'push' &&
+            github.event.after &&
+            contains(github.event.after, 'TestRunner/')
         defaults:
             run:
                 working-directory: TestRunner
@@ -53,28 +59,13 @@ jobs:
             - name: Build with dotnet
               run: dotnet build
 
-    test-nuget:
-        runs-on: windows-latest
-        needs: 
-            - build-nuget
-        defaults:
-            run:
-                working-directory: Msal-Selenium
-
-        steps:
-            - uses: actions/checkout@v2
-
-            - name: Set up .NET Core
-              uses: actions/setup-dotnet@v1
-              with:
-                  dotnet-version: "9.0.x"
-                  include-prerelease: true
-
-            - name: dotnet test
-              run: dotnet test
-
+    
     build-demo-selenium-xunit:
         runs-on: windows-latest
+        if: |
+            github.event_name == 'push' &&
+            github.event.after &&
+            contains(github.event.after, 'Demo/Selenium/')
         defaults:
             run:
                 working-directory: Demo/Selenium
@@ -122,6 +113,25 @@ jobs:
 
             - name: Build with dotnet
               run: dotnet build
+    test-nuget:
+        runs-on: windows-latest
+        needs: 
+            - build-nuget
+        defaults:
+            run:
+                working-directory: Msal-Selenium
+
+        steps:
+            - uses: actions/checkout@v2
+
+            - name: Set up .NET Core
+              uses: actions/setup-dotnet@v1
+              with:
+                  dotnet-version: "9.0.x"
+                  include-prerelease: true
+
+            - name: dotnet test
+              run: dotnet test
 
     test-demo-selenium-xunit:
         runs-on: windows-latest
@@ -187,5 +197,5 @@ jobs:
                 MsalConfig.TestUserPassword: ${{ secrets.PASSWORD_READONLY }}
             - name: Run Console App Tests
               run: |
-                dotnet run --project D:\a\${{env.repo}}\${{env.repo}}\TestRunner\TestRunner.csproj --configuration Release
+                dotnet run --project D:\a\${{env.repo}}\${{env.repo}}\TestRunner\TestRunner.csproj --configuration Release  --environment ASPNETCORE_ENVIRONMENT=Release
 
