@@ -90,7 +90,7 @@ jobs:
 
 
             - name: Configuration Variable Substitution
-              uses: marigbede/variable-substitution@v1.0.1
+              uses: microsoft/variable-substitution@v1
 
               with:
                 files: 'D:\a\${{env.repo}}\${{env.repo}}\Demo\Selenium\appsettings.json'
