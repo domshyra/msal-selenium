@@ -43,8 +43,8 @@ class Program
         bool showCurl = GetDebugSettings(configBuilder, "Curl");
         bool showMsalSession = GetDebugSettings(configBuilder, "MsalSession");
         var (token, curlRequest) = authenticator.TestConnection(username!, password!, showMsalSession, showCurl);
-        Console.WriteLine(JsonConvert.SerializeObject(token));
-        Console.WriteLine(curlRequest);
+        Console.WriteLine(showMsalSession ? JsonConvert.SerializeObject(token) : "Token received. Not displaying due to settings.");
+        Console.WriteLine(showCurl ? curlRequest : "Curl request not displayed due to settings.");
     }
 
     private static bool GetDebugSettings(IConfiguration config, string key)
