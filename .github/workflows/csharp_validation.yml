@@ -13,6 +13,9 @@ on:
             - .github/workflows/csharp_validation.yml
     workflow_dispatch:
 
+env:
+    repo: msal-selenium
+
 jobs:
     build-nuget:
         runs-on: windows-latest
@@ -85,6 +88,8 @@ jobs:
                     dotnet-version: "9.0.x"
                     include-prerelease: true
 
+
+            - run: ls
             - name: App Settings Variable Substitution
               uses: microsoft/variable-substitution@v1
               with:
