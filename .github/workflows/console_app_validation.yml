@@ -1,0 +1,68 @@
+# Docs for the Azure Web Apps Deploy action: https://github.com/Azure/webapps-deploy
+# More GitHub Actions for Azure: https://github.com/Azure/actions
+
+name: c# build and validation
+
+on:
+    pull_request:
+        branches:
+            - main
+        paths:
+            - TestRunner/**
+            - .github/workflows/console_app_validation.yml
+    workflow_dispatch:
+
+env:
+    repo: msal-selenium
+
+jobs:
+    build-console-app:
+        runs-on: windows-latest
+
+        defaults:
+            run:
+                working-directory: TestRunner
+
+        steps:
+            - uses: actions/checkout@v2
+
+            - name: Set up .NET Core
+              uses: actions/setup-dotnet@v1
+              with:
+                  dotnet-version: "9.0.x"
+                  include-prerelease: true
+
+            - name: Build with dotnet
+              run: dotnet build
+
+    test-console-app:
+        runs-on: windows-latest
+        needs:
+            - build-console-app
+        defaults:
+            run:
+                working-directory: TestRunner
+
+        steps:
+            - uses: actions/checkout@v2
+
+            - name: Set up .NET Core
+              uses: actions/setup-dotnet@v1
+              with:
+                  dotnet-version: "9.0.x"
+                  include-prerelease: true
+
+            - name: Configuration Variable Substitution
+              uses: microsoft/variable-substitution@v1
+
+              with:
+                  files: 'D:\a\${{env.repo}}\${{env.repo}}\TestRunner\appsettings.json'
+              env:
+                  MsalConfig.TenantId: ${{ secrets.AZURE_TENANT_ID }}
+                  MsalConfig.ClientId: ${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}
+                  MsalConfig.ClientSecret: ${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}
+                  MsalConfig.TestUserName: ${{ secrets.USER_NAME_READONLY }}
+                  MsalConfig.TestUserPassword: ${{ secrets.PASSWORD_READONLY }}
+            - name: Run Console App Tests
+              run: |
+                  dotnet run --project D:\a\${{env.repo}}\${{env.repo}}\TestRunner\TestRunner.csproj --configuration Release  --environment ASPNETCORE_ENVIRONMENT=Release

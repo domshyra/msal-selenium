@@ -1,0 +1,102 @@
+# Docs for the Azure Web Apps Deploy action: https://github.com/Azure/webapps-deploy
+# More GitHub Actions for Azure: https://github.com/Azure/actions
+
+name: c# build and validation
+
+on:
+    pull_request:
+        branches:
+            - main
+        paths:
+            - Demo/Selenium/**
+            - .github/workflows/demo_selenium_xunit_validation.yml
+    workflow_dispatch:
+
+env:
+    repo: msal-selenium
+
+jobs:
+    build-demo-selenium-xunit:
+        runs-on: windows-latest
+
+        defaults:
+            run:
+                working-directory: Demo/Selenium
+
+        steps:
+            - uses: actions/checkout@v2
+
+            - name: Set up .NET Core
+              uses: actions/setup-dotnet@v1
+              with:
+                  dotnet-version: "9.0.x"
+                  include-prerelease: true
+
+            # # this was archive in 2023 https://github.com/microsoft/variable-substitution
+            #             - name: Configuration Variable Substitution
+            #               uses: microsoft/variable-substitution@v1
+
+            #               with:
+            #                 files: 'D:\a\${{env.repo}}\${{env.repo}}\Demo\Selenium\appsettings.json'
+            #               env:
+            #                 MsalConfig.TenantId: ${{ secrets.AZURE_TENANT_ID }}
+            #                 MsalConfig.ClientId: ${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}
+            #                 MsalConfig.ClientSecret: ${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}
+            #                 Users.usernameadmin: ${{ secrets.USER_NAME_ADMIN }}
+            #                 Users.passwordadmin: ${{ secrets.PASSWORD_ADMIN }}
+            #                 Users.usernamereadonly: ${{ secrets.USER_NAME_READONLY }}
+            #                 Users.passwordreadonly: ${{ secrets.PASSWORD_READONLY }}
+
+            # TODO! this transform doesn't work
+            # - name: Transform appsettings.json
+            #   shell: bash
+            #   run: |
+            #     find -name "appsettings.json" -type f | while read -r file; do
+            #         sed -i "s/#{AZURE_TENANT_ID}#/${{ secrets.AZURE_TENANT_ID }}/g" "$file"
+            #         sed -i "s/#{AZURE_APP_REGISTRATION_CLIENT_ID}#/${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}/g" "$file"
+            #         sed -i "s/#{AZURE_APP_REGISTRATION_CLIENT_SECRET}#/${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}/g" "$file"
+            #         sed -i "s/#{USER_NAME_ADMIN}#/${{ secrets.USER_NAME_ADMIN }}/g" "$file"
+            #         sed -i "s/#{PASSWORD_ADMIN}#/${{ secrets.PASSWORD_ADMIN }}/g" "$file"
+            #         sed -i "s/#{USER_NAME_READONLY}#/${{ secrets.USER_NAME_READONLY }}/g" "$file"
+            #         sed -i "s/#{PASSWORD_READONLY}#/${{ secrets.PASSWORD_READONLY }}/g" "$file"
+            #     done
+
+            - name: Restore dependencies
+              run: dotnet restore
+
+            - name: Build with dotnet
+              run: dotnet build
+
+    test-demo-selenium-xunit:
+        runs-on: windows-latest
+        needs:
+            - build-demo-selenium-xunit
+        defaults:
+            run:
+                working-directory: Demo/Selenium
+
+        steps:
+            - uses: actions/checkout@v2
+
+            - name: Set up .NET Core
+              uses: actions/setup-dotnet@v1
+              with:
+                  dotnet-version: "9.0.x"
+                  include-prerelease: true
+            # this was archive in 2023 https://github.com/microsoft/variable-substitution
+            - name: Configuration Variable Substitution
+              uses: microsoft/variable-substitution@v1
+
+              with:
+                  files: 'D:\a\${{env.repo}}\${{env.repo}}\Demo\Selenium\appsettings.json'
+              env:
+                  MsalConfig.TenantId: ${{ secrets.AZURE_TENANT_ID }}
+                  MsalConfig.ClientId: ${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}
+                  MsalConfig.ClientSecret: ${{ secrets.AZURE_APP_REGISTRATION_CLIENT_SECRET }}
+                  Users.usernameadmin: ${{ secrets.USER_NAME_ADMIN }}
+                  Users.passwordadmin: ${{ secrets.PASSWORD_ADMIN }}
+                  Users.usernamereadonly: ${{ secrets.USER_NAME_READONLY }}
+                  Users.passwordreadonly: ${{ secrets.PASSWORD_READONLY }}
+
+            - name: dotnet test
+              run: dotnet test --environment ASPNETCORE_ENVIRONMENT=Release
