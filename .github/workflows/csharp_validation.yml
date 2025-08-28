@@ -20,10 +20,7 @@ env:
 jobs:
     build-nuget:
         runs-on: windows-latest
-        if: |
-            github.event_name == 'push' &&
-            github.event.after &&
-            contains(github.event.after, 'Msal-Selenium/')
+
         defaults:
             run:
                 working-directory: Msal-Selenium
@@ -41,10 +38,7 @@ jobs:
 
     build-console-app:
         runs-on: windows-latest
-        if: |
-            github.event_name == 'push' &&
-            github.event.after &&
-            contains(github.event.after, 'TestRunner/')
+
         defaults:
             run:
                 working-directory: TestRunner
@@ -64,10 +58,7 @@ jobs:
     
     build-demo-selenium-xunit:
         runs-on: windows-latest
-        if: |
-            github.event_name == 'push' &&
-            github.event.after &&
-            contains(github.event.after, 'Demo/Selenium/')
+
         defaults:
             run:
                 working-directory: Demo/Selenium
