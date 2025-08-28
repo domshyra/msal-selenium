@@ -15,7 +15,11 @@ class Program
         //TODO! add key vault support for storing sensitive data
         var configBuilder = new ConfigurationBuilder()
                  .SetBasePath(AppContext.BaseDirectory)
-                 .AddJsonFile("appsettings.development.json", optional: false, reloadOnChange: true)
+                 .AddJsonFile(
+                    Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Release"
+                    ? "appsettings.json"
+                    : "appsettings.development.json",
+                     optional: false, reloadOnChange: true)
                  .Build();
 
         // Bind configuration to MsalConfig
