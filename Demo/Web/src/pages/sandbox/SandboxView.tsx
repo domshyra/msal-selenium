@@ -28,10 +28,10 @@ const SandboxView = ({ showStart = false, showCircleButtons = false }: SandboxVi
 				<DirectionalButton direction="down" />
 				<DirectionalButton direction="left" />
 				<DirectionalButton direction="right" />
-				<Box sx={{ display: showCircleButtons ? "block" : "none" }}>
+				<Box id="circle-buttons-div" sx={{ display: showCircleButtons ? "block" : "none" }}>
 					<CircleButtons />
 				</Box>
-				<Box sx={{ display: showStart ? "block" : "none" }}>
+				<Box id="start-button-div" sx={{ display: showStart ? "block" : "none" }}>
 					<StartButton />
 				</Box>
 			</BorderPaper>

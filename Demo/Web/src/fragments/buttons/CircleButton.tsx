@@ -28,10 +28,10 @@ const CircleButtons = () => {
 
 	return (
 		<Box sx={{ display: "flex", gap: 1.5 }}>
-			<CircleButton id="a-button" data-testid="a-button" onClick={() => onClick("A")}>
+			<CircleButton id="circle-button-a" data-testid="circle-button-a" onClick={() => onClick("A")}>
 				A
 			</CircleButton>
-			<CircleButton id="b-button" data-testid="b-button" onClick={() => onClick("B")}>
+			<CircleButton id="circle-button-b" data-testid="circle-button-b" onClick={() => onClick("B")}>
 				B
 			</CircleButton>
 		</Box>

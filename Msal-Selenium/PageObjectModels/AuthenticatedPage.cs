@@ -12,6 +12,9 @@ namespace Msal_Selenium.PageObjectModels
     {
         private const string _msalAccountKeys = "msal.account.keys";
         private static string MsalTokenKeysPrefix(string clientId) => $"msal.token.keys.{clientId}";
+        /// <summary>
+        /// The user session for this page
+        /// </summary>
         protected readonly MsalSession Session;
         private bool _isAuthenticated;
 
@@ -22,7 +25,7 @@ namespace Msal_Selenium.PageObjectModels
         /// <param name="output"></param>
         /// <param name="session"></param>
         /// <param name="redirectUrl">Homepage or the redirect url after login</param>
-        public AuthenticatedPage(IWebDriver driver, ITestOutputHelper output, MsalSession session, string redirectUrl = "https://localhost:3700/")
+        public AuthenticatedPage(IWebDriver driver, ITestOutputHelper output, MsalSession session, string redirectUrl = "https://localhost:3000/")
             : base(driver, output, redirectUrl)
         {
             Session = session ?? throw new ArgumentNullException(nameof(session));
@@ -33,8 +36,8 @@ namespace Msal_Selenium.PageObjectModels
         /// If the user is already authenticated, it will log a message and return without performing any actions.
         /// If the authentication fails, it will log the error message, take a screenshot, and rethrow the exception.
         /// </summary>
-        /// <param name="authWaitTimer"></param>
-        public void Login(int? authWaitTimer)
+        /// <param name="authWaitTimerInSeconds"></param>
+        public void Login(int? authWaitTimerInSeconds = null)
         {
             if (_isAuthenticated)
             {
@@ -50,7 +53,7 @@ namespace Msal_Selenium.PageObjectModels
                 Logger.OutputLine($"Session storage set for {Session.AccountEntity.Username}.");
                 var expiresOn = DateTimeOffset.FromUnixTimeSeconds(Convert.ToInt64(Session.AccessTokenEntity.ExpiresOn));
                 Logger.OutputLine($"Token expires on: {expiresOn.UtcDateTime} UTC");
-                int seconds = authWaitTimer ?? WaitTimer.DefaultWaitTime;
+                int seconds = authWaitTimerInSeconds ?? WaitTimer.DefaultWaitTime;
 
                 WebDriverWait wait = new(Driver, TimeSpan.FromSeconds(seconds));
                 Driver.Navigate().GoToUrl(Url);

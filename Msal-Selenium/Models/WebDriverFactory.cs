@@ -26,7 +26,7 @@ namespace Msal_Selenium.Models
         /// </summary>
         /// <param name="driverName"></param>
         /// <param name="args"></param>
-        public WebDriverFactory(string driverName, string[]? args)
+        public WebDriverFactory(string driverName, string[]? args = null)
         {
             if (string.IsNullOrWhiteSpace(driverName))
             {
