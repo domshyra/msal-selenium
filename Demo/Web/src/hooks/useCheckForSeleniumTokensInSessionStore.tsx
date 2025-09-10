@@ -22,9 +22,10 @@ type SeleniumSessionStorageTokens = {
 	version: number;
 };
 type CheckForResponseType = {
-	seleniumSessionStorage: SeleniumSessionStorageTokens;
-	seleniumAccount: SeleniumAccount;
+	accountToUse: AccountInfo | undefined;
 	clearSeleniumSessionStorage: () => void;
+	seleniumAccount: SeleniumAccount;
+	seleniumSessionStorage: SeleniumSessionStorageTokens;
 	userIsInteractive: boolean;
 };
 
@@ -86,9 +87,10 @@ export function useCheckForSeleniumTokensInSessionStorage(): CheckForResponseTyp
 	const theSeleniumFalcon = usingSeleniumAccount();
 
 	return {
-		seleniumSessionStorage: seleniumTokensExist,
-		seleniumAccount: theSeleniumFalcon,
+		accountToUse: theSeleniumFalcon?.usingSelenium ? theSeleniumFalcon.account : undefined,
 		clearSeleniumSessionStorage: clearTheFalconStorage,
+		seleniumAccount: theSeleniumFalcon,
+		seleniumSessionStorage: seleniumTokensExist,
 		userIsInteractive: !theSeleniumFalcon.usingSelenium && !seleniumTokensExist.tokensInSessionStorage && msalInitialized,
 	};
 }

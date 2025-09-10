@@ -16,8 +16,7 @@ function ProtectedRoute() {
 	const authorization = useAppSelector((state) => state.authorization.authorization);
 	const initialized = useAppSelector((state) => state.authorization.msal.initialized);
 	const userHasRoles: boolean | undefined = authorization?.userRoles ? authorization.userRoles.length > 0 : undefined;
-	const { userIsInteractive, seleniumAccount } = useCheckForSeleniumTokensInSessionStorage();
-	const accountToUse = seleniumAccount?.usingSelenium ? seleniumAccount.account : undefined;
+	const { userIsInteractive, seleniumAccount, accountToUse } = useCheckForSeleniumTokensInSessionStorage();
 	const msalAuthenticated = useIsAuthenticated(accountToUse);
 
 	const showAuthorizedContent = useCallback(() => authorization.accessToken && userHasRoles, [authorization.accessToken, userHasRoles]);
