@@ -1,12 +1,10 @@
 import { Button } from "@mui/material";
+import { useAddButtonPressToSequence } from "@hooks/useAddButtonPressToSequence";
 import { useTheme } from "@mui/material/styles";
-
-const onClick = () => {
-	console.info(`Start button clicked`);
-};
 
 const StartButton = () => {
 	const theme = useTheme();
+	const onClick = useAddButtonPressToSequence();
 	const padding = `${theme.typography.pxToRem(10)} ${theme.typography.pxToRem(20)}`;
 	const fontSize = theme.typography.pxToRem(16);
 	return (
@@ -15,7 +13,7 @@ const StartButton = () => {
 				id="start-button"
 				data-testid="start-button"
 				variant="outlined"
-				onClick={onClick}
+				onClick={() => onClick("Start")}
 				style={{
 					color: theme.palette.text.primary,
 					padding: padding,

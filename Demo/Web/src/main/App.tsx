@@ -31,7 +31,7 @@ const routes: RouteObject[] = [
 			{ path: logout, Component: Logout },
 			{ path: forbidden, Component: Forbidden },
 			{
-				Component: ProtectedRoute,
+				// Component: ProtectedRoute,
 				children: [
 					// Protected routes go here
 					{

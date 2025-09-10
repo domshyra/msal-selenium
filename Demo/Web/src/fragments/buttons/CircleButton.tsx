@@ -2,6 +2,7 @@ import { Box, Button } from "@mui/material";
 import { darken, lighten } from "@mui/material/styles";
 
 import { styled } from "@mui/material/styles";
+import { useAddButtonPressToSequence } from "@hooks/useAddButtonPressToSequence";
 
 const CircleButton = styled(Button)(({ theme }) => ({
 	borderRadius: "50%",
@@ -22,11 +23,9 @@ const CircleButton = styled(Button)(({ theme }) => ({
 	},
 }));
 
-const onClick = (text: string) => {
-	console.info(`Circle button ${text} clicked`);
-};
-
 const CircleButtons = () => {
+	const onClick = useAddButtonPressToSequence();
+
 	return (
 		<Box sx={{ display: "flex", gap: 1.5 }}>
 			<CircleButton id="a-button" data-testid="a-button" onClick={() => onClick("A")}>
