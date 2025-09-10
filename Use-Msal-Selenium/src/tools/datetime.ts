@@ -7,39 +7,6 @@ dayjs.extend(localizedFormat);
 dayjs.extend(relativeTime);
 dayjs.extend(duration);
 
-//For more formats see: https://day.js.org/docs/en/display/format
-const formatType = "llll";
-
-/**
- * Parses a dayjs relative time string from a JSON date string
- * @param {string} at
- * @returns
- */
-export function parseRelativeDateTime(at: string) {
-	const date = new Date(JSON.parse(at));
-	return dayjs(date).fromNow();
-}
-/**
- * Formats a dayjs date time string
- * @param date
- * @returns
- */
-export function formatDateTime(date: Date, formatTypeParam?: string): string {
-	const format = formatTypeParam || formatType;
-	return dayjs(date).format(format);
-}
-
-/**
- * Formats a dayjs date time string from a JSON date string
- * @param at
- * @returns
- */
-export function parseDateTimeFromJsonAndFormat(at: string, formatTypeParam?: string): string {
-	const date = new Date(JSON.parse(at));
-	const format = formatTypeParam || formatType;
-	return formatDateTime(date, format);
-}
-
 /**
  * Calculates the time remaining until the given expiration date.
  *
@@ -54,21 +21,3 @@ export function getExpirationTimes(expiresOn: string) {
 	const timeToExpireInMilliseconds = expiresOnDtDayJs.diff(currentTimeDayJs);
 	return { currentTime, timeToExpireInMilliseconds, expiresOnDt };
 }
-
-/**
- * Check if a given date is in a valid JavaScript Date format
- * @param date
- * @returns {boolean}
- */
-export const isValidDate = (date: string | number | Date | dayjs.Dayjs): boolean => {
-	return dayjs(date).isValid();
-};
-
-/**
- * Get the relative time from a given date
- * @param date
- * @returns {string}
- */
-export const getRelativeTime = (date: string | number | Date | dayjs.Dayjs | null): string => {
-	return dayjs(date).fromNow();
-};

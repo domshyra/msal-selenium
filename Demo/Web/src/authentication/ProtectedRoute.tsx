@@ -16,7 +16,8 @@ function ProtectedRoute() {
 	const authorization = useAppSelector((state) => state.authorization.authorization);
 	const initialized = useAppSelector((state) => state.authorization.msal.initialized);
 	const userHasRoles: boolean | undefined = authorization?.userRoles ? authorization.userRoles.length > 0 : undefined;
-	const { userIsInteractive, seleniumAccount, accountToUse } = useCheckForSeleniumTokensInSessionStorage();
+	const { userIsInteractive, seleniumAccount, accountToUse, renderForMsalSelenium, renderMsalTemplateSection } =
+		useCheckForSeleniumTokensInSessionStorage();
 	const msalAuthenticated = useIsAuthenticated(accountToUse);
 
 	const showAuthorizedContent = useCallback(() => authorization.accessToken && userHasRoles, [authorization.accessToken, userHasRoles]);
@@ -34,11 +35,11 @@ function ProtectedRoute() {
 	}, [inProgress, showAuthorizedContent, userHasRoles]);
 
 	// We want the auto redirect to work if the user is an interactive user and not a selenium user
-	if (userIsInteractive && !msalAuthenticated) {
+	if (renderMsalTemplateSection) {
 		return <MsalAuthenticationTemplate interactionType={InteractionType.Redirect}>{AuthenticatedContent}</MsalAuthenticationTemplate>;
 	}
 
-	if (msalAuthenticated) {
+	if (renderForMsalSelenium) {
 		return AuthenticatedContent;
 	}
 

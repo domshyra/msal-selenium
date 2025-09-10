@@ -8,9 +8,10 @@ import {
 import { useEffect, useState } from "react";
 
 import { AccountInfo } from "@azure/msal-browser";
-import { checkForSeleniumTokensInSessionStorage } from "@authentication/authorization";
+import { checkForSeleniumTokensInSessionStorage } from "@authentication/selenium";
 import { useAppSelector } from "@redux/hooks";
 import { useCallback } from "react";
+import { useIsAuthenticated } from "@azure/msal-react";
 
 export type SeleniumAccount = {
 	usingSelenium: boolean;
@@ -21,14 +22,17 @@ type SeleniumSessionStorageTokens = {
 	tokensInSessionStorage: boolean;
 	version: number;
 };
+//TODO these name could be named better and have summaries
 type CheckForResponseType = {
 	accountToUse: AccountInfo | undefined;
 	clearSeleniumSessionStorage: () => void;
+	msalAuthenticated: boolean;
+	renderMsalTemplateSection: boolean;
+	renderForMsalSelenium: boolean;
 	seleniumAccount: SeleniumAccount;
 	seleniumSessionStorage: SeleniumSessionStorageTokens;
 	userIsInteractive: boolean;
 };
-
 /**
  * Custom hook to check for Selenium tokens in session storage.
  * @returns An object containing:
@@ -85,12 +89,19 @@ export function useCheckForSeleniumTokensInSessionStorage(): CheckForResponseTyp
 
 	const seleniumTokensExist = checkForSeleniumTokens();
 	const theSeleniumFalcon = usingSeleniumAccount();
+	const accountToUse = theSeleniumFalcon?.usingSelenium ? theSeleniumFalcon.account : undefined;
+	const msalAuthenticated = useIsAuthenticated(accountToUse);
+	const userIsInteractive = !theSeleniumFalcon.usingSelenium && !seleniumTokensExist.tokensInSessionStorage && msalInitialized;
+	const renderMsalTemplateSection = userIsInteractive && !msalAuthenticated;
 
 	return {
-		accountToUse: theSeleniumFalcon?.usingSelenium ? theSeleniumFalcon.account : undefined,
+		accountToUse,
 		clearSeleniumSessionStorage: clearTheFalconStorage,
+		msalAuthenticated,
+		renderForMsalSelenium: msalAuthenticated,
+		renderMsalTemplateSection,
 		seleniumAccount: theSeleniumFalcon,
 		seleniumSessionStorage: seleniumTokensExist,
-		userIsInteractive: !theSeleniumFalcon.usingSelenium && !seleniumTokensExist.tokensInSessionStorage && msalInitialized,
+		userIsInteractive,
 	};
 }

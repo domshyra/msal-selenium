@@ -47,5 +47,6 @@
 		//VItest
 		"types": ["vitest/globals", "@testing-library/jest-dom"]
 	},
+	//TODO: include the other package to use in the web layer here and be able to bundle, maybe make a way to include and to reference the package??
 	"include": ["src", "./src/__mocks__/setupTests.ts"]
 }

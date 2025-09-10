@@ -1,11 +1,13 @@
-import { defaultScope, tenantId } from "@authentication/msalConfig";
 import { useCallback, useEffect } from "react";
 
-import { checkForSeleniumTokensInSessionStorage } from "@authentication/authorization";
+import { InteractionRequiredAuthError } from "@azure/msal-browser";
 import { getExpirationTimes } from "@tools/datetime";
+import { tenantId } from "@authentication/msalConfig";
 import { useAccessTokenConfig } from "./useAccessTokenConfig";
 import { useAppSelector } from "@redux/hooks";
 import { useAuthorizeForRedux } from "./useAuthorizeForRedux";
+import { useCheckForSeleniumTokensInSessionStorage } from "./useCheckForSeleniumTokensInSessionStore";
+import useInitializeMsal from "./useInitializeMsal";
 import { useMsal } from "@azure/msal-react";
 import { useMsalSelenium } from "./useMsalSelenium";
 import { useState } from "react";
@@ -15,14 +17,16 @@ import { useState } from "react";
 /**
  * Sets up the authentication for the app from MSAL and handles token expiration.
  */
-export default function useAuthentication(isOnline = true, skipRefresh?: boolean, skipSelenium?: boolean) {
+export default function useAuthentication(scopes: string[], isOnline = true, skipRefresh?: boolean, skipSelenium?: boolean) {
 	const authorization = useAppSelector((state) => state.msalSelenium.authorization);
-	const initialized = useAppSelector((state) => state.msalSelenium.msal.initialized);
+	const initialized = useInitializeMsal();
 	const { instance, accounts } = useMsal();
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);
 	const authorize = useAuthorizeForRedux();
-	const accessTokenConfig = useAccessTokenConfig([defaultScope], tenantId);
-	const selenium = useMsalSelenium([defaultScope], tenantId, skipSelenium);
+	const accessTokenConfig = useAccessTokenConfig(scopes, tenantId); //todo! maybe this could be passed into too, not sure
+	const selenium = useMsalSelenium(scopes, tenantId, skipSelenium);
+	const { seleniumAccount, seleniumSessionStorage } = useCheckForSeleniumTokensInSessionStorage();
+	const account = accounts[0];
 
 	useEffect(() => {
 		if (initialized && selenium.expiresOn) {
@@ -34,17 +38,16 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 	 * Acquire a token for the user
 	 */
 	const acquireToken = useCallback(async () => {
-		if (!isOnline) {
+		if (!isOnline || !account) {
 			return;
 		}
-
 		try {
 			//MSAL uses a cache to store tokens based on specific parameters including scopes, resource and authority, and will retrieve the token from the cache when needed.
 			//It also can perform silent renewal of those tokens when they have expired. MSAL exposes this functionality through the acquireTokenSilent method.
-			const tokenResponse = await instance.acquireTokenSilent(accessTokenConfig(accounts[0]));
+			const tokenResponse = await instance.acquireTokenSilent(accessTokenConfig(account));
 			//This will only be set if the token is not in the cache
 			authorize(tokenResponse);
-			console.log("Token acquired", tokenResponse.accessToken);
+			console.log("Bearer", tokenResponse.accessToken);
 			if (!tokenResponse.fromCache) {
 				setExpiresOn(JSON.stringify(tokenResponse.expiresOn));
 				// appInsights.trackEvent({
@@ -58,9 +61,7 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 				// });
 			} else {
 				//Token can be in the msal cache, but we haven't set it in the hook state store
-				if (expiresOn === null) {
-					setExpiresOn(JSON.stringify(tokenResponse.expiresOn));
-				}
+				setExpiresOn(JSON.stringify(tokenResponse.expiresOn));
 				// appInsights.trackEvent({
 				// 	name: "Token Still in cache",
 				// 	properties: {
@@ -72,27 +73,42 @@ export default function useAuthentication(isOnline = true, skipRefresh?: boolean
 				// });
 			}
 		} catch (error: any) {
+			if (error instanceof InteractionRequiredAuthError) {
+				console.log("Silent token acquisition failed, interaction required");
+				// appInsights.trackEvent({ name: "Silent token acquisition failed, interaction required" });
+			}
 			console.log("Failed to acquire Token");
 			console.error(error);
 			// appInsights.trackException({ exception: error });
 		}
-	}, [isOnline, accounts, instance, accessTokenConfig, authorize, expiresOn]);
+	}, [isOnline, account, instance, accessTokenConfig, authorize]);
 
 	// Acquire a token if there is no token or the token has expired
 	// This should be called via navs in ProtectedRoute
 	useEffect(() => {
-		if (authorization?.accessToken === null && initialized && !checkForSeleniumTokensInSessionStorage()) {
+		if (authorization?.accessToken === null && initialized && !seleniumSessionStorage.tokensInSessionStorage) {
 			// appInsights.trackEvent({ name: "New Token for redux" });
 			console.log("New Token for redux");
 			acquireToken();
 		}
-	}, [accounts, instance, accounts.length, authorization?.accessToken, authorization.expiresOn, acquireToken, isOnline, initialized]);
+	}, [
+		accounts,
+		instance,
+		accounts.length,
+		authorization?.accessToken,
+		authorization.expiresOn,
+		acquireToken,
+		isOnline,
+		initialized,
+		seleniumAccount.usingSelenium,
+		seleniumSessionStorage.tokensInSessionStorage,
+	]);
 
 	// Set up a timeout to acquire a new token before the current one expires
 	// only run this if we are in a production build, otherwise we are local and instances are short
 	useEffect(() => {
 		if (expiresOn && !skipRefresh) {
-			const { currentTime, timeToExpireInMilliseconds, expiresOnDt } = getExpirationTimes(expiresOn);
+			const { timeToExpireInMilliseconds } = getExpirationTimes(expiresOn);
 
 			// appInsights.trackEvent({
 			// 	name: "Token timeout set",
