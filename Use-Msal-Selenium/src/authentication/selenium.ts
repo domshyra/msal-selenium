@@ -1,5 +1,6 @@
 import { AuthenticationScheme, ExternalTokenResponse, LoadTokenOptions, PublicClientApplication, SilentRequest } from "@azure/msal-browser";
 import { MsalAccessTokenEntity, MsalAccountEntity, MsalCredentialEntity, MsalRefreshTokenEntity } from "@_types/authorization";
+import { SELENIUM_ACCESS_TOKEN_KEY, SELENIUM_ACCOUNT_KEY, SELENIUM_ID_TOKEN_KEY, SELENIUM_REFRESH_TOKEN_KEY } from "@constants/common";
 import { msalConfig, scopes, tenantId } from "@authentication/msalConfig";
 
 import { buildTenantProfile } from "./authorization";
@@ -31,10 +32,10 @@ const checkForSeleniumTokensInSessionStorage = () => {
 };
 
 function retrieveAuthenticationTokens() {
-	const seleniumIdToken: MsalCredentialEntity = JSON.parse(window.sessionStorage.getItem("seleniumIdTokenKey") ?? "{}");
-	const seleniumAccount: MsalAccountEntity = JSON.parse(window.sessionStorage.getItem("seleniumAccountKey") ?? "{}");
-	const seleniumAccessToken: MsalAccessTokenEntity = JSON.parse(window.sessionStorage.getItem("seleniumAccessTokenKey") ?? "{}");
-	const seleniumRefreshToken: MsalRefreshTokenEntity = JSON.parse(window.sessionStorage.getItem("seleniumRefreshTokenKey") ?? "{}");
+	const seleniumIdToken: MsalCredentialEntity = JSON.parse(window.sessionStorage.getItem(SELENIUM_ID_TOKEN_KEY) ?? "{}");
+	const seleniumAccount: MsalAccountEntity = JSON.parse(window.sessionStorage.getItem(SELENIUM_ACCOUNT_KEY) ?? "{}");
+	const seleniumAccessToken: MsalAccessTokenEntity = JSON.parse(window.sessionStorage.getItem(SELENIUM_ACCESS_TOKEN_KEY) ?? "{}");
+	const seleniumRefreshToken: MsalRefreshTokenEntity = JSON.parse(window.sessionStorage.getItem(SELENIUM_REFRESH_TOKEN_KEY) ?? "{}");
 	return { seleniumIdToken, seleniumAccount, seleniumAccessToken, seleniumRefreshToken };
 }
 
@@ -100,10 +101,10 @@ async function setTokenForSelenium() {
 		pca.getAllAccounts();
 		const authenticationResult = await pca.getTokenCache().loadExternalTokens(silentRequest, serverResponse, loadTokenOptions);
 
-		window.sessionStorage.removeItem("seleniumIdTokenKey");
-		window.sessionStorage.removeItem("seleniumAccountKey");
-		window.sessionStorage.removeItem("seleniumAccessTokenKey");
-		window.sessionStorage.removeItem("seleniumRefreshTokenKey");
+		window.sessionStorage.removeItem(SELENIUM_ID_TOKEN_KEY);
+		window.sessionStorage.removeItem(SELENIUM_ACCOUNT_KEY);
+		window.sessionStorage.removeItem(SELENIUM_ACCESS_TOKEN_KEY);
+		window.sessionStorage.removeItem(SELENIUM_REFRESH_TOKEN_KEY);
 		console.log("Tokens set for Selenium");
 
 		return authenticationResult;

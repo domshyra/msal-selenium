@@ -6,6 +6,7 @@ import {
 	MsalRefreshTokenEntity,
 	msJwtPayload,
 } from "@_types/authorization";
+import { SELENIUM_ACCESS_TOKEN_KEY, SELENIUM_ACCOUNT_KEY, SELENIUM_ID_TOKEN_KEY, SELENIUM_REFRESH_TOKEN_KEY } from "@constants/common";
 import { clientId, readScope } from "@authentication/msalConfig";
 
 import { IdTokenClaims } from "@azure/msal-browser";
@@ -44,10 +45,10 @@ const loginWithBearerToken = async (token: AadTokenResponse) => {
 	const seleniumAccessToken: MsalAccessTokenEntity = buildAccessTokenEntity(token, homeAccountId, realm);
 	const seleniumRefreshToken: MsalRefreshTokenEntity = buildRefreshTokenEntity(token.refresh_token, token.expires_in, homeAccountId, realm);
 
-	window.sessionStorage.setItem("seleniumIdTokenKey", JSON.stringify(seleniumIdToken));
-	window.sessionStorage.setItem("seleniumAccountKey", JSON.stringify(seleniumAccount));
-	window.sessionStorage.setItem("seleniumAccessTokenKey", JSON.stringify(seleniumAccessToken));
-	window.sessionStorage.setItem("seleniumRefreshTokenKey", JSON.stringify(seleniumRefreshToken));
+	window.sessionStorage.setItem(SELENIUM_ID_TOKEN_KEY, JSON.stringify(seleniumIdToken));
+	window.sessionStorage.setItem(SELENIUM_ACCOUNT_KEY, JSON.stringify(seleniumAccount));
+	window.sessionStorage.setItem(SELENIUM_ACCESS_TOKEN_KEY, JSON.stringify(seleniumAccessToken));
+	window.sessionStorage.setItem(SELENIUM_REFRESH_TOKEN_KEY, JSON.stringify(seleniumRefreshToken));
 };
 
 /**
