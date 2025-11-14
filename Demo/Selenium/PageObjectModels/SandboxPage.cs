@@ -48,7 +48,7 @@ namespace Selenium.PageObjectModels
         public void NavigateTo()
         {
             //url already has the end slash
-            base.NavigateTo($"{Url}sandbox");
+            base.NavigateTo($"{BaseUrl}sandbox");
         }
     }
 }

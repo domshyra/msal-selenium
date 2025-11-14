@@ -7,13 +7,15 @@ This project comes with a few hooks, one just for msal selenium and one to handl
 
 
 
-# Errors 
+# Errors / Troubleshooting
 `An unhandled exception of type 'System.Net.Http.HttpRequestException' occurred in System.Private.CoreLib.dll: 'Failed to acquire token: Bad Request 
  AADSTS65001: The user or administrator has not consented to use the application with ID 'AZURE_APP_REGISTRATION_CLIENT_ID' named 'msal-selenium'`
 
  this means you need to have the user log in to the app first, or you need to give admin consent to the app registration in entra.
 
 
+## mac os / safari issues
+`Could not create a session: You must enable 'Allow remote automation' in the Developer section of Safari Settings to control Safari via WebDriver. (SessionNotCreated)` - if you are using safari on mac os you need to enable remote automation in the safari settings under the developer tab. (if you don't see the developer tab you need to enable it in safari preferences -> advanced -> show develop menu in menu bar)
 
 
  # C# side of stuff 

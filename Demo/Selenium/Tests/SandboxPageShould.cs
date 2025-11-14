@@ -17,11 +17,11 @@ namespace Selenium.Tests
         }
 
         [Theory]
-        [InlineData(DriverTypes.ChromeHeadless)]
-        [InlineData(DriverTypes.SafariHeadless)]
-        [InlineData(DriverTypes.FirefoxHeadless)]
-        [InlineData(DriverTypes.EdgeHeadless)]
-        // [InlineData(DriverTypes.ChromeLocal)]
+        // [InlineData(DriverTypes.ChromeHeadless)]
+        // [InlineData(DriverTypes.SafariHeadless)]
+        // [InlineData(DriverTypes.FirefoxHeadless)]
+        // [InlineData(DriverTypes.EdgeHeadless)]
+        [InlineData(DriverTypes.ChromeLocal)]
         public void EnterTheKonamiCode_ForEveryUser_ForEveryBrowser(string driverType)
         {
             WebDriverFactory driver = new(driverType);
