@@ -60,7 +60,8 @@ namespace Msal_Selenium.PageObjectModels
                 return;
             }
 
-            Driver.Navigate().GoToUrl(BaseUrl); // Navigate to the login redirect url to set the right domain for session storage, this also shouldn't be auto authed so it should be a safe page for an unauthed user
+            // Navigate to the login redirect url to set the right domain for session storage, this also shouldn't be auto authed so it should be a safe page for an unauthed user
+            Driver.Navigate().GoToUrl(BaseUrl);
             string token = JsonConvert.SerializeObject(Session.AccessTokenEntity.AccessToken);
             try
             {
@@ -71,7 +72,8 @@ namespace Msal_Selenium.PageObjectModels
                 int seconds = authWaitTimerInSeconds ?? WaitTimer.DefaultWaitTime;
 
                 WebDriverWait wait = new(Driver, TimeSpan.FromSeconds(seconds));
-                Driver.Navigate().GoToUrl(LoginUrl); // Navigate to the page that will log us in
+                // Navigate to the page that will log us in
+                Driver.Navigate().GoToUrl(LoginUrl);
                 // Check if the token in session storage matches the current access token, the MsalTokenKeysPrefix only get's added via the Msal hook, so we know for sure it's been logged in without a redirect page
                 wait.Until(drv => MsalAuthenticator.GetWebDriverSessionStorage(drv, MsalTokenKeysPrefix(Session.AccessTokenEntity.ClientId))?.Contains(token) == true);
                 wait.Until(drv => MsalAuthenticator.GetWebDriverSessionStorage(drv, _msalAccountKeys)?.Contains(token) == true);
