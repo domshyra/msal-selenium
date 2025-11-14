@@ -25,14 +25,14 @@ function ProtectedRoute() {
 	const AuthenticatedContent = useMemo(() => {
 		// if msal is loading, or doing things show loading
 		// if we have yet to set the user roles don't show forbidden too early
-		if (inProgress !== "none" || userHasRoles === undefined) {
+		if (inProgress !== "none" || !initialized) {
 			return <Loading open={true} />;
 		}
 		if (showAuthorizedContent()) {
 			return <Outlet />;
 		}
 		return <Forbidden />;
-	}, [inProgress, showAuthorizedContent, userHasRoles]);
+	}, [inProgress, initialized, showAuthorizedContent]);
 
 	// We want the auto redirect to work if the user is an interactive user and not a selenium user
 	if (renderMsalTemplateSection) {
@@ -52,6 +52,7 @@ function ProtectedRoute() {
 						<li>inProgress: {String(inProgress)}</li>
 						<li>authorization: {JSON.stringify(authorization)}</li>
 						<li>initialized: {String(initialized)}</li>
+						<li>userRoles: {String(authorization?.userRoles)}</li>
 						<li>userHasRoles: {String(userHasRoles)}</li>
 						<li>seleniumAccount: {JSON.stringify(seleniumAccount)}</li>
 						<li>accountToUse: {JSON.stringify(accountToUse)}</li>

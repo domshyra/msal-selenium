@@ -28,69 +28,83 @@ namespace Selenium.Tests
             IWebDriver webDriver = driver.WebDriver;
             WebDriverWait waiter = new(webDriver, TimeSpan.FromSeconds(3));
 
-            foreach (var user in this.Sessions.Keys)
+            try
             {
-                SandboxPage page = new(webDriver, _output, Sessions[user]);
-                page.NavigateTo();
+                foreach (var user in this.Sessions.Keys)
+                {
+                    SandboxPage page = new(webDriver, _output, Sessions[user]);
+                    page.NavigateTo();
 
-                // The login should be done and we should be at the page now. Time to run the tests
+                    // The login should be done and we should be at the page now. Time to run the tests
 
-                //Note: i am just waiting(thread.sleep()) in here so the clicks are more visible when debugging, No need for them in real use
+                    //Note: i am just waiting(thread.sleep()) in here so the clicks are more visible when debugging, No need for them in real use
 
-                // Up's
-                page.ClickUpButton();
-                Thread.Sleep(100);
-                page.ClickUpButton();
-                Thread.Sleep(100);
-                _output.WriteLine("up sequences clicked");
+                    // Up's
+                    page.ClickUpButton();
+                    Thread.Sleep(100);
+                    page.ClickUpButton();
+                    Thread.Sleep(100);
+                    _output.WriteLine("up sequences clicked");
 
-                // Down's 
-                page.ClickDownButton();
-                Thread.Sleep(100);
-                page.ClickDownButton();
-                Thread.Sleep(100);
-                _output.WriteLine("down sequences clicked");
+                    // Down's 
+                    page.ClickDownButton();
+                    Thread.Sleep(100);
+                    page.ClickDownButton();
+                    Thread.Sleep(100);
+                    _output.WriteLine("down sequences clicked");
 
-                // left's
-                page.ClickLeftButton();
-                Thread.Sleep(100);
-                page.ClickLeftButton();
-                Thread.Sleep(100);
-                _output.WriteLine("left sequences clicked");
+                    // left's
+                    page.ClickLeftButton();
+                    Thread.Sleep(100);
+                    page.ClickLeftButton();
+                    Thread.Sleep(100);
+                    _output.WriteLine("left sequences clicked");
 
-                // right's
-                page.ClickRightButton();
-                Thread.Sleep(100);
-                page.ClickRightButton();
-                Thread.Sleep(100);
-                _output.WriteLine("right sequences clicked");
+                    // right's
+                    page.ClickRightButton();
+                    Thread.Sleep(100);
+                    page.ClickRightButton();
+                    Thread.Sleep(100);
+                    _output.WriteLine("right sequences clicked");
 
-                _output.WriteLine("all directional buttons are clicked");
+                    _output.WriteLine("all directional buttons are clicked");
 
-                //Now the a and b buttons should appear so lets wait for them
-                waiter.Until(ExpectedConditions.ElementIsVisible(SandboxPage.CircleButtonsDiv));
-                _output.WriteLine("A and B buttons are visible");
+                    //Now the a and b buttons should appear so lets wait for them
+                    waiter.Until(ExpectedConditions.ElementIsVisible(SandboxPage.CircleButtonsDiv));
+                    _output.WriteLine("A and B buttons are visible");
 
-                waiter.Until(ExpectedConditions.ElementToBeClickable(SandboxPage.CircleButtonA));
-                page.ClickCircleButtonA();
-                _output.WriteLine("a button clicked");
-                Thread.Sleep(100);
-                page.ClickCircleButtonB();
-                _output.WriteLine("b button clicked");
+                    waiter.Until(ExpectedConditions.ElementToBeClickable(SandboxPage.CircleButtonA));
+                    page.ClickCircleButtonA();
+                    _output.WriteLine("a button clicked");
+                    Thread.Sleep(100);
+                    page.ClickCircleButtonB();
+                    _output.WriteLine("b button clicked");
 
-                _output.WriteLine("all circle buttons are clicked");
+                    _output.WriteLine("all circle buttons are clicked");
 
-                //Now the a and b buttons are clicked, the start div should appear
-                waiter.Until(ExpectedConditions.ElementIsVisible(SandboxPage.StartButtonDiv));
-                _output.WriteLine("Start button is visible");
-                waiter.Until(ExpectedConditions.ElementToBeClickable(SandboxPage.StartButton));
-                page.ClickStartButton();
-                _output.WriteLine("start button clicked");
+                    //Now the a and b buttons are clicked, the start div should appear
+                    waiter.Until(ExpectedConditions.ElementIsVisible(SandboxPage.StartButtonDiv));
+                    _output.WriteLine("Start button is visible");
+                    waiter.Until(ExpectedConditions.ElementToBeClickable(SandboxPage.StartButton));
+                    page.ClickStartButton();
+                    _output.WriteLine("start button clicked");
 
-                // Assert that the snackbar notification has appeared
-                waiter.Until(ExpectedConditions.ElementIsVisible(SandboxPage.SnackbarNotification));
-                _output.WriteLine("Snackbar notification is visible");
+                    // Assert that the snackbar notification has appeared
+                    waiter.Until(ExpectedConditions.ElementIsVisible(SandboxPage.SnackbarNotification));
+                    _output.WriteLine("Snackbar notification is visible");
 
+                }
+
+            }
+            catch (Exception ex)
+            {
+                _output.WriteLine($"Test failed with exception: {ex.Message}");
+                throw;
+            }
+            finally
+            {
+                // Cleanup code if needed
+                webDriver.Quit();
             }
 
         }
