@@ -3,6 +3,7 @@ using Msal_Selenium.Models;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using Selenium.PageObjectModels;
+using SeleniumExtras.WaitHelpers;
 using Xunit.Abstractions;
 
 namespace Selenium.Tests
@@ -20,9 +21,9 @@ namespace Selenium.Tests
         [InlineData(DriverTypes.SafariHeadless)]
         [InlineData(DriverTypes.FirefoxHeadless)]
         [InlineData(DriverTypes.EdgeHeadless)]
+        // [InlineData(DriverTypes.ChromeLocal)]
         public void EnterTheKonamiCode_ForEveryUser_ForEveryBrowser(string driverType)
         {
-            //TODO! fix when online
             WebDriverFactory driver = new(driverType);
             IWebDriver webDriver = driver.WebDriver;
             WebDriverWait waiter = new(webDriver, TimeSpan.FromSeconds(3));
@@ -70,7 +71,7 @@ namespace Selenium.Tests
                 waiter.Until(ExpectedConditions.ElementIsVisible(SandboxPage.CircleButtonsDiv));
                 _output.WriteLine("A and B buttons are visible");
 
-                waiter.Until(ExpectedConditions.ElementIsClickable(SandboxPage.CircleButtonA));
+                waiter.Until(ExpectedConditions.ElementToBeClickable(SandboxPage.CircleButtonA));
                 page.ClickCircleButtonA();
                 _output.WriteLine("a button clicked");
                 Thread.Sleep(100);
@@ -82,11 +83,14 @@ namespace Selenium.Tests
                 //Now the a and b buttons are clicked, the start div should appear
                 waiter.Until(ExpectedConditions.ElementIsVisible(SandboxPage.StartButtonDiv));
                 _output.WriteLine("Start button is visible");
-                waiter.Until(ExpectedConditions.ElementIsClickable(SandboxPage.StartButton));
+                waiter.Until(ExpectedConditions.ElementToBeClickable(SandboxPage.StartButton));
                 page.ClickStartButton();
                 _output.WriteLine("start button clicked");
 
-                //TODO: assert the snackbar notification has appeared    
+                // Assert that the snackbar notification has appeared
+                waiter.Until(ExpectedConditions.ElementIsVisible(SandboxPage.SnackbarNotification));
+                _output.WriteLine("Snackbar notification is visible");
+
             }
 
         }

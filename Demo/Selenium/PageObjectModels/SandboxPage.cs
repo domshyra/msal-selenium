@@ -39,7 +39,10 @@ namespace Selenium.PageObjectModels
         public static By StartButtonDiv => By.Id("start-button-div");
         public static By StartButton => By.Id("start-button");
         public void ClickStartButton() => Driver.FindElement(StartButton).Click();
+        #endregion
 
+        #region snackbar notification
+        public static By SnackbarNotification => By.Id("snackbar-notification");
         #endregion
 
         public void NavigateTo()

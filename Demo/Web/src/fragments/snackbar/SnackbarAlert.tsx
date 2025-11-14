@@ -21,7 +21,13 @@ const SnackbarAlert = () => {
 	const showLink = (link?.length ?? 0) > 0;
 
 	return (
-		<Snackbar open={show} autoHideDuration={autoHideDuration} onClose={onClose} anchorOrigin={{ vertical: "bottom", horizontal: "left" }}>
+		<Snackbar
+			open={show}
+			autoHideDuration={autoHideDuration}
+			onClose={onClose}
+			anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+			data-testid={"snackbar-notification"}
+		>
 			<Alert id="alert-delete-msg" onClose={onClose} severity={severity ?? "success"} sx={{ width: "100%" }}>
 				{showLink ? (
 					<Link underline="none" component={NavLink} to={link ?? ""} reloadDocument>
