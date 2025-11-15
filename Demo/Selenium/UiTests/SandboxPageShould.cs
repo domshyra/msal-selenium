@@ -6,7 +6,7 @@ using Selenium.PageObjectModels;
 using SeleniumExtras.WaitHelpers;
 using Xunit.Abstractions;
 
-namespace Selenium.Tests
+namespace Selenium.UiTests
 {
     public class SandboxPageShould : TestFixture
     {
