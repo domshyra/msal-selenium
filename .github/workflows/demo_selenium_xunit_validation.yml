@@ -97,6 +97,14 @@ jobs:
                   Users.passwordadmin: ${{ secrets.PASSWORD_ADMIN }}
                   Users.usernamereadonly: ${{ secrets.USER_NAME_READONLY }}
                   Users.passwordreadonly: ${{ secrets.PASSWORD_READONLY }}
+                  Web.BaseUrl: "http://localhost:3000"
 
-            - name: dotnet test
-              run: dotnet test --environment ASPNETCORE_ENVIRONMENT=Release
+            - name: run web browser for selenium tests
+              run: |
+                  npm install
+                  npm run build
+                  npx http-server -p 3000 &
+                  sleep 5 # wait for server to start
+
+            - name: Run tests
+              run: dotnet test --environment ASPNETCORE_ENVIRONMENT=Release --logger "trx;LogFileName=test_results.trx" --results-directory ./TestResults
