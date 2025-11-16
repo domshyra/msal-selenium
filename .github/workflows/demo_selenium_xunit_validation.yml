@@ -81,11 +81,6 @@ jobs:
                   npx http-server -p 3000 &
                   sleep 5 # wait for server to start
                   curl http://localhost:3000 -I
-                  # Add a check to ensure the server is running before proceeding
-                  if [ $? -ne 0 ]; then
-                      echo "Server did not start successfully."
-                      exit 1
-                  fi
 
             - name: Run tests
               run: dotnet test --environment ASPNETCORE_ENVIRONMENT=Release
