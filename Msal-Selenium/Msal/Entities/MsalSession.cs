@@ -3,7 +3,7 @@ namespace Msal_Selenium.Msal.Entities
     /// <summary>
     /// The MSAL session containing all necessary token and account entities for msal authentication.
     /// </summary>
-    public class MsalSession
+    public class MsalSession : MsalEnvironment
     {
         public MsalAccessTokenEntity AccessTokenEntity { get; set; }
         public MsalAccountEntity AccountEntity { get; set; }
@@ -15,7 +15,6 @@ namespace Msal_Selenium.Msal.Entities
         public string RefreshTokenKey { get; set; }
         public string TenantId { get; }
         public string ClientId { get; }
-        public string Environment { get; } = "login.windows.net";
 
         public MsalSession(string tenantId, string clientId, string[] scopes, MsalAccessTokenEntity accessTokenEntity, MsalAccountEntity accountEntity,
                     MsalIdTokenEntity idTokenEntity, MsalRefreshTokenEntity refreshTokenEntity)

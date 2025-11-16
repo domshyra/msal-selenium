@@ -2,14 +2,17 @@
 
 namespace Msal_Selenium.Msal.Entities
 {
-    public class MsalIdTokenEntity
+    public class MsalIdTokenEntity : MsalEnvironment
     {
         public string ClientId { get; set; }
         public string CredentialType { get; } = "IdToken";
-        public string IdToken { get; set; }
+        /// <summary>
+        /// The ID token string.
+        /// </summary>
+        /// <value></value>
+        /// <remarks>This needs to be secret and not IdToken</remarks>
+        public string Secret { get; set; }
         public string Realm { get; set; }
-        public string Environment { get; } = "login.windows.net";
-
 
         public MsalIdTokenEntity() { }
 
@@ -21,7 +24,7 @@ namespace Msal_Selenium.Msal.Entities
         /// <param name="realm"></param>
         public MsalIdTokenEntity(string idToken, string clientId, string realm)
         {
-            IdToken = idToken ?? throw new ArgumentNullException(nameof(idToken));
+            Secret = idToken ?? throw new ArgumentNullException(nameof(idToken));
             ClientId = clientId ?? throw new ArgumentNullException(nameof(clientId));
             Realm = realm ?? throw new ArgumentNullException(nameof(realm));
         }

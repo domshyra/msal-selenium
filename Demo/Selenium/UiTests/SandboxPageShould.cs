@@ -41,10 +41,9 @@ namespace Selenium.UiTests
                     //Note: i am just waiting(thread.sleep()) in here so the clicks are more visible when debugging, No need for them in real use
                     page.EnterTheKonamiCode(waiter);
 
-                    // Assert that the snackbar notification has appeared
-                    waiter.Until(ExpectedConditions.ElementIsVisible(SandboxPage.SnackbarNotification));
-                    _output.WriteLine("Snackbar notification is visible");
-
+                    // Assert that the alert notification has appeared
+                    waiter.Until(ExpectedConditions.ElementIsVisible(SandboxPage.AlertNotificationMessage));
+                    _output.WriteLine("Alert notification is visible");
                 }
             }
             catch (Exception ex)

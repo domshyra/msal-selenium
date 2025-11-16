@@ -229,7 +229,7 @@ namespace Msal_Selenium.Msal.Services
 
             var accessTokenEntity = new MsalAccessTokenEntity(token.AccessToken, token.ExpiresIn, token.ExtExpiresIn, _clientId, realm, _scopes);
             var idTokenEntity = new MsalIdTokenEntity(token.IdToken, _clientId, realm);
-            var accountEntity = new MsalAccountEntity(idToken, localAccountId, realm, preferredUsername, name);
+            var accountEntity = new MsalAccountEntity(idToken, localAccountId, realm, preferredUsername, name, _clientId);
             var refreshTokenEntity = new MsalRefreshTokenEntity(token.RefreshToken, token.ExpiresIn, _clientId);
 
             return new MsalSession(_tenantId, _clientId, _scopes, accessTokenEntity, accountEntity, idTokenEntity, refreshTokenEntity);

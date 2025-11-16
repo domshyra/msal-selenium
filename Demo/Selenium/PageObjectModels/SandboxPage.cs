@@ -45,6 +45,7 @@ namespace Selenium.PageObjectModels
 
         #region snackbar notification
         public static By SnackbarNotification => By.Id("snackbar-notification");
+        public static By AlertNotificationMessage => By.Id("alert-notification-msg");
         #endregion
 
         public void NavigateTo()

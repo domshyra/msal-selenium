@@ -5,9 +5,10 @@ using System.Text;
 
 namespace Msal_Selenium.Msal.Entities
 {
-    public class MsalAccountEntity
+    public class MsalAccountEntity : MsalEnvironment
     {
         public Dictionary<string, object> IdTokenClaims { get; }
+        public string ClientId { get; set; }
         public string AuthorityType { get; } = "MSSTS"; // Default authority type for MSAL accounts
         public string ClientInfo { get; }
         public string HomeAccountId { get; }
@@ -16,8 +17,6 @@ namespace Msal_Selenium.Msal.Entities
         public string Username { get; }
         public string Name { get; }
         public string CredentialType { get; } = "Account";
-        public string Environment { get; } = "login.windows.net";
-
 
         /// <summary>
         /// Initializes a new instance of the <see cref="MsalAccountEntity"/> class.
@@ -26,7 +25,9 @@ namespace Msal_Selenium.Msal.Entities
         /// <param name="localAccountId">The local account identifier.</param>
         /// <param name="realm">The realm (tenant ID).</param>
         /// <param name="username">The username associated with the account.</param>
-        public MsalAccountEntity(JwtSecurityToken? idToken, string localAccountId, string realm, string username, string name)
+        /// <param name="name"></param>
+        /// <param name="clientId"></param>
+        public MsalAccountEntity(JwtSecurityToken? idToken, string localAccountId, string realm, string username, string name, string clientId)
         {
             IdTokenClaims = ParseClaims(idToken);
             LocalAccountId = localAccountId ?? throw new ArgumentNullException(nameof(localAccountId));
@@ -34,6 +35,7 @@ namespace Msal_Selenium.Msal.Entities
             HomeAccountId = $"{localAccountId}.{realm}";
             Username = username ?? throw new ArgumentNullException(nameof(username));
             Name = name ?? throw new ArgumentNullException(nameof(name));
+            ClientId = clientId ?? throw new ArgumentNullException(nameof(clientId));
 
             ClientInfo = EncodeClientInfoToBase64(realm, localAccountId);
         }

@@ -1,9 +1,13 @@
 namespace Msal_Selenium.Msal.Entities
 {
-    public class MsalAccessTokenEntity
+    public class MsalAccessTokenEntity : MsalEnvironment
     {
-        // Properties for access token entity
-        public string AccessToken { get; set; }
+        /// <summary>
+        /// The access token string used for authentication.
+        /// </summary>
+        /// <value>The access token.</value>
+        /// <remarks>This needs to be secret and not AccessToken</remarks>
+        public string Secret { get; set; }
         public string CachedAt { get; }
         public string ClientId { get; set; }
         public string CredentialType { get; } = "AccessToken";
@@ -13,7 +17,6 @@ namespace Msal_Selenium.Msal.Entities
         public string Target { get; set; }
         public string TokenType { get; } = "Bearer";
         public string Realm { get; set; }
-        public string Environment { get; } = "login.windows.net";
 
 
         // Constructor
@@ -24,7 +27,7 @@ namespace Msal_Selenium.Msal.Entities
             ExpiresOn = $"{DateTimeOffset.UtcNow.ToUnixTimeSeconds() + expiresIn}";
             ExtendedExpiresOn = $"{DateTimeOffset.UtcNow.ToUnixTimeSeconds() + extExpiresIn}";
             Realm = realm ?? throw new ArgumentNullException(nameof(realm));
-            AccessToken = accessToken ?? throw new ArgumentNullException(nameof(accessToken));
+            Secret = accessToken ?? throw new ArgumentNullException(nameof(accessToken));
             ClientId = clientId ?? throw new ArgumentNullException(nameof(clientId));
             Target = string.Join(" ", scopes.Select(s => s.ToLower()));
 
