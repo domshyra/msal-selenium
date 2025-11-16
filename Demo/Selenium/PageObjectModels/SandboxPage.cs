@@ -1,5 +1,7 @@
 using Msal_Selenium.Msal.Entities;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Support.UI;
+using SeleniumExtras.WaitHelpers;
 using Xunit.Abstractions;
 
 namespace Selenium.PageObjectModels
@@ -49,6 +51,77 @@ namespace Selenium.PageObjectModels
         {
             //url already has the end slash
             base.NavigateTo($"{BaseUrl}sandbox");
+        }
+        public void EnterTheKonamiCode(WebDriverWait waiter)
+        {
+            ClickUpsForKonamiCode();
+            ClickDownsForKonamiCode();
+            ClickLeftsForKonamiCode();
+            ClickRightsForKonamiCode();
+
+            output.WriteLine("all directional buttons are clicked");
+
+            //Now the a and b buttons should appear so lets wait for them
+            waiter.Until(ExpectedConditions.ElementIsVisible(SandboxPage.CircleButtonsDiv));
+            output.WriteLine("A and B buttons are visible");
+
+            ClickCircleButtonsForKonamiCode(waiter);
+
+            ClickStartButtonForKonamiCode(waiter);
+        }
+
+        public void ClickUpsForKonamiCode()
+        {
+            ClickUpButton();
+            Thread.Sleep(100);
+            ClickUpButton();
+            Thread.Sleep(100);
+            output.WriteLine("up sequences clicked");
+        }
+        public void ClickDownsForKonamiCode()
+        {
+            ClickDownButton();
+            Thread.Sleep(100);
+            ClickDownButton();
+            Thread.Sleep(100);
+            output.WriteLine("down sequences clicked");
+        }
+        public void ClickLeftsForKonamiCode()
+        {
+            ClickLeftButton();
+            Thread.Sleep(100);
+            ClickLeftButton();
+            Thread.Sleep(100);
+            output.WriteLine("left sequences clicked");
+        }
+        public void ClickRightsForKonamiCode()
+        {
+            ClickRightButton();
+            Thread.Sleep(100);
+            ClickRightButton();
+            Thread.Sleep(100);
+            output.WriteLine("right sequences clicked");
+        }
+
+        public void ClickCircleButtonsForKonamiCode(WebDriverWait waiter)
+        {
+            waiter.Until(ExpectedConditions.ElementToBeClickable(SandboxPage.CircleButtonA));
+            ClickCircleButtonA();
+            output.WriteLine("a button clicked");
+            Thread.Sleep(100);
+            ClickCircleButtonB();
+            output.WriteLine("b button clicked");
+
+            output.WriteLine("all circle buttons are clicked");
+        }
+        public void ClickStartButtonForKonamiCode(WebDriverWait waiter)
+        {
+            //Now the a and b buttons are clicked, the start div should appear
+            waiter.Until(ExpectedConditions.ElementIsVisible(SandboxPage.StartButtonDiv));
+            output.WriteLine("Start button is visible");
+            waiter.Until(ExpectedConditions.ElementToBeClickable(SandboxPage.StartButton));
+            ClickStartButton();
+            output.WriteLine("start button clicked");
         }
     }
 }
