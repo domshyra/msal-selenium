@@ -108,4 +108,4 @@ jobs:
                   sleep 5 # wait for server to start
 
             - name: Run tests
-              run: dotnet test --environment ASPNETCORE_ENVIRONMENT=Release --logger "trx;LogFileName=test_results.trx" --results-directory ./TestResults
+              run: dotnet test --environment ASPNETCORE_ENVIRONMENT=Release
