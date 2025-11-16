@@ -12,12 +12,9 @@ namespace Selenium.PageObjectModels
     /// </summary>
     public class DemoAuthenticatedPage : AuthenticatedPage
     {
+        // Only need this config for the production one since it doesn't have https
         private static readonly IConfiguration configuration = new ConfigurationBuilder()
-                 .AddJsonFile(
-                    Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Release"
-                    ? "appsettings.json"
-                    : "appsettings.development.json",
-                     optional: false, reloadOnChange: true)
+                 .AddJsonFile("appsettings.json")
                  .Build();
         public DemoAuthenticatedPage(IWebDriver driver, ITestOutputHelper output, MsalSession session)
         : base(driver, output, session, configuration["Web:BaseUrl"] ?? "https://localhost:3700/", "authenticated")
