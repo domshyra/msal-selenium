@@ -1,8 +1,7 @@
+import { Configuration, InteractionRequiredAuthError } from "@azure/msal-browser";
 import { useCallback, useEffect } from "react";
 
-import { InteractionRequiredAuthError } from "@azure/msal-browser";
 import { getExpirationTimes } from "@tools/datetime";
-import { tenantId } from "@authentication/msalConfig";
 import { useAccessTokenConfig } from "./useAccessTokenConfig";
 import { useAppSelector } from "@redux/hooks";
 import { useAuthorizeForRedux } from "./useAuthorizeForRedux";
@@ -16,15 +15,30 @@ import { useState } from "react";
 
 /**
  * Sets up the authentication for the app from MSAL and handles token expiration.
+ * @param msalConfig - The MSAL configuration.
+ * @param tenantId - The tenant Id.
+ * @param scopes - The scopes associated with the access token.
+ * @param isOnline - Indicates if the application is online.
+ * @param skipSelenium - Optional flag to skip Selenium integration.
+ * @param showLogs - Optional flag to show logs during the process.
+ * @param skipRefresh - Optional flag to skip token refresh.
  */
-export default function useAuthentication(scopes: string[], isOnline = true, skipRefresh?: boolean, skipSelenium?: boolean) {
+export default function useAuthentication(
+	msalConfig: Configuration,
+	tenantId: string,
+	scopes: string[],
+	isOnline = true,
+	showLogs: boolean = false,
+	skipSelenium?: boolean,
+	skipRefresh?: boolean
+) {
 	const authorization = useAppSelector((state) => state.msalSelenium.authorization);
 	const initialized = useInitializeMsal();
 	const { instance, accounts } = useMsal();
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);
 	const authorize = useAuthorizeForRedux();
-	const accessTokenConfig = useAccessTokenConfig(scopes, tenantId); //todo! maybe this could be passed into too, not sure
-	const selenium = useMsalSelenium(scopes, tenantId, skipSelenium);
+	const accessTokenConfig = useAccessTokenConfig(tenantId, scopes);
+	const selenium = useMsalSelenium(msalConfig, tenantId, scopes, skipSelenium, showLogs);
 	const { seleniumAccount, seleniumSessionStorage } = useCheckForSeleniumTokensInSessionStorage();
 	const account = accounts[0];
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { Configuration } from "@azure/msal-browser";
 import { setTokenForSelenium } from "@authentication/selenium";
 import { useAccessTokenConfig } from "./useAccessTokenConfig";
 import { useAppDispatch } from "@redux/hooks";
@@ -11,19 +12,21 @@ import { useMsal } from "@azure/msal-react";
 /**
  * Custom hook to handle MSAL authentication specifically for Selenium testing.
  * It initializes MSAL, checks for Selenium tokens in session storage, and acquires tokens silently.
- * @param scopes - The scopes for which the token is requested.
+ * @param msalConfig - The MSAL configuration.
  * @param tenantId - The tenant ID for the authentication.
+ * @param scopes - The scopes for which the token is requested.
  * @param skip - Optional flag to skip the Selenium token handling.
+ * @param showLogs - Flag to show logs during the process.
  * @returns An object containing the token expiration time and initialization status.
  */
-export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boolean) {
+export function useMsalSelenium(msalConfig: Configuration, tenantId: string, scopes: string[], skip?: boolean, showLogs: boolean = false) {
 	const { instance } = useMsal();
 	const authorize = useAuthorizeForRedux();
 	const dispatch = useAppDispatch();
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);
 
 	const initialized = useInitializeMsal();
-	const accessTokenConfig = useAccessTokenConfig(scopes, tenantId);
+	const accessTokenConfig = useAccessTokenConfig(tenantId, scopes);
 
 	const { seleniumSessionStorage, seleniumAccount } = useCheckForSeleniumTokensInSessionStorage();
 
@@ -31,7 +34,7 @@ export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boole
 	useEffect(() => {
 		const selenium = async () => {
 			if (initialized && seleniumSessionStorage.tokensInSessionStorage && !skip) {
-				const externalTokenResult = await setTokenForSelenium(); //tokens will be removed from session storage after this call
+				const externalTokenResult = await setTokenForSelenium(msalConfig, tenantId, scopes, showLogs); //tokens will be removed from session storage after this call
 				if (externalTokenResult) {
 					//If we have a token, we can set it in the redux store
 					instance.setActiveAccount(externalTokenResult.account);
@@ -48,7 +51,20 @@ export function useMsalSelenium(scopes: string[], tenantId: string, skip?: boole
 		if (seleniumAccount.usingSelenium) {
 			console.log("Using the Selenium Falcon, skipping msal login");
 		}
-	}, [accessTokenConfig, authorize, dispatch, initialized, instance, seleniumSessionStorage.tokensInSessionStorage, skip, seleniumAccount]);
+	}, [
+		accessTokenConfig,
+		authorize,
+		dispatch,
+		initialized,
+		instance,
+		msalConfig,
+		scopes,
+		seleniumAccount,
+		seleniumSessionStorage.tokensInSessionStorage,
+		skip,
+		tenantId,
+		showLogs,
+	]);
 
 	return { expiresOn };
 }

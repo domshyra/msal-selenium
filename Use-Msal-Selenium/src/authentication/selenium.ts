@@ -1,8 +1,22 @@
-import { AuthenticationScheme, ExternalTokenResponse, LoadTokenOptions, PublicClientApplication, SilentRequest } from "@azure/msal-browser";
+import {
+	AuthenticationResult,
+	AuthenticationScheme,
+	Configuration,
+	ExternalTokenResponse,
+	LoadTokenOptions,
+	PublicClientApplication,
+	SilentRequest,
+} from "@azure/msal-browser";
 import { MsalAccessTokenEntity, MsalAccountEntity, MsalCredentialEntity, MsalRefreshTokenEntity } from "@_types/authorization";
-import { SELENIUM_ACCESS_TOKEN_KEY, SELENIUM_ACCOUNT_KEY, SELENIUM_ID_TOKEN_KEY, SELENIUM_REFRESH_TOKEN_KEY } from "@constants/common";
-import { msalConfig, scopes, tenantId } from "@authentication/msalConfig";
+import {
+	SELENIUM_ACCESS_TOKEN_KEY,
+	SELENIUM_ACCOUNT_KEY,
+	SELENIUM_ID_TOKEN_KEY,
+	SELENIUM_REFRESH_TOKEN_KEY,
+	USING_MSAL_SELENIUM_FALCON,
+} from "@constants/common";
 
+import { SeleniumAccount } from "@hooks/useCheckForSeleniumTokensInSessionStore";
 import { buildTenantProfile } from "./authorization";
 
 const checkForSeleniumTokensInSessionStorage = () => {
@@ -39,11 +53,21 @@ function retrieveAuthenticationTokens() {
 	return { seleniumIdToken, seleniumAccount, seleniumAccessToken, seleniumRefreshToken };
 }
 
+//TODO! update with logger
 /**
  * Sets the token for Selenium testing.
- *
+ * @param msalConfig - The MSAL configuration.
+ * @param tenantId - The tenant Id.
+ * @param scopes - The scopes associated with the access token.
+ * @param showLogs - Flag to show logs during the process.
+ * @returns The authentication result or null if tokens are not found.
  */
-async function setTokenForSelenium() {
+async function setTokenForSelenium(
+	msalConfig: Configuration,
+	tenantId: string,
+	scopes: string[],
+	showLogs: boolean = false
+): Promise<AuthenticationResult | null> {
 	if (!checkForSeleniumTokensInSessionStorage()) {
 		return null;
 	}
@@ -60,9 +84,10 @@ async function setTokenForSelenium() {
 		seleniumRefreshToken: MsalRefreshTokenEntity;
 	} = retrieveAuthenticationTokens();
 
+	if (showLogs) console.log("Setting token for Selenium");
 	//We need to have default and User.Read for scopes for this to work
-	console.log("Setting token for Selenium");
 	const silentRequest: SilentRequest = {
+		// scopes: scopes,
 		scopes: scopes,
 		authority: `https://login.microsoftonline.com/${tenantId}`,
 		account: {
@@ -93,19 +118,30 @@ async function setTokenForSelenium() {
 		clientInfo: seleniumAccount.clientInfo,
 		extendedExpiresOn: 6599,
 	};
-
 	const pca = new PublicClientApplication(msalConfig);
 
 	try {
+		let authenticationResult: AuthenticationResult | null = null;
+
+		// set up the selenium account
 		await pca.initialize();
 		pca.getAllAccounts();
-		const authenticationResult = await pca.getTokenCache().loadExternalTokens(silentRequest, serverResponse, loadTokenOptions);
+		authenticationResult = await pca.getTokenCache().loadExternalTokens(silentRequest, serverResponse, loadTokenOptions);
+		if (showLogs) console.log("Setting active account:", authenticationResult.account);
 
+		// check to make sure everything is good and remove the old tokens
+		checkForSeleniumAuthenticationResultErrors(authenticationResult);
+		pca.setActiveAccount(authenticationResult.account);
 		window.sessionStorage.removeItem(SELENIUM_ID_TOKEN_KEY);
 		window.sessionStorage.removeItem(SELENIUM_ACCOUNT_KEY);
 		window.sessionStorage.removeItem(SELENIUM_ACCESS_TOKEN_KEY);
 		window.sessionStorage.removeItem(SELENIUM_REFRESH_TOKEN_KEY);
-		console.log("Tokens set for Selenium");
+		window.sessionStorage.setItem(
+			USING_MSAL_SELENIUM_FALCON,
+			JSON.stringify({ usingSelenium: true, account: authenticationResult.account } as SeleniumAccount)
+		);
+
+		if (showLogs) console.log("Tokens set for Selenium");
 
 		return authenticationResult;
 	} catch (error: any) {
@@ -113,6 +149,24 @@ async function setTokenForSelenium() {
 	}
 
 	return null;
+}
+
+function checkForSeleniumAuthenticationResultErrors(authResult: AuthenticationResult | null) {
+	let errorMessage: string = "";
+	if (authResult == null) {
+		errorMessage = "Authentication result is null.\n";
+		throw new Error(errorMessage);
+	}
+	if (authResult.account == null) {
+		errorMessage = "Account information is missing in authentication result.\n";
+	}
+	if (authResult.accessToken == null || authResult.accessToken.length === 0) {
+		errorMessage += "Access token is missing in authentication result.\n";
+	}
+
+	if (errorMessage.length > 0) {
+		throw new Error(errorMessage);
+	}
 }
 
 export { checkForSeleniumTokensInSessionStorage, retrieveAuthenticationTokens, setTokenForSelenium };

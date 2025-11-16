@@ -7,18 +7,19 @@ import {
 	msJwtPayload,
 } from "@_types/authorization";
 import { SELENIUM_ACCESS_TOKEN_KEY, SELENIUM_ACCOUNT_KEY, SELENIUM_ID_TOKEN_KEY, SELENIUM_REFRESH_TOKEN_KEY } from "@constants/common";
-import { clientId, readScope } from "@authentication/msalConfig";
 
 import { IdTokenClaims } from "@azure/msal-browser";
 import { jwtDecode } from "jwt-decode";
 
-const target = ["openid", "profile", "offline_access", readScope.toLowerCase()].join(" ");
+const target = (scopes: string[]) => ["openid", "profile", "offline_access", ...scopes.map((scope) => scope.toLowerCase())].join(" ");
 
 /**
  * Logs in with a bearer token.
  * @param token - The token to log in with.
+ * @param scopes - The scopes associated with the access token.
+ * @param clientId - The app registration client Id.
  */
-const loginWithBearerToken = async (token: AadTokenResponse) => {
+const loginWithBearerToken = async (token: AadTokenResponse, scopes: string[], clientId: string) => {
 	const idToken = jwtDecode<msJwtPayload>(token.id_token);
 	const localAccountId = idToken.oid;
 	const realm = idToken.tid;
@@ -40,10 +41,26 @@ const loginWithBearerToken = async (token: AadTokenResponse) => {
 		}
 	});
 
-	const seleniumIdToken: MsalCredentialEntity = buildIdTokenEntity(token.id_token, homeAccountId, realm);
-	const seleniumAccount: MsalAccountEntity = buildAccountEntity(homeAccountId, realm, localAccountId, username, name, claimsDictionary);
-	const seleniumAccessToken: MsalAccessTokenEntity = buildAccessTokenEntity(token, homeAccountId, realm);
-	const seleniumRefreshToken: MsalRefreshTokenEntity = buildRefreshTokenEntity(token.refresh_token, token.expires_in, homeAccountId, realm);
+	const seleniumIdToken: MsalCredentialEntity = buildIdTokenEntity(token.id_token, homeAccountId, realm, scopes, clientId);
+	const seleniumAccount: MsalAccountEntity = buildAccountEntity(
+		homeAccountId,
+		realm,
+		localAccountId,
+		username,
+		name,
+		claimsDictionary,
+		scopes,
+		clientId
+	);
+	const seleniumAccessToken: MsalAccessTokenEntity = buildAccessTokenEntity(token, homeAccountId, realm, scopes, clientId);
+	const seleniumRefreshToken: MsalRefreshTokenEntity = buildRefreshTokenEntity(
+		token.refresh_token,
+		token.expires_in,
+		homeAccountId,
+		realm,
+		scopes,
+		clientId
+	);
 
 	window.sessionStorage.setItem(SELENIUM_ID_TOKEN_KEY, JSON.stringify(seleniumIdToken));
 	window.sessionStorage.setItem(SELENIUM_ACCOUNT_KEY, JSON.stringify(seleniumAccount));
@@ -54,11 +71,19 @@ const loginWithBearerToken = async (token: AadTokenResponse) => {
 /**
  * Builds an access token entity.
  * @param tokenResponse - The token response from the authentication server.
- * @param homeAccountId - The home account ID.
- * @param realm - The realm (tenant ID).
+ * @param homeAccountId - The home account Id.
+ * @param realm - The realm (tenant Id).
+ * @param scopes - the scopes associated with the access token.
+ * @param clientId - The app registration client Id.
  * @returns An object representing the access token entity.
  */
-const buildAccessTokenEntity = (tokenResponse: AadTokenResponse, homeAccountId: string, realm: string): MsalAccessTokenEntity => {
+const buildAccessTokenEntity = (
+	tokenResponse: AadTokenResponse,
+	homeAccountId: string,
+	realm: string,
+	scopes: string[],
+	clientId: string
+): MsalAccessTokenEntity => {
 	const cachedAt = Math.floor(Date.now() / 1000).toString();
 	const expiresOn = (Math.floor(Date.now() / 1000) + tokenResponse.expires_in).toString();
 	const extendedExpiresOn = (Math.floor(Date.now() / 1000) + tokenResponse.ext_expires_in).toString();
@@ -70,7 +95,7 @@ const buildAccessTokenEntity = (tokenResponse: AadTokenResponse, homeAccountId: 
 		secret: tokenResponse.access_token,
 		credentialType: "AccessToken",
 		environment: "login.windows.net",
-		target: target,
+		target: target(scopes),
 		cachedAt: cachedAt,
 		expiresOn: expiresOn,
 		extendedExpiresOn: extendedExpiresOn,
@@ -86,6 +111,8 @@ const buildAccessTokenEntity = (tokenResponse: AadTokenResponse, homeAccountId: 
  * @param username - The username.
  * @param name - The name of the user.
  * @param claims - The claims associated with the account.
+ * @param scopes - the scopes associated with the access token.
+ * @param clientId - The app registration client Id.
  * @returns An object representing the account entity.
  */
 const buildAccountEntity = (
@@ -96,7 +123,9 @@ const buildAccountEntity = (
 	name: string,
 	claims: IdTokenClaims & {
 		[key: string]: unknown;
-	}
+	},
+	scopes: string[],
+	clientId: string
 ): MsalAccountEntity => {
 	const clientInfo = btoa(JSON.stringify({ uid: localAccountId, utid: realm }));
 
@@ -107,7 +136,7 @@ const buildAccountEntity = (
 		secret: "",
 		credentialType: "Account",
 		environment: "login.windows.net",
-		target: target,
+		target: target(scopes),
 		localAccountId: localAccountId,
 		username: username,
 		authorityType: "MSSTS",
@@ -140,9 +169,18 @@ const buildTenantProfile = (tenantId: string, localAccountId: string, name: stri
  * @param expiresIn - The expiration time in seconds.
  * @param homeAccountId - The home account ID.
  * @param realm - The realm (tenant ID).
+ * @param scopes - the scopes associated with the access token.
+ * @param clientId - The app registration client Id.
  * @returns An object representing the refresh token entity.
  */
-const buildRefreshTokenEntity = (refreshToken: string, expiresIn: number, homeAccountId: string, realm: string): MsalRefreshTokenEntity => {
+const buildRefreshTokenEntity = (
+	refreshToken: string,
+	expiresIn: number,
+	homeAccountId: string,
+	realm: string,
+	scopes: string[],
+	clientId: string
+): MsalRefreshTokenEntity => {
 	const expiresOn = (Math.floor(Date.now() / 1000) + expiresIn).toString();
 
 	return {
@@ -152,7 +190,7 @@ const buildRefreshTokenEntity = (refreshToken: string, expiresIn: number, homeAc
 		secret: refreshToken,
 		credentialType: "RefreshToken",
 		environment: "login.windows.net",
-		target: target,
+		target: target(scopes),
 		expiresOn: expiresOn,
 	};
 };
@@ -162,9 +200,11 @@ const buildRefreshTokenEntity = (refreshToken: string, expiresIn: number, homeAc
  * @param idToken - The ID token.
  * @param homeAccountId - The home account ID.
  * @param realm - The realm (tenant ID).
+ * @param scopes - the scopes associated with the access token.
+ * @param clientId - The app registration client Id.
  * @returns An object representing the ID token entity.
  */
-const buildIdTokenEntity = (idToken: string, homeAccountId: string, realm: string): MsalCredentialEntity => {
+const buildIdTokenEntity = (idToken: string, homeAccountId: string, realm: string, scopes: string[], clientId: string): MsalCredentialEntity => {
 	return {
 		homeAccountId: homeAccountId,
 		clientId: clientId,
@@ -172,11 +212,8 @@ const buildIdTokenEntity = (idToken: string, homeAccountId: string, realm: strin
 		secret: idToken,
 		credentialType: "IdToken",
 		environment: "login.windows.net",
-		target: target,
+		target: target(scopes),
 	};
 };
 
 export { buildTenantProfile, loginWithBearerToken };
-
-
-

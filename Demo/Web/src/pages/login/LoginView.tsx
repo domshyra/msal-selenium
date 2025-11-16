@@ -5,7 +5,7 @@ import BorderPaper from "@fragments/paper/BorderPaper";
 import TextField from "@fragments/textField/TextField";
 import { isLocal } from "@tools/env";
 import { useAppSelector } from "@redux/hooks";
-import useHandleMsalSeleniumLogout from "@hooks/useHandleMsalSeleniumLogout";
+import useHandleMsalSeleniumLogout from "@msal-selenium/hooks/useHandleMsalSeleniumLogout";
 import { useIsAuthenticated } from "@azure/msal-react";
 
 export interface LoginViewProps {

@@ -1,4 +1,4 @@
-import { BrowserCacheLocation, LogLevel, PublicClientApplication } from "@azure/msal-browser";
+import { BrowserCacheLocation, Configuration, LogLevel, PublicClientApplication } from "@azure/msal-browser";
 
 const clientId = import.meta.env.VITE_CLIENT_ID;
 const clientSecret = import.meta.env.VITE_CLIENT_SECRET;
@@ -7,13 +7,12 @@ const redirectUri = import.meta.env?.VITE_REDIRECT_URI ?? "https://localhost:370
 
 export { clientId, clientSecret, redirectUri, tenantId };
 
-export const msalConfig = {
+export const msalConfig: Configuration = {
 	auth: {
 		clientId: clientId,
 		authority: `https://login.microsoftonline.com/${tenantId}`, // This is a URL (e.g. https://login.microsoftonline.com/{your tenant ID})
 		redirectUri: redirectUri,
 	},
-	// todo import from the use-msal-selenium package
 	cache: {
 		cacheLocation: BrowserCacheLocation.SessionStorage, // REQUIRED FOR PACKAGE. This configures where your cache will be stored
 		storeAuthStateInCookie: false, // Set this to "true" if you are having issues on IE11 or Edge
