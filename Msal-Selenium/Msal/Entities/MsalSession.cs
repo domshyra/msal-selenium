@@ -5,17 +5,66 @@ namespace Msal_Selenium.Msal.Entities
     /// </summary>
     public class MsalSession : MsalEnvironment
     {
+        /// <summary>
+        /// Gets or sets the access token entity used for the msal-selenium page to auth via msal.
+        /// </summary>
         public MsalAccessTokenEntity AccessTokenEntity { get; set; }
+
+        /// <summary>
+        /// Gets or sets the account entity used for the msal-selenium page to auth via msal.
+        /// </summary>
         public MsalAccountEntity AccountEntity { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Id token entity used for the msal-selenium page to auth via msal.
+        /// </summary>
         public MsalIdTokenEntity IdTokenEntity { get; set; }
+
+        /// <summary>
+        /// Gets or sets the refresh token entity used for the msal-selenium page to auth via msal.
+        /// </summary>
         public MsalRefreshTokenEntity RefreshTokenEntity { get; set; }
+
+        /// <summary>
+        /// Gets or sets the access token key.
+        /// </summary>
         public string AccessTokenKey { get; set; }
+
+        /// <summary>
+        /// Gets or sets the account key.
+        /// </summary>
         public string AccountKey { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Id token key.
+        /// </summary>
         public string IdTokenKey { get; set; }
+
+        /// <summary>
+        /// Gets or sets the refresh token key.
+        /// </summary>
         public string RefreshTokenKey { get; set; }
+
+        /// <summary>
+        /// Gets the tenant Id.
+        /// </summary>
         public string TenantId { get; }
+
+        /// <summary>
+        /// Gets the client Id.
+        /// </summary>
         public string ClientId { get; }
 
+        /// <summary>
+        /// Constructor for MsalSession.
+        /// </summary>
+        /// <param name="tenantId">The tenant Id.</param>
+        /// <param name="clientId">The client Id.</param>
+        /// <param name="scopes">The scopes for the session.</param>
+        /// <param name="accessTokenEntity">The access token entity.</param>
+        /// <param name="accountEntity">The account entity.</param>
+        /// <param name="idTokenEntity">The Id token entity.</param>
+        /// <param name="refreshTokenEntity">The refresh token entity.</param>
         public MsalSession(string tenantId, string clientId, string[] scopes, MsalAccessTokenEntity accessTokenEntity, MsalAccountEntity accountEntity,
                     MsalIdTokenEntity idTokenEntity, MsalRefreshTokenEntity refreshTokenEntity)
         {
@@ -33,6 +82,10 @@ namespace Msal_Selenium.Msal.Entities
 
         }
 
+        /// <summary>
+        /// Validates if the session is still valid.
+        /// </summary>
+        /// <returns>True if the session is valid, otherwise false.</returns>
         public bool IsValidSession()
         {
             ArgumentNullException.ThrowIfNull(AccessTokenEntity);

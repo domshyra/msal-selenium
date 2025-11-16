@@ -19,9 +19,21 @@ namespace Msal_Selenium.Msal.Services
         private readonly string _tenantId;
         private readonly string[] _scopes;
         private readonly HttpClient _httpClient;
+        /// <summary>
+        /// Key for the Id token in session storage.
+        /// </summary>
         public static readonly string SELENIUM_ID_TOKEN_KEY = "seleniumIdTokenKey";
+        /// <summary>
+        /// Key for the account information in session storage.
+        /// </summary>
         public static readonly string SELENIUM_ACCOUNT_KEY = "seleniumAccountKey";
+        /// <summary>
+        /// Key for the access token in session storage.
+        /// </summary>
         public static readonly string SELENIUM_ACCESS_TOKEN_KEY = "seleniumAccessTokenKey";
+        /// <summary>
+        /// Key for the refresh token in session storage.
+        /// </summary>
         public static readonly string SELENIUM_REFRESH_TOKEN_KEY = "seleniumRefreshTokenKey";
 
         //TODO! add configurable timeout for the HttpClient
@@ -49,7 +61,7 @@ namespace Msal_Selenium.Msal.Services
         /// <summary>
         /// Initializes a new instance of the <see cref="MsalAuthenticator"/> class with the specified MSAL configuration.
         /// </summary>
-        /// <param name="config">The MSAL configuration containing client ID, client secret, tenant ID, scopes, and optional Key Vault settings.</param>
+        /// <param name="config">The MSAL configuration containing client Id, client secret, tenant Id, scopes, and optional Key Vault settings.</param>
         /// <param name="client">The HTTP client used for making requests to the MSAL service.</param>
         public MsalAuthenticator(HttpClient client, MsalSeleniumConfig config)
         {
@@ -131,7 +143,7 @@ namespace Msal_Selenium.Msal.Services
         /// This allows the MSAL session to be accessed by the web application running in the browser.
         /// <remarks>
         /// This method is typically used after successfully authenticating a user to store their session data in the browser.
-        /// The session data includes access token, account information, ID token, and refresh token.
+        /// The session data includes access token, account information, Id token, and refresh token.
         /// </remarks>
         /// </summary>
         /// <param name="driver"></param>
@@ -197,7 +209,6 @@ namespace Msal_Selenium.Msal.Services
         /// </summary>
         /// <param name="username"></param>
         /// <param name="password"></param>
-        /// <
         /// <returns></returns>
         private async Task<MsalSession> GetMsalSessionAsync(string username, string password)
         {
@@ -227,7 +238,7 @@ namespace Msal_Selenium.Msal.Services
             string? preferredUsername = idToken.Claims.First(c => c.Type == "preferred_username").Value;
             string? name = idToken.Claims.First(c => c.Type == "name").Value;
 
-            var accessTokenEntity = new MsalAccessTokenEntity(token.AccessToken, token.ExpiresIn, token.ExtExpiresIn, _clientId, realm, _scopes);
+            var accessTokenEntity = new MsalAccessTokenEntity(token.AccessToken, token.ExpiresIn, token.ExtExpiresIn, _clientId, realm, _scopes, token.RefreshToken);
             var idTokenEntity = new MsalIdTokenEntity(token.IdToken, _clientId, realm);
             var accountEntity = new MsalAccountEntity(idToken, localAccountId, realm, preferredUsername, name, _clientId);
             var refreshTokenEntity = new MsalRefreshTokenEntity(token.RefreshToken, token.ExpiresIn, _clientId);

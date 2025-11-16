@@ -8,7 +8,7 @@ namespace Msal_Selenium.Models
     public class MsalSeleniumConfig
     {
         /// <summary>
-        /// Gets the client ID used to identify the application to MSAL.
+        /// Gets the client Id used to identify the application to MSAL.
         /// </summary>
         public string ClientId { get; init; }
 
@@ -18,7 +18,7 @@ namespace Msal_Selenium.Models
         public string ClientSecret { get; init; }
 
         /// <summary>
-        /// An optional property that gets the client ID used to access Azure Key Vault via MSAL.
+        /// An optional property that gets the client Id used to access Azure Key Vault via MSAL.
         /// </summary>
         public string? KeyVaultClientId { get; init; }
 
@@ -28,7 +28,7 @@ namespace Msal_Selenium.Models
         public string? KeyVaultUrl { get; init; }
 
         /// <summary>
-        /// Gets the Azure Active Directory tenant ID for MSAL authentication.
+        /// Gets the Azure Active Directory tenant Id for MSAL authentication.
         /// </summary>
         public string TenantId { get; init; }
 
@@ -64,11 +64,11 @@ namespace Msal_Selenium.Models
         /// <summary>
         /// Initializes a new instance of the <see cref="MsalSeleniumConfig"/> class with the specified configuration settings.
         /// </summary>
-        /// <param name="clientId">The client ID used to identify the application to MSAL.</param>
+        /// <param name="clientId">The client Id used to identify the application to MSAL.</param>
         /// <param name="clientSecret">The client secret used for confidential client authentication in MSAL.</param>
-        /// <param name="tenantId">The Azure Active Directory tenant ID for MSAL authentication.</param>
+        /// <param name="tenantId">The Azure Active Directory tenant Id for MSAL authentication.</param>
         /// <param name="scopes">The scopes required for MSAL token acquisition.</param>
-        /// <param name="keyVaultClientId">Optional client ID used to access Azure Key Vault via MSAL.</param>
+        /// <param name="keyVaultClientId">Optional client Id used to access Azure Key Vault via MSAL.</param>
         /// <param name="keyVaultUrl">Optional Azure Key Vault URL for secret retrieval using MSAL.</param>
         public MsalSeleniumConfig(string clientId, string clientSecret, string tenantId, string[] scopes, string? keyVaultClientId = null, string? keyVaultUrl = null)
         {

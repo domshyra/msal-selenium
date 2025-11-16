@@ -23,7 +23,7 @@ namespace Msal_Selenium.Msal.Entities
         /// </summary>
         /// <param name="idToken"></param>
         /// <param name="localAccountId">The local account identifier.</param>
-        /// <param name="realm">The realm (tenant ID).</param>
+        /// <param name="realm">The realm (tenant Id).</param>
         /// <param name="username">The username associated with the account.</param>
         /// <param name="name"></param>
         /// <param name="clientId"></param>
