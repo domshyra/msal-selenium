@@ -13,6 +13,8 @@ namespace Msal_Selenium.Msal.Entities
         public string Target { get; set; }
         public string TokenType { get; } = "Bearer";
         public string Realm { get; set; }
+        public string Environment { get; } = "login.windows.net";
+
 
         // Constructor
         public MsalAccessTokenEntity(string accessToken, int expiresIn, int extExpiresIn,

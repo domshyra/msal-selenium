@@ -296,6 +296,7 @@ async function setTokenForSelenium() {
 		// 	console.log("Setting active account:", authenticationResult.account);
 		// 	instance.setActiveAccount(authenticationResult.account);
 		// }
+		checkForSeleniumAuthenticationResultErrors(authenticationResult);
 		window.sessionStorage.removeItem(SELENIUM_ID_TOKEN_KEY);
 		window.sessionStorage.removeItem(SELENIUM_ACCOUNT_KEY);
 		window.sessionStorage.removeItem(SELENIUM_ACCESS_TOKEN_KEY);
@@ -313,6 +314,24 @@ async function setTokenForSelenium() {
 	}
 
 	return null;
+}
+
+function checkForSeleniumAuthenticationResultErrors(authResult: AuthenticationResult | null) {
+	let errorMessage: string = "";
+	if (authResult == null) {
+		errorMessage = "Authentication result is null.\n";
+		throw new Error(errorMessage);
+	}
+	if (authResult.account == null) {
+		errorMessage = "Account information is missing in authentication result.\n";
+	}
+	if (authResult.accessToken == null || authResult.accessToken.length === 0) {
+		errorMessage += "Access token is missing in authentication result.\n";
+	}
+
+	if (errorMessage.length > 0) {
+		throw new Error(errorMessage);
+	}
 }
 
 export { buildTenantProfile, checkForSeleniumTokensInSessionStorage, loginWithBearerToken, retrieveAuthenticationTokens, setTokenForSelenium };

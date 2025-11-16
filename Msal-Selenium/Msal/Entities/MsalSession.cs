@@ -1,5 +1,8 @@
 namespace Msal_Selenium.Msal.Entities
 {
+    /// <summary>
+    /// The MSAL session containing all necessary token and account entities for msal authentication.
+    /// </summary>
     public class MsalSession
     {
         public MsalAccessTokenEntity AccessTokenEntity { get; set; }

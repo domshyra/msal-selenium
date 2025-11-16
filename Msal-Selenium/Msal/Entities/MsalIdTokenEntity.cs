@@ -8,6 +8,8 @@ namespace Msal_Selenium.Msal.Entities
         public string CredentialType { get; } = "IdToken";
         public string IdToken { get; set; }
         public string Realm { get; set; }
+        public string Environment { get; } = "login.windows.net";
+
 
         public MsalIdTokenEntity() { }
 

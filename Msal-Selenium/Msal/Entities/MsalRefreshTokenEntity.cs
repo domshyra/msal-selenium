@@ -6,6 +6,8 @@ namespace Msal_Selenium.Msal.Entities
         public string ExpiresOn { get; set; }
         public string ClientId { get; set; }
         public string CredentialType { get; } = "RefreshToken";
+        public string Environment { get; } = "login.windows.net";
+
 
         public MsalRefreshTokenEntity() { }
 

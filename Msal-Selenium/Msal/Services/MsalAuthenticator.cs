@@ -19,6 +19,10 @@ namespace Msal_Selenium.Msal.Services
         private readonly string _tenantId;
         private readonly string[] _scopes;
         private readonly HttpClient _httpClient;
+        public static readonly string SELENIUM_ID_TOKEN_KEY = "seleniumIdTokenKey";
+        public static readonly string SELENIUM_ACCOUNT_KEY = "seleniumAccountKey";
+        public static readonly string SELENIUM_ACCESS_TOKEN_KEY = "seleniumAccessTokenKey";
+        public static readonly string SELENIUM_REFRESH_TOKEN_KEY = "seleniumRefreshTokenKey";
 
         //TODO! add configurable timeout for the HttpClient
         //TODO! add configurable names for the session storage keys
@@ -141,10 +145,10 @@ namespace Msal_Selenium.Msal.Services
             }
 
             //TODO! add to the readme that this is what it's looking for for troubleshooting and for the MSAL code you need in JS/TS
-            SetSessionStorageItem(driver, "seleniumAccessTokenKey", session.AccessTokenEntity);
-            SetSessionStorageItem(driver, "seleniumAccountKey", session.AccountEntity);
-            SetSessionStorageItem(driver, "seleniumIdTokenKey", session.IdTokenEntity);
-            SetSessionStorageItem(driver, "seleniumRefreshTokenKey", session.RefreshTokenEntity);
+            SetSessionStorageItem(driver, SELENIUM_ACCESS_TOKEN_KEY, session.AccessTokenEntity);
+            SetSessionStorageItem(driver, SELENIUM_ACCOUNT_KEY, session.AccountEntity);
+            SetSessionStorageItem(driver, SELENIUM_ID_TOKEN_KEY, session.IdTokenEntity);
+            SetSessionStorageItem(driver, SELENIUM_REFRESH_TOKEN_KEY, session.RefreshTokenEntity);
         }
 
         /// <summary>

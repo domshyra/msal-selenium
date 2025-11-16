@@ -15,6 +15,9 @@ namespace Msal_Selenium.Msal.Entities
         public string Realm { get; }
         public string Username { get; }
         public string Name { get; }
+        public string CredentialType { get; } = "Account";
+        public string Environment { get; } = "login.windows.net";
+
 
         /// <summary>
         /// Initializes a new instance of the <see cref="MsalAccountEntity"/> class.
