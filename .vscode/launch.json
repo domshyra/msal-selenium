@@ -18,11 +18,11 @@
 		{
 			"type": "chrome",
 			"request": "launch",
-			"name": "Web",
+			"name": "demo - web",
 			"url": "https://localhost:3700",
-			"webRoot": "${workspaceFolder}/Demo/Web",
-			"preLaunchTask": "start web server",
-			"postDebugTask": "terminate"
+			"webRoot": "${workspaceFolder}/Msal-Selenium-Node",
+			"preLaunchTask": "start web server - demo",
+			"postDebugTask": "terminate - demo"
 		},
 		{
 			"name": "terraform plan",

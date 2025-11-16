@@ -7,7 +7,7 @@ on:
         branches:
             - main
         paths:
-            - Demo/Web/**
+            - Msal-Selenium-Node/**
             - .github/workflows/web.yml
     workflow_run:
         workflows: ["terraform_apply"]
@@ -50,7 +50,7 @@ jobs:
               uses: actions/upload-artifact@v4
               with:
                 name: node-app
-                path: Demo/Web/release.zip
+                path: Msal-Selenium-Node/release.zip
                 if-no-files-found: error
 
     deploy:
