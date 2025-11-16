@@ -103,6 +103,7 @@ jobs:
               run: |
                   cd ../Web
                   npm install
+                  npm install -g http-server
                   npm run build
                   npx http-server -p 3000 &
                   sleep 5 # wait for server to start
