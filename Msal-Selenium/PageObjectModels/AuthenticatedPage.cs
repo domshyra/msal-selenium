@@ -60,11 +60,13 @@ namespace Msal_Selenium.PageObjectModels
                 return;
             }
 
+            Logger.OutputLine($"Navigating to page {BaseUrl}.");
             // Navigate to the login redirect url to set the right domain for session storage, this also shouldn't be auto authed so it should be a safe page for an unauthed user
             Driver.Navigate().GoToUrl(BaseUrl);
             string token = JsonConvert.SerializeObject(Session.AccessTokenEntity.Secret);
             try
             {
+                Logger.OutputLine($"Logging into page {LoginUrl}.");
                 MsalAuthenticator.SetWebDriverSessionStorage(Driver, Session);
                 Logger.OutputLine($"Session storage set for {Session.AccountEntity.Username}.");
                 var expiresOn = DateTimeOffset.FromUnixTimeSeconds(Convert.ToInt64(Session.AccessTokenEntity.ExpiresOn));
