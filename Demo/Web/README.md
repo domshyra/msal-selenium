@@ -49,7 +49,9 @@ Open [https://localhost:3700](https://localhost:3700) to view it in the browser.
 # Env local
 for the client secret, you can create a `.env.local` file in the root of the project and add the following line
 ```
-VITE_CLIENT_SECRET==your_client_secret
+VITE_CLIENT_ID="#{AZURE_APP_REGISTRATION_CLIENT_ID}#"
+VITE_CLIENT_SECRET="#{AZURE_APP_REGISTRATION_CLIENT_SECRET}#" 
+VITE_TENANT_ID="#{AZURE_TENANT_ID}#"
 ```
 
 ## How to update this project's node modules

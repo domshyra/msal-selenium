@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { AccountInfo } from "@azure/msal-browser";
 import { useAppSelector } from "@redux/hooks";
 import { useCallback } from "react";
+import { useIsAuthenticated } from "@azure/msal-react";
 
 export type SeleniumAccount = {
 	usingSelenium: boolean;
@@ -21,10 +22,15 @@ type SeleniumSessionStorageTokens = {
 	tokensInSessionStorage: boolean;
 	version: number;
 };
+//TODO these name could be named better and have summaries
 type CheckForResponseType = {
-	seleniumSessionStorage: SeleniumSessionStorageTokens;
-	seleniumAccount: SeleniumAccount;
+	accountToUse: AccountInfo | undefined;
 	clearSeleniumSessionStorage: () => void;
+	msalAuthenticated: boolean;
+	renderMsalTemplateSection: boolean;
+	renderForMsalSelenium: boolean;
+	seleniumAccount: SeleniumAccount;
+	seleniumSessionStorage: SeleniumSessionStorageTokens;
 	userIsInteractive: boolean;
 };
 
@@ -84,11 +90,19 @@ export function useCheckForSeleniumTokensInSessionStorage(): CheckForResponseTyp
 
 	const seleniumTokensExist = checkForSeleniumTokens();
 	const theSeleniumFalcon = usingSeleniumAccount();
+	const accountToUse = theSeleniumFalcon?.usingSelenium ? theSeleniumFalcon.account : undefined;
+	const msalAuthenticated = useIsAuthenticated(accountToUse);
+	const userIsInteractive = !theSeleniumFalcon.usingSelenium && !seleniumTokensExist.tokensInSessionStorage && msalInitialized;
+	const renderMsalTemplateSection = userIsInteractive && !msalAuthenticated;
 
 	return {
-		seleniumSessionStorage: seleniumTokensExist,
-		seleniumAccount: theSeleniumFalcon,
+		accountToUse,
 		clearSeleniumSessionStorage: clearTheFalconStorage,
-		userIsInteractive: !theSeleniumFalcon.usingSelenium && !seleniumTokensExist.tokensInSessionStorage && msalInitialized,
+		msalAuthenticated,
+		renderForMsalSelenium: msalAuthenticated,
+		renderMsalTemplateSection,
+		seleniumAccount: theSeleniumFalcon,
+		seleniumSessionStorage: seleniumTokensExist,
+		userIsInteractive,
 	};
 }

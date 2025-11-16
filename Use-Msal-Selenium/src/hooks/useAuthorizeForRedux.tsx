@@ -23,6 +23,7 @@ export function useAuthorizeForRedux() {
 				uniqueId: auth.uniqueId,
 				username: auth.account.username,
 				userRoles: (auth.idTokenClaims as IdTokenClaims).roles,
+				//TODO! figure out how to do app roles and such or make it extendable for that (issue #9)
 			};
 
 			dispatch(setAuthorization(transformedAuth));

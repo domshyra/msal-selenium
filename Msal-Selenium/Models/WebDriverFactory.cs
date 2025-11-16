@@ -26,7 +26,7 @@ namespace Msal_Selenium.Models
         /// </summary>
         /// <param name="driverName"></param>
         /// <param name="args"></param>
-        public WebDriverFactory(string driverName, string[]? args)
+        public WebDriverFactory(string driverName, string[]? args = null)
         {
             if (string.IsNullOrWhiteSpace(driverName))
             {
@@ -115,7 +115,10 @@ namespace Msal_Selenium.Models
             }
 
             WebDriver.Manage().Cookies.DeleteAllCookies();
-            WebDriver.Navigate().GoToUrl("about:blank");
+            if (WebDriver is ChromeDriver || WebDriver is EdgeDriver)
+            {
+                WebDriver.Navigate().GoToUrl("about:blank");
+            }
         }
 
         /// <summary>
@@ -127,7 +130,6 @@ namespace Msal_Selenium.Models
             ChromeOptions chromeHeadlessOptions = new();
             chromeHeadlessOptions.AddArgument("incognito");
             chromeHeadlessOptions.AddArgument("--headless=new");
-            chromeHeadlessOptions.AddArgument("--window-size=1400,600");
             SetLogging(chromeHeadlessOptions);
             return chromeHeadlessOptions;
         }
@@ -140,7 +142,6 @@ namespace Msal_Selenium.Models
         {
             ChromeOptions chromeLocalOptions = new();
             chromeLocalOptions.AddArgument("incognito");
-            chromeLocalOptions.AddArgument("--window-size=1400,600");
             SetLogging(chromeLocalOptions);
             return chromeLocalOptions;
         }
@@ -154,7 +155,6 @@ namespace Msal_Selenium.Models
             EdgeOptions edgeHeadlessOptions = new();
             edgeHeadlessOptions.AddArgument("incognito");
             edgeHeadlessOptions.AddArgument("--headless=new");
-            edgeHeadlessOptions.AddArgument("--window-size=1400,600");
             SetLogging(edgeHeadlessOptions);
             return edgeHeadlessOptions;
         }
@@ -167,7 +167,6 @@ namespace Msal_Selenium.Models
         {
             EdgeOptions edgeLocalOptions = new();
             edgeLocalOptions.AddArgument("incognito");
-            edgeLocalOptions.AddArgument("--window-size=1400,600");
             SetLogging(edgeLocalOptions);
             return edgeLocalOptions;
         }

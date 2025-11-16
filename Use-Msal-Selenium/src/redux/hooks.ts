@@ -3,7 +3,7 @@ import { useDispatch, useSelector, useStore } from "react-redux";
 import setupStore from "./store";
 
 // eslint-disable-next-line
-const _store = setupStore({});
+const _store = setupStore();
 
 // Infer the `RootState` and `AppDispatch` types from the store itself
 export type RootState = ReturnType<typeof _store.getState>;

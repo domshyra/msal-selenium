@@ -4,12 +4,22 @@ using Xunit.Abstractions;
 
 namespace Msal_Selenium.PageObjectModels
 {
+    /// <summary>
+    /// This represents the base class for all pages in the application.
+    /// </summary>
     public class Page
     {
         protected IWebDriver Driver { get; }
         protected ITestOutputHelper OutputHelper { get; }
         protected IWebDriverLogger Logger { get; }
-        public virtual string Url { get; set; } = string.Empty;
+        /// <summary>
+        /// The base url for the web page, must end with a trailing slash 'https://msal-selenium.com/'
+        /// </summary>
+        /// <remarks>This should be a page unauthenticated users can access</remarks>
+        public virtual string BaseUrl { get; set; } = string.Empty;
+        /// <summary>
+        /// The expected title of the page
+        /// </summary>
         public virtual string Title { get; set; } = string.Empty;
 
         public Page(IWebDriver driver, ITestOutputHelper outputHelper, string redirectUrl)
@@ -25,7 +35,7 @@ namespace Msal_Selenium.PageObjectModels
             {
                 throw new ArgumentException("Web URL cannot be null or empty.", nameof(webUrl));
             }
-            Url = webUrl.EndsWith('/') ? webUrl : $"{webUrl}/";
+            BaseUrl = webUrl.EndsWith('/') ? webUrl : $"{webUrl}/";
         }
         public void EnsurePageLoaded()
         {
@@ -37,18 +47,18 @@ namespace Msal_Selenium.PageObjectModels
                 }
             }
 
-            if (!string.IsNullOrWhiteSpace(Url))
+            if (!string.IsNullOrWhiteSpace(BaseUrl))
             {
-                if (!Driver.Url.StartsWith(Url, StringComparison.OrdinalIgnoreCase))
+                if (!Driver.Url.StartsWith(BaseUrl, StringComparison.OrdinalIgnoreCase))
                 {
-                    throw new InvalidOperationException($"The current URL '{Driver.Url}' does not start with the expected URL '{Url}'.");
+                    throw new InvalidOperationException($"The current URL '{Driver.Url}' does not start with the expected URL '{BaseUrl}'.");
                 }
             }
 
-            var result = Url == Driver.Url || Driver.Url.StartsWith(Url, StringComparison.OrdinalIgnoreCase);
+            var result = BaseUrl == Driver.Url || Driver.Url.StartsWith(BaseUrl, StringComparison.OrdinalIgnoreCase);
             if (!result)
             {
-                throw new InvalidOperationException($"The current URL '{Driver.Url}' does not match the expected URL '{Url}'.");
+                throw new InvalidOperationException($"The current URL '{Driver.Url}' does not match the expected URL '{BaseUrl}'.");
             }
         }
 

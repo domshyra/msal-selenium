@@ -8,6 +8,7 @@ export type Account = {
 export type MsalState = {
 	initialized: boolean;
 	usingSelenium?: boolean;
+	failedToInitialize?: boolean;
 };
 
 export type AuthorizationState = {

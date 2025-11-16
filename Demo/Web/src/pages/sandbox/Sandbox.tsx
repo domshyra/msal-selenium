@@ -1,33 +1,63 @@
-import BorderPaper from "@fragments/paper/BorderPaper";
-import { Box } from "@mui/material";
-import CircleButtons from "@fragments/buttons/CircleButton";
-import DirectionalButton from "@fragments/buttons/DirectionalButton";
-import StartButton from "@fragments/buttons/StartButton";
+import {
+	ButtonPressEventNames,
+	directionalAndCircleCode,
+	directionalCode,
+	fullCode,
+	setABPressed,
+	setDirectionsPressed,
+	setStartPressed,
+} from "@redux/slices/sandbox";
+import { useAppDispatch, useAppSelector } from "@redux/hooks";
+
+import SandboxView from "./SandboxView";
+import { useEffect } from "react";
+import { useSetSnackbarAlert } from "@hooks/useSetSnackbarAlert";
 
 const Sandbox = () => {
-	return (
-		<Box sx={{ width: "100%", display: "flex", justifyContent: "center", mt: 2 }}>
-			<BorderPaper
-				sx={{
-					display: "flex",
-					flexDirection: "column",
-					alignItems: "center",
-					justifyContent: "center",
-					height: "60vh",
-					width: "60vw",
-					position: "relative",
-					mx: 12,
-				}}
-			>
-				<DirectionalButton direction="Up" />
-				<DirectionalButton direction="Down" />
-				<DirectionalButton direction="Left" />
-				<DirectionalButton direction="Right" />
-				<CircleButtons />
-				<StartButton />
-			</BorderPaper>
-		</Box>
-	);
+	const setMessage = useSetSnackbarAlert();
+	const dispatch = useAppDispatch();
+	const { buttonSequence: sequence, directionsPressed, startPressed, aBPressed } = useAppSelector((state) => state.sandbox);
+	//Todo: write this better using object functions
+	const codeUnlocked = aBPressed && startPressed && directionsPressed;
+
+	// if the up button is pressed twice, lets start the Konami code sequence
+	useEffect(() => {
+		if (codeUnlocked) {
+			console.log("UNLOCKED");
+			setMessage({ message: "You did it!" });
+			//TODO! add react confetti here
+		}
+	}, [setMessage, codeUnlocked]);
+
+	useEffect(() => {
+		const readCode = (codeToMatchTo: ButtonPressEventNames[]): boolean => {
+			let j = 0;
+			for (let i = 0; i <= sequence.length; i++) {
+				if (j === codeToMatchTo.length && i === sequence.length) {
+					//we have parsed all the contents there for it's the code we need, and it's the last bit of the input stream
+					return true;
+				}
+				if (sequence[i] === codeToMatchTo[j]) {
+					j++;
+					continue;
+				}
+				j = 0; // didn't match so reset
+			}
+			return false;
+		};
+		//these if statements are just here to show buttons once "enough" of the sequence has been punched in to display the ui elements
+		if (sequence.length >= directionalCode.length && !directionsPressed) {
+			dispatch(setDirectionsPressed(readCode(directionalCode)));
+		}
+		if (sequence.length >= directionalAndCircleCode.length && !aBPressed) {
+			dispatch(setABPressed(readCode(directionalAndCircleCode)));
+		}
+		if (sequence.length >= fullCode.length && !startPressed) {
+			dispatch(setStartPressed(readCode(fullCode)));
+		}
+	}, [sequence, dispatch, directionsPressed, aBPressed, startPressed]);
+
+	return <SandboxView showCircleButtons={directionsPressed} showStart={directionsPressed && aBPressed} />;
 };
 
 export default Sandbox;

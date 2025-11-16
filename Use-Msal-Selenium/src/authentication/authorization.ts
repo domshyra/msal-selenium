@@ -6,16 +6,10 @@ import {
 	MsalRefreshTokenEntity,
 	msJwtPayload,
 } from "@_types/authorization";
-import {
-	AuthenticationScheme,
-	ExternalTokenResponse,
-	IdTokenClaims,
-	LoadTokenOptions,
-	PublicClientApplication,
-	SilentRequest,
-} from "@azure/msal-browser";
-import { clientId, msalConfig, readScope, scopes, tenantId } from "@authentication/msalConfig";
+import { SELENIUM_ACCESS_TOKEN_KEY, SELENIUM_ACCOUNT_KEY, SELENIUM_ID_TOKEN_KEY, SELENIUM_REFRESH_TOKEN_KEY } from "@constants/common";
+import { clientId, readScope } from "@authentication/msalConfig";
 
+import { IdTokenClaims } from "@azure/msal-browser";
 import { jwtDecode } from "jwt-decode";
 
 const target = ["openid", "profile", "offline_access", readScope.toLowerCase()].join(" ");
@@ -51,10 +45,10 @@ const loginWithBearerToken = async (token: AadTokenResponse) => {
 	const seleniumAccessToken: MsalAccessTokenEntity = buildAccessTokenEntity(token, homeAccountId, realm);
 	const seleniumRefreshToken: MsalRefreshTokenEntity = buildRefreshTokenEntity(token.refresh_token, token.expires_in, homeAccountId, realm);
 
-	window.sessionStorage.setItem("seleniumIdTokenKey", JSON.stringify(seleniumIdToken));
-	window.sessionStorage.setItem("seleniumAccountKey", JSON.stringify(seleniumAccount));
-	window.sessionStorage.setItem("seleniumAccessTokenKey", JSON.stringify(seleniumAccessToken));
-	window.sessionStorage.setItem("seleniumRefreshTokenKey", JSON.stringify(seleniumRefreshToken));
+	window.sessionStorage.setItem(SELENIUM_ID_TOKEN_KEY, JSON.stringify(seleniumIdToken));
+	window.sessionStorage.setItem(SELENIUM_ACCOUNT_KEY, JSON.stringify(seleniumAccount));
+	window.sessionStorage.setItem(SELENIUM_ACCESS_TOKEN_KEY, JSON.stringify(seleniumAccessToken));
+	window.sessionStorage.setItem(SELENIUM_REFRESH_TOKEN_KEY, JSON.stringify(seleniumRefreshToken));
 };
 
 /**
@@ -182,117 +176,7 @@ const buildIdTokenEntity = (idToken: string, homeAccountId: string, realm: strin
 	};
 };
 
-const checkForSeleniumTokensInSessionStorage = () => {
-	//Used for Msal to get a token in dev/local for testing
-	const {
-		seleniumIdToken,
-		seleniumAccount,
-		seleniumAccessToken,
-		seleniumRefreshToken,
-	}: {
-		seleniumIdToken: MsalCredentialEntity;
-		seleniumAccount: MsalAccountEntity;
-		seleniumAccessToken: MsalAccessTokenEntity;
-		seleniumRefreshToken: MsalRefreshTokenEntity;
-	} = retrieveAuthenticationTokens();
-
-	//We need to have default and User.Read for scopes for this to work
-	if (
-		Object.keys(seleniumIdToken).length !== 0 &&
-		Object.keys(seleniumAccount).length !== 0 &&
-		Object.keys(seleniumAccessToken).length !== 0 &&
-		Object.keys(seleniumRefreshToken).length !== 0
-	) {
-		return true;
-	}
-	return false;
-};
-
-function retrieveAuthenticationTokens() {
-	const seleniumIdToken: MsalCredentialEntity = JSON.parse(window.sessionStorage.getItem("seleniumIdTokenKey") ?? "{}");
-	const seleniumAccount: MsalAccountEntity = JSON.parse(window.sessionStorage.getItem("seleniumAccountKey") ?? "{}");
-	const seleniumAccessToken: MsalAccessTokenEntity = JSON.parse(window.sessionStorage.getItem("seleniumAccessTokenKey") ?? "{}");
-	const seleniumRefreshToken: MsalRefreshTokenEntity = JSON.parse(window.sessionStorage.getItem("seleniumRefreshTokenKey") ?? "{}");
-	return { seleniumIdToken, seleniumAccount, seleniumAccessToken, seleniumRefreshToken };
-}
-
-/**
- * Sets the token for Selenium testing.
- *
- */
-async function setTokenForSelenium() {
-	if (!checkForSeleniumTokensInSessionStorage()) {
-		return null;
-	}
-	//Used for Msal to get a token in dev/local for testing
-	const {
-		seleniumIdToken,
-		seleniumAccount,
-		seleniumAccessToken,
-		seleniumRefreshToken,
-	}: {
-		seleniumIdToken: MsalCredentialEntity;
-		seleniumAccount: MsalAccountEntity;
-		seleniumAccessToken: MsalAccessTokenEntity;
-		seleniumRefreshToken: MsalRefreshTokenEntity;
-	} = retrieveAuthenticationTokens();
-
-	//We need to have default and User.Read for scopes for this to work
-	console.log("Setting token for Selenium");
-	const silentRequest: SilentRequest = {
-		scopes: scopes,
-		authority: `https://login.microsoftonline.com/${tenantId}`,
-		account: {
-			homeAccountId: seleniumAccount.homeAccountId,
-			environment: seleniumAccount.environment,
-			tenantId: tenantId,
-			username: seleniumAccount.username,
-			localAccountId: seleniumAccount.localAccountId,
-			name: seleniumAccount.name,
-			authorityType: seleniumAccount.authorityType,
-			idTokenClaims: seleniumAccount.idTokenClaims,
-			idToken: seleniumIdToken.secret,
-			tenantProfiles: buildTenantProfile(tenantId, seleniumAccount.localAccountId, seleniumAccount.name, seleniumAccount.username), //note: this is build because JS doesn't support this property when Json.stringify is called
-		},
-	};
-
-	const serverResponse: ExternalTokenResponse = {
-		id_token: seleniumIdToken.secret,
-		token_type: AuthenticationScheme.BEARER,
-		scope: scopes.join(" "),
-		access_token: seleniumAccessToken.secret,
-		refresh_token: seleniumRefreshToken.secret,
-		expires_in: 3599,
-		client_info: seleniumAccount.clientInfo,
-	};
-
-	const loadTokenOptions: LoadTokenOptions = {
-		clientInfo: seleniumAccount.clientInfo,
-		extendedExpiresOn: 6599,
-	};
-
-	const pca = new PublicClientApplication(msalConfig);
-
-	try {
-		await pca.initialize();
-		pca.getAllAccounts();
-		const authenticationResult = await pca.getTokenCache().loadExternalTokens(silentRequest, serverResponse, loadTokenOptions);
-
-		window.sessionStorage.removeItem("seleniumIdTokenKey");
-		window.sessionStorage.removeItem("seleniumAccountKey");
-		window.sessionStorage.removeItem("seleniumAccessTokenKey");
-		window.sessionStorage.removeItem("seleniumRefreshTokenKey");
-		console.log("Tokens set for Selenium");
-
-		return authenticationResult;
-	} catch (error: any) {
-		console.error(error);
-	}
-
-	return null;
-}
-
-export { buildTenantProfile, checkForSeleniumTokensInSessionStorage, loginWithBearerToken, retrieveAuthenticationTokens, setTokenForSelenium };
+export { buildTenantProfile, loginWithBearerToken };
 
 
 
