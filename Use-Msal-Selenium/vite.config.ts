@@ -16,25 +16,27 @@ export default defineConfig(() => {
 			global: "window",
 		},
 		lib: {
-			// entry: {
-			// 	hooks: resolve(__dirname, "src/hooks/*.tsx"),
-			// 	redux: resolve(__dirname, "src/redux/*.ts"),
-			// 	tools: resolve(__dirname, "src/tools/*.ts"),
-			// },
 			entry: resolve(__dirname, "src/main.tsx"),
 			name: "Msal-Selenium",
 			fileName: "msal-selenium",
 		},
 		build: {
 			rollupOptions: {
-				// TODO! exclude external dependencies from the bundle
-				external: ["react", "redux", "msal"],
+				external: ["react", "react-dom", "react-redux", "msal", "@azure/msal-browser", "@azure/msal-react", "jwt-decode", "dayjs"],
 				output: {
 					globals: {
+						"@azure/msal-browser": "MsalBrowser",
+						"@azure/msal-react": "MsalReact",
+						"jwt-decode": "jwtDecode",
+						"react-dom": "ReactDOM",
+						dayjs: "dayjs",
+						msal: "Msal",
 						react: "React",
 						redux: "Redux",
-						msal: "Msal",
 					},
+					entryFileNames: "msal-selenium.js",
+					chunkFileNames: "msal-selenium-[name].js",
+					assetFileNames: "msal-selenium-[name].[ext]",
 				},
 			},
 		},
