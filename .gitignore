@@ -53,7 +53,6 @@ CodeCoverage/
 TestResult.xml
 nunit-*.xml
 
-Use-Msal-Selenium/.cert/
 Use-Msal-Selenium/build/
 # dependencies
 Use-Msal-Selenium/node_modules/
@@ -62,10 +61,6 @@ Use-Msal-Selenium/.pnp.js
 
 # testing
 Use-Msal-Selenium/coverage
-
-# production
-Use-Msal-Selenium/build/
-Use-Msal-Selenium/dist/
 
 # misc
 Use-Msal-Selenium/.DS_Store

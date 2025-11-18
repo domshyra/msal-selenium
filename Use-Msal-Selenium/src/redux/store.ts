@@ -1,7 +1,6 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
 
 import { MsalSeleniumState } from "@_types/authorization";
-import { isLocal } from "@tools/env";
 import msalSelenium from "./slices/msalSelenium";
 
 // Create the root reducer separately so we can extract the RootState type
@@ -14,7 +13,6 @@ const setupStore = (preloadedState?: { msalSelenium: MsalSeleniumState } | undef
 		reducer: rootReducer,
 		middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(),
 		preloadedState,
-		devTools: isLocal(),
 	});
 };
 

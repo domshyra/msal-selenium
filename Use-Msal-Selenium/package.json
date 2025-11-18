@@ -17,7 +17,17 @@
 	"license": "MIT",
 	"author": "domshyra",
 	"type": "module",
-	"main": "vite.config.ts",
+	"files": [
+		"dist"
+	],
+	"main": "./dist/msal-selenium.umd.cjs",
+	"module": "./dist/msal-selenium.js",
+	"exports": {
+		".": {
+			"import": "./dist/msal-selenium.js",
+			"require": "./dist/msal-selenium.umd.cjs"
+		}
+	},
 	"scripts": {
 		"dev": "vite",
 		"build": "tsc -b && vite build",
