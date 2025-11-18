@@ -16,8 +16,7 @@
 			"@sections/*": ["src/sections/*"],
 			"@slices/*": ["src/redux/slices/*"],
 			"@styles/*": ["src/styles/*"],
-			"@tools/*": ["src/tools/*"],
-			"msal-selenium": ["../../Use-Msal-Selenium/dist/*"]
+			"@tools/*": ["src/tools/*"]
 		},
 
 		"tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
@@ -49,5 +48,5 @@
 		"types": ["vitest/globals", "@testing-library/jest-dom"]
 	},
 	//TODO: include the other package to use in the web layer here and be able to bundle, maybe make a way to include and to reference the package??
-	"include": ["src", "./src/__mocks__/setupTests.ts", "../Use-Msal-Selenium/src"]
+	"include": ["src", "./src/__mocks__/setupTests.ts"]
 }

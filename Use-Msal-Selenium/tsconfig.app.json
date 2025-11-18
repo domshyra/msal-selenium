@@ -40,5 +40,5 @@
 		//VItest
 		"types": ["vitest/globals", "@testing-library/jest-dom"]
 	},
-	"include": ["src", "./src/__mocks__/setupTests.ts"]
+	"include": ["src", "src/types"]
 }
