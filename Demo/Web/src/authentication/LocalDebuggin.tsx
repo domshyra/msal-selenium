@@ -3,7 +3,7 @@ import { useIsAuthenticated, useMsal } from "@azure/msal-react";
 import React from "react";
 import { isLocal } from "@tools/env";
 import { useAppSelector } from "@redux/hooks";
-import { useCheckForSeleniumTokensInSessionStorage } from "@hooks/useCheckForSeleniumTokensInSessionStore";
+import { useCheckForSeleniumTokensInSessionStorage } from "msal-selenium";
 
 const LocalDebugging: React.FC = () => {
 	const { inProgress } = useMsal();

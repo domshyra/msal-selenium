@@ -2,7 +2,7 @@ import AccountCircle from "@mui/icons-material/AccountCircle";
 import { IconButton } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
-import useHandleMsalSeleniumLogout from "@hooks/useHandleMsalSeleniumLogout";
+import useHandleMsalSeleniumLogout from "msal-selenium";
 
 interface ProfileButtonViewProps {
 	anchorEl: Element | null;
