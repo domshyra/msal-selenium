@@ -23,7 +23,7 @@ type SeleniumSessionStorageTokens = {
 	version: number;
 };
 //TODO these name could be named better and have summaries
-type CheckForResponseType = {
+export type CheckForResponseType = {
 	accountToUse: AccountInfo | undefined;
 	clearSeleniumSessionStorage: () => void;
 	msalAuthenticated: boolean;
