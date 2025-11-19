@@ -41,5 +41,5 @@
 		//VItest
 		"types": ["vitest/globals", "@testing-library/jest-dom"]
 	},
-	"include": ["src", "src/types"]
+	"include": ["src"]
 }

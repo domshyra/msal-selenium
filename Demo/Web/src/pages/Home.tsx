@@ -2,7 +2,7 @@ import { Box, Button, Divider, Grid, TextareaAutosize, Typography } from "@mui/m
 
 import BorderPaper from "@fragments/paper/BorderPaper";
 import { authenticated } from "@constants/routes";
-import { loginWithBearerToken } from "msal-selenium";
+// import { loginWithBearerToken } from "msal-selenium";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 
@@ -12,7 +12,7 @@ const Home = () => {
 	const [bearerToken, setBearerToken] = useState<string>("");
 
 	const handleBearerToken = () => {
-		loginWithBearerToken(JSON.parse(bearerToken));
+		// loginWithBearerToken(JSON.parse(bearerToken));
 		navigate(authenticated);
 	};
 
