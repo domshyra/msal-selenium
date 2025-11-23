@@ -23,6 +23,7 @@ const defaultConfigStuff = {
 // https://vitejs.dev/config/
 export default defineConfig(({ command }) => {
 	if (command === "serve") {
+		// dev specific config
 		return {
 			...defaultConfigStuff,
 			server: {
@@ -39,7 +40,6 @@ export default defineConfig(({ command }) => {
 					"msal-selenium": resolve(__dirname, "../../Use-Msal-Selenium/dist/msal-selenium.js"),
 				},
 			},
-			// dev specific config
 		};
 	}
 	// command === 'build'

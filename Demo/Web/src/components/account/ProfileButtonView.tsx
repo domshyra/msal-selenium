@@ -1,12 +1,8 @@
-import { msalConfig, scopes, tenantId } from "@authentication/msalConfig";
-
 import AccountCircle from "@mui/icons-material/AccountCircle";
-import { Configuration } from "@azure/msal-browser";
 import { IconButton } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
-
-// import useHandleMsalSeleniumLogout from "msal-selenium";
+import { useHandleMsalSeleniumLogout } from "msal-selenium";
 
 interface ProfileButtonViewProps {
 	anchorEl: Element | null;
@@ -15,7 +11,7 @@ interface ProfileButtonViewProps {
 }
 
 const ProfileButtonView = ({ anchorEl, handleClickProfile, handleCloseProfile }: ProfileButtonViewProps) => {
-	const handleLogout = useHandleMsalSeleniumLogout(msalConfig, tenantId, scopes);
+	const handleLogout = useHandleMsalSeleniumLogout();
 	return (
 		<>
 			<IconButton
@@ -54,7 +50,3 @@ const ProfileButtonView = ({ anchorEl, handleClickProfile, handleCloseProfile }:
 };
 
 export default ProfileButtonView;
-function useHandleMsalSeleniumLogout(msalConfig: Configuration, tenantId: any, scopes: string[]) {
-	throw new Error("Function not implemented.");
-}
-

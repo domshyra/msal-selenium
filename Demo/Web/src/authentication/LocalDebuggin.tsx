@@ -3,8 +3,7 @@ import { useIsAuthenticated, useMsal } from "@azure/msal-react";
 import React from "react";
 import { isLocal } from "@tools/env";
 import { useAppSelector } from "@redux/hooks";
-
-// import { useCheckForSeleniumTokensInSessionStorage } from "msal-selenium";
+import { useCheckForSeleniumTokensInSessionStorage } from "msal-selenium";
 
 const LocalDebugging: React.FC = () => {
 	const { inProgress } = useMsal();
@@ -77,14 +76,3 @@ const LocalDebugging: React.FC = () => {
 };
 
 export default LocalDebugging;
-
-function useCheckForSeleniumTokensInSessionStorage(): {
-	renderForMsalSelenium: any;
-	renderMsalTemplateSection: any;
-	userIsInteractive: any;
-	seleniumAccount: any;
-	accountToUse: any;
-} {
-	throw new Error("Function not implemented.");
-}
-
