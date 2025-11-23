@@ -4,7 +4,7 @@ import AppBarView from "./AppBarView";
 import MenuItem from "@mui/material/MenuItem";
 import { MenuItemProps } from "@fragments/appBar/props";
 import { NavLink } from "react-router-dom";
-import { useAppSelector } from "@redux/hooks";
+import { useMsalSeleniumAuthorizationSelector } from "msal-selenium";
 import { useState } from "react";
 
 /**
@@ -14,7 +14,7 @@ const AppBar = () => {
 	//for hamburger menu
 	const [anchorEl, setAnchorEl] = useState<Element | null>(null);
 	const open = Boolean(anchorEl);
-	const authorization = useAppSelector((state) => state.authorization.authorization);
+	const authorization = useMsalSeleniumAuthorizationSelector((state) => state.authorization);
 	const accessToken = authorization?.accessToken;
 
 	const handleClick = (event: { currentTarget: Element }) => {

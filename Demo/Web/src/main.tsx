@@ -1,5 +1,6 @@
 import App from "./main/App";
 import { MsalProvider } from "@azure/msal-react";
+import { MsalSeleniumProvider } from "msal-selenium";
 import Offline from "./components/offline/Offline";
 import { PublicClientApplication } from "@azure/msal-browser";
 import React from "react";
@@ -16,9 +17,11 @@ root.render(
 	<React.StrictMode>
 		<ReduxProvider store={store}>
 			<MsalProvider instance={msalInstance}>
-				<Offline>
-					<App />
-				</Offline>
+				<MsalSeleniumProvider>
+					<Offline>
+						<App />
+					</Offline>
+				</MsalSeleniumProvider>
 			</MsalProvider>
 		</ReduxProvider>
 	</React.StrictMode>

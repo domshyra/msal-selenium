@@ -1,14 +1,13 @@
+import { useCheckForSeleniumTokensInSessionStorage, useMsalSeleniumAuthorizationSelector, useMsalSeleniumSelector } from "msal-selenium";
 import { useIsAuthenticated, useMsal } from "@azure/msal-react";
 
 import React from "react";
 import { isLocal } from "@tools/env";
-import { useAppSelector } from "@redux/hooks";
-import { useCheckForSeleniumTokensInSessionStorage } from "msal-selenium";
 
 const LocalDebugging: React.FC = () => {
 	const { inProgress } = useMsal();
-	const authorization = useAppSelector((state) => state.authorization.authorization);
-	const initialized = useAppSelector((state) => state.authorization.msal.initialized);
+	const authorization = useMsalSeleniumAuthorizationSelector((state) => state.authorization);
+	const initialized = useMsalSeleniumSelector((state) => state.authorization.msal.initialized);
 	const userHasRoles: boolean | undefined = authorization?.userRoles ? authorization.userRoles.length > 0 : undefined;
 	const { renderForMsalSelenium, renderMsalTemplateSection, userIsInteractive, seleniumAccount, accountToUse } =
 		useCheckForSeleniumTokensInSessionStorage();

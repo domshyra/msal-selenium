@@ -8,13 +8,13 @@ import { InteractionType } from "@azure/msal-browser";
 import Loading from "@fragments/widgets/Loading";
 import LocalDebugging from "./LocalDebuggin";
 import { Outlet } from "react-router-dom";
-import { useAppSelector } from "@redux/hooks";
+import { useMsalSeleniumSelector } from "msal-selenium";
 
 function ProtectedRoute() {
 	useAuthentication(msalConfig, tenantId, scopes);
 	const { inProgress } = useMsal();
-	const authorization = useAppSelector((state) => state.authorization.authorization);
-	const initialized = useAppSelector((state) => state.authorization.msal.initialized);
+	const authorization = useMsalSeleniumSelector((state) => state.authorization.authorization);
+	const initialized = useMsalSeleniumSelector((state) => state.authorization.msal.initialized);
 	const userHasRoles: boolean | undefined = authorization?.userRoles ? authorization.userRoles.length > 0 : undefined;
 	const { renderForMsalSelenium, renderMsalTemplateSection } = useCheckForSeleniumTokensInSessionStorage();
 
