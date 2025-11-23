@@ -54,7 +54,6 @@ TestResult.xml
 nunit-*.xml
 
 Use-Msal-Selenium/build/
-Use-Msal-Selenium/dist/
 # dependencies
 Use-Msal-Selenium/node_modules/
 Use-Msal-Selenium/.pnp
