@@ -21,14 +21,14 @@
 		"dist"
 	],
 	"main": "./dist/msal-selenium.umd.cjs",
-	"module": "./dist/msal-selenium.mjs",
+	"module": "./dist/msal-selenium.js",
 	"types": "dist/main.d.ts",
 	"exports": {
 		".": {
 			"types": "./dist/main.d.ts",
-			"import": "./dist/msal-selenium.mjs",
+			"import": "./dist/msal-selenium.js",
 			"require": "./dist/msal-selenium.umd.cjs",
-			"default": "./dist/msal-selenium.mjs"
+			"default": "./dist/msal-selenium.js"
 		}
 	},
 	"./dist/*": "./dist/*",
