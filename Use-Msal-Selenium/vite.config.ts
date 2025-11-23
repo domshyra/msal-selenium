@@ -16,13 +16,13 @@ export default defineConfig(() => {
 			react(),
 			tsconfigPaths(),
 			dts({
-				outDir: "dist",
-				entryRoot: "src",
+				// outDir: "dist",
+				// entryRoot: "src",
 				// fileName: "msal-selenium.d.ts",
 				include: "src/main.tsx",
 				tsconfigPath: "./tsconfig.app.json",
-				insertTypesEntry: true,
-				rollupTypes: true,
+				// insertTypesEntry: true,
+				// rollupTypes: true,
 			}),
 		],
 		define: {

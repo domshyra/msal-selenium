@@ -10,6 +10,9 @@ const defaultConfigStuff = {
 	define: {
 		global: "window",
 	},
+	optimizeDeps: {
+		exclude: ["msal-selenium"], // prevent vite from trying to optimize the library being developed
+	},
 };
 
 /// <reference types="vitest/config" />

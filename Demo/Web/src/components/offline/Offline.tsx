@@ -1,5 +1,3 @@
-import * as msalSelenium from "msal-selenium";
-
 import { ReactNode, useCallback, useEffect } from "react";
 import { setOffline, setOnline } from "@slices/connectionStatus";
 import { useAppDispatch, useAppSelector } from "@redux/hooks";
@@ -37,7 +35,6 @@ const Offline = ({ children }: { children: ReactNode }): JSX.Element => {
 
 	// Only check for online status on initial load
 	useEffect(() => {
-		msalSelenium.testHelloFromMsalSelenium();
 		if (navigator.onLine) {
 			fetch("https://jsonplaceholder.typicode.com/todos/1")
 				.then(() => {

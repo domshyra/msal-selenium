@@ -1,8 +1,10 @@
+import { msalConfig, scopes, tenantId } from "@authentication/msalConfig";
+
 import AccountCircle from "@mui/icons-material/AccountCircle";
 import { IconButton } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
-// import useHandleMsalSeleniumLogout from "msal-selenium";
+import useHandleMsalSeleniumLogout from "@msal-selenium";
 
 interface ProfileButtonViewProps {
 	anchorEl: Element | null;
@@ -11,7 +13,7 @@ interface ProfileButtonViewProps {
 }
 
 const ProfileButtonView = ({ anchorEl, handleClickProfile, handleCloseProfile }: ProfileButtonViewProps) => {
-	// const handleLogout = useHandleMsalSeleniumLogout();
+	const handleLogout = useHandleMsalSeleniumLogout(msalConfig, tenantId, scopes);
 	return (
 		<>
 			<IconButton
@@ -41,7 +43,7 @@ const ProfileButtonView = ({ anchorEl, handleClickProfile, handleCloseProfile }:
 				open={Boolean(anchorEl)}
 				onClose={handleCloseProfile}
 			>
-				<MenuItem onClick={() => {}} aria-label="Log out" title="Log out" id="logout-btn-confirm">
+				<MenuItem onClick={() => handleLogout} aria-label="Log out" title="Log out" id="logout-btn-confirm">
 					Log Out
 				</MenuItem>
 			</Menu>
