@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import fs from "fs";
 import react from "@vitejs/plugin-react";
+import { resolve } from "path";
 import sassDts from "vite-plugin-sass-dts";
 import svgr from "vite-plugin-svgr";
 import tsconfigPaths from "vite-tsconfig-paths";
@@ -31,12 +32,13 @@ export default defineConfig(({ command }) => {
 					cert: fs.readFileSync(".cert/cert.pem"),
 				},
 			},
-			// resolve: {
-			// 	alias: {
-			// 		// allow using the local version of msal-selenium when developing
-			// 		"msal-selenium": resolve(__dirname, "../../Use-Msal-Selenium/dist/msal-selenium.js"),
-			// 	},
-			// },
+			resolve: {
+				alias: {
+					// allow using the local version of msal-selenium when developing,
+					// the node module will be reading for the types, but this is for running the dev server
+					"msal-selenium": resolve(__dirname, "../../Use-Msal-Selenium/dist/msal-selenium.js"),
+				},
+			},
 			// dev specific config
 		};
 	}

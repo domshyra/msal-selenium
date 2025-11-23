@@ -16,39 +16,39 @@ export default defineConfig(() => {
 			react(),
 			tsconfigPaths(),
 			dts({
-				// outDir: "dist",
-				// entryRoot: "src",
+				outDir: "dist",
+				entryRoot: "src",
 				// fileName: "msal-selenium.d.ts",
-				include: "src/main.tsx",
+				include: "src/msal-selenium.tsx",
 				tsconfigPath: "./tsconfig.app.json",
-				// insertTypesEntry: true,
-				// rollupTypes: true,
+				insertTypesEntry: true,
+				rollupTypes: true,
 			}),
 		],
 		define: {
 			global: "window",
 		},
-		lib: {
-			entry: resolve(__dirname, "src/main.tsx"),
-			name: "Msal-Selenium",
-			format: ["esm", "cjs", "umd"],
-			fileName: "msal-selenium",
-		},
 		build: {
+			lib: {
+				entry: resolve(__dirname, "src/msal-selenium.tsx"),
+				name: "Msal-Selenium",
+				format: ["esm", "cjs", "umd"],
+				// fileName: "msal-selenium",
+				fileName: (format: string) => `msal-selenium.${format}.js`,
+			},
 			sourceMap: true,
 			clean: true,
 			rollupOptions: {
-				external: ["react", "react-dom", "react-redux", "msal", "@azure/msal-browser", "@azure/msal-react", "jwt-decode", "dayjs"],
+				input: {
+					main: resolve(__dirname, "src/msal-selenium.tsx"), // Only include the library entry point
+				},
+				external: ["react", "react-dom", "@azure/msal-browser", "@azure/msal-react"],
 				output: {
 					globals: {
+						react: "React",
+						"react-dom": "ReactDOM",
 						"@azure/msal-browser": "MsalBrowser",
 						"@azure/msal-react": "MsalReact",
-						"jwt-decode": "jwtDecode",
-						"react-dom": "ReactDOM",
-						dayjs: "dayjs",
-						msal: "Msal",
-						react: "React",
-						redux: "Redux",
 					},
 					entryFileNames: "msal-selenium.js",
 					chunkFileNames: "msal-selenium-[name].js",

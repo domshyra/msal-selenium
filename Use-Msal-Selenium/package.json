@@ -22,10 +22,10 @@
 	],
 	"main": "./dist/msal-selenium.umd.cjs",
 	"module": "./dist/msal-selenium.js",
-	"types": "dist/main.d.ts",
+	"types": "dist/msal-selenium.d.ts",
 	"exports": {
 		".": {
-			"types": "./dist/main.d.ts",
+			"types": "./dist/msal-selenium.d.ts",
 			"import": "./dist/msal-selenium.js",
 			"require": "./dist/msal-selenium.umd.cjs",
 			"default": "./dist/msal-selenium.js"

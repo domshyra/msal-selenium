@@ -1,14 +1,19 @@
 import { Box, Button, Divider, Grid, TextareaAutosize, Typography } from "@mui/material";
 import { clientId, scopes } from "@authentication/msalConfig";
+import { useEffect, useState } from "react";
 
 import BorderPaper from "@fragments/paper/BorderPaper";
 import { authenticated } from "@constants/routes";
-import { loginWithBearerToken } from "msal-selenium";
+import { testHelloFromMsalSelenium } from "msal-selenium";
+// import { loginWithBearerToken } from "msal-selenium";
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
 
 const Home = () => {
 	const navigate = useNavigate();
+
+	useEffect(() => {
+		testHelloFromMsalSelenium();
+	}, []);
 
 	const [bearerToken, setBearerToken] = useState<string>("");
 
@@ -49,3 +54,7 @@ const Home = () => {
 };
 
 export default Home;
+function loginWithBearerToken(arg0: any, scopes: string[], clientId: any) {
+	throw new Error("Function not implemented.");
+}
+

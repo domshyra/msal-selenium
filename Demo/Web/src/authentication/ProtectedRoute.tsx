@@ -1,10 +1,10 @@
+import { Configuration, InteractionType } from "@azure/msal-browser";
 import { MsalAuthenticationTemplate, useMsal } from "@azure/msal-react";
 import { msalConfig, scopes, tenantId } from "./msalConfig";
-import { useAuthentication, useCheckForSeleniumTokensInSessionStorage } from "msal-selenium";
+// import { useAuthentication, useCheckForSeleniumTokensInSessionStorage } from "msal-selenium";
 import { useCallback, useMemo } from "react";
 
 import Forbidden from "@pages/Forbidden";
-import { InteractionType } from "@azure/msal-browser";
 import Loading from "@fragments/widgets/Loading";
 import LocalDebugging from "./LocalDebuggin";
 import { Outlet } from "react-router-dom";
@@ -50,3 +50,10 @@ function ProtectedRoute() {
 }
 
 export default ProtectedRoute;
+function useAuthentication(msalConfig: Configuration, tenantId: any, scopes: string[]) {
+	throw new Error("Function not implemented.");
+}
+
+function useCheckForSeleniumTokensInSessionStorage(): { renderForMsalSelenium: any; renderMsalTemplateSection: any } {
+	throw new Error("Function not implemented.");
+}

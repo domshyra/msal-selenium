@@ -5,7 +5,7 @@ import BorderPaper from "@fragments/paper/BorderPaper";
 import TextField from "@fragments/textField/TextField";
 import { isLocal } from "@tools/env";
 import { useAppSelector } from "@redux/hooks";
-import { useHandleMsalSeleniumLogout } from "msal-selenium";
+// import { useHandleMsalSeleniumLogout } from "msal-selenium";
 import { useIsAuthenticated } from "@azure/msal-react";
 
 export interface LoginViewProps {
@@ -24,7 +24,7 @@ const LoginView = ({ methods, loginCallback, registerCallback, loading, helperTe
 	if (authorization.accessToken && authenticated) {
 		return (
 			<Container maxWidth="sm">
-				<Button onClick={handleLogout}>Logout</Button>
+				<Button onClick={() => handleLogout}>Logout</Button>
 			</Container>
 		);
 	}
@@ -63,4 +63,8 @@ const LoginView = ({ methods, loginCallback, registerCallback, loading, helperTe
 };
 
 export default LoginView;
+
+function useHandleMsalSeleniumLogout() {
+	throw new Error("Function not implemented.");
+}
 
