@@ -3,7 +3,7 @@ import { clientId, scopes } from "@authentication/msalConfig";
 
 import BorderPaper from "@fragments/paper/BorderPaper";
 import { authenticated } from "@constants/routes";
-import { loginWithBearerToken } from "@msal-selenium";
+import { loginWithBearerToken } from "msal-selenium";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 

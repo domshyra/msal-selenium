@@ -11,7 +11,10 @@ const defaultConfigStuff = {
 		global: "window",
 	},
 	optimizeDeps: {
-		exclude: ["msal-selenium"], // prevent vite from trying to optimize the library being developed
+		include: ["msal-selenium"],
+	},
+	build: {
+		commonjsOptions: { exclude: ["msal-selenium"], include: [] },
 	},
 };
 
@@ -28,6 +31,12 @@ export default defineConfig(({ command }) => {
 					cert: fs.readFileSync(".cert/cert.pem"),
 				},
 			},
+			// resolve: {
+			// 	alias: {
+			// 		// allow using the local version of msal-selenium when developing
+			// 		"msal-selenium": resolve(__dirname, "../../Use-Msal-Selenium/dist/msal-selenium.js"),
+			// 	},
+			// },
 			// dev specific config
 		};
 	}

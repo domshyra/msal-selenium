@@ -1,6 +1,6 @@
 import { MsalAuthenticationTemplate, useMsal } from "@azure/msal-react";
 import { msalConfig, scopes, tenantId } from "./msalConfig";
-import { useAuthentication, useCheckForSeleniumTokensInSessionStorage } from "@msal-selenium";
+import { useAuthentication, useCheckForSeleniumTokensInSessionStorage } from "msal-selenium";
 import { useCallback, useMemo } from "react";
 
 import Forbidden from "@pages/Forbidden";

@@ -16,8 +16,8 @@
 			"@sections/*": ["src/sections/*"],
 			"@slices/*": ["src/redux/slices/*"],
 			"@styles/*": ["src/styles/*"],
-			"@tools/*": ["src/tools/*"],
-			"@msal-selenium": ["../../Use-Msal-Selenium/src/main.tsx"]
+			"@tools/*": ["src/tools/*"]
+			// "@msal-selenium": ["../../Use-Msal-Selenium/src/main.tsx"]
 		},
 
 		"tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",

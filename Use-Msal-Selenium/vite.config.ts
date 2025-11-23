@@ -31,10 +31,12 @@ export default defineConfig(() => {
 		lib: {
 			entry: resolve(__dirname, "src/main.tsx"),
 			name: "Msal-Selenium",
-			format: ["es"],
+			format: ["esm", "cjs", "umd"],
 			fileName: "msal-selenium",
 		},
 		build: {
+			sourceMap: true,
+			clean: true,
 			rollupOptions: {
 				external: ["react", "react-dom", "react-redux", "msal", "@azure/msal-browser", "@azure/msal-react", "jwt-decode", "dayjs"],
 				output: {
