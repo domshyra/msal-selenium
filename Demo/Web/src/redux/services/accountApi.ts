@@ -1,7 +1,11 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
-import { Account } from "@_types/authorization";
 import { baseApiUrl } from "@constants/common";
+
+type Account = {
+	email: string;
+	password: string;
+};
 
 //if using the MapIdentityApi it adds account to the api url, but if not it will not add it
 //?https://redux-toolkit.js.org/rtk-query/usage/queries

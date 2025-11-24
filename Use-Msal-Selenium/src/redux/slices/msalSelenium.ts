@@ -1,7 +1,7 @@
 import { AuthorizationState, MsalSeleniumState } from "@_types/authorization";
 import { PayloadAction, createSlice } from "@reduxjs/toolkit";
 
-const initialState: MsalSeleniumState = {
+export const initialState: MsalSeleniumState = {
 	authorization: {
 		accessToken: null,
 		expiresOn: null,

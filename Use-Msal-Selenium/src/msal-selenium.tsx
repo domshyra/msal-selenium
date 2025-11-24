@@ -7,6 +7,7 @@ import { Provider, ReactReduxContextValue, UseSelector, createSelectorHook } fro
 
 import { Configuration } from "@azure/msal-browser";
 import React from "react";
+import { initialState } from "@redux/slices/msalSelenium";
 import { loginWithBearerToken as loginWithBearerTokenInternal } from "@authentication/authorization";
 import setupStore from "@redux/store";
 import useAuthenticationInternal from "@hooks/useAuthentication";
@@ -116,16 +117,14 @@ const MsalSeleniumContext = React.createContext<MsalSeleniumContextType>(null);
  * </MsalProvider>
  */
 const MsalSeleniumProvider = ({ children }: React.PropsWithChildren<object>) => {
-	const store = setupStore();
+	const store = setupStore({ msalSelenium: initialState });
 	return (
 		<Provider store={store} context={MsalSeleniumContext}>
 			{children}
 		</Provider>
 	);
 };
-
 const useMsalSeleniumSelector: UseSelector<MsalSeleniumState> = createSelectorHook(MsalSeleniumContext);
-
 const useMsalSeleniumAuthorizationSelector: UseSelector<MsalSeleniumState["authorization"]> = createSelectorHook(MsalSeleniumContext);
 // #endregion
 
