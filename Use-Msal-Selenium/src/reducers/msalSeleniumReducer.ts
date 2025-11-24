@@ -1,5 +1,6 @@
 import { AuthorizationState, MsalSeleniumState } from "@_types/authorization";
 
+//KEEP TRYING TO BUNDLE FIRST< THIS CAN BE PLAN B
 export const initialState: MsalSeleniumState = {
 	authorization: {
 		accessToken: null,
@@ -25,7 +26,7 @@ const setMsalFailedToInitializeAction = "SET_MSAL_FAILED_TO_INITIALIZE";
 const setUsingSeleniumAction = "SET_USING_SELENIUM";
 const setLogoutAction = "SET_LOGOUT";
 
-type MsalSeleniumReducerAction =
+export type MsalSeleniumReducerAction =
 	| { type: typeof setAuthorizationAction; payload: Partial<AuthorizationState> }
 	| { type: typeof setMsalInitializedAction; payload: boolean }
 	| { type: typeof setMsalFailedToInitializeAction }
@@ -35,19 +36,19 @@ type MsalSeleniumReducerAction =
 function msalSeleniumReducer(state = initialState, action: MsalSeleniumReducerAction): MsalSeleniumState {
 	switch (action.type) {
 		case setAuthorizationAction:
-			setAuthorization(state, action.payload);
+			setAuthorizationInternal(state, action.payload);
 			return state;
 		case setMsalInitializedAction:
-			setMsalInitialized(state, action.payload);
+			setMsalInitializedInternal(state, action.payload);
 			return state;
 		case setMsalFailedToInitializeAction:
-			setMsalFailedToInitialize(state);
+			setMsalFailedToInitializeInternal(state);
 			return state;
 		case setUsingSeleniumAction:
-			setUsingSelenium(state, action.payload);
+			setUsingSeleniumInternal(state, action.payload);
 			return state;
 		case setLogoutAction:
-			setLogout(state);
+			setLogoutInternal(state);
 			return state;
 		default:
 			return state;
@@ -59,7 +60,7 @@ function msalSeleniumReducer(state = initialState, action: MsalSeleniumReducerAc
  * @param {*} action
  * @returns
  */
-const setAuthorization = (state: MsalSeleniumState, payload: Partial<AuthorizationState>) => {
+const setAuthorizationInternal = (state: MsalSeleniumState, payload: Partial<AuthorizationState>) => {
 	if (!payload) {
 		state.authorization = { ...initialState.authorization };
 		return;
@@ -78,17 +79,36 @@ const setAuthorization = (state: MsalSeleniumState, payload: Partial<Authorizati
 		};
 	}
 };
-function setMsalInitialized(state: MsalSeleniumState, payload: boolean) {
+function setMsalInitializedInternal(state: MsalSeleniumState, payload: boolean) {
 	state.msal.initialized = payload;
 }
-function setMsalFailedToInitialize(state: MsalSeleniumState) {
+function setMsalFailedToInitializeInternal(state: MsalSeleniumState) {
 	state.msal.initialized = false;
 	state.msal.failedToInitialize = true;
 }
-function setUsingSelenium(state: MsalSeleniumState, payload: boolean) {
+function setUsingSeleniumInternal(state: MsalSeleniumState, payload: boolean) {
 	state.msal.usingSelenium = payload;
 }
-function setLogout(state: MsalSeleniumState) {
+function setLogoutInternal(state: MsalSeleniumState) {
 	state.authorization = { ...initialState.authorization };
 }
+// action creators
+const setLogout = (dispatch: React.Dispatch<MsalSeleniumReducerAction>) => {
+	dispatch({ type: setLogoutAction });
+};
+const setAuthorization = (dispatch: React.Dispatch<MsalSeleniumReducerAction>, payload: Partial<AuthorizationState>) => {
+	dispatch({ type: setAuthorizationAction, payload });
+};
+const setMsalInitialized = (dispatch: React.Dispatch<MsalSeleniumReducerAction>, payload: boolean) => {
+	dispatch({ type: setMsalInitializedAction, payload });
+};
+const setMsalFailedToInitialize = (dispatch: React.Dispatch<MsalSeleniumReducerAction>) => {
+	dispatch({ type: setMsalFailedToInitializeAction });
+};
+const setUsingSelenium = (dispatch: React.Dispatch<MsalSeleniumReducerAction>, payload: boolean) => {
+	dispatch({ type: setUsingSeleniumAction, payload });
+};
+
+export { setAuthorization, setMsalInitialized, setMsalFailedToInitialize, setUsingSelenium, setLogout };
+
 export default msalSeleniumReducer;

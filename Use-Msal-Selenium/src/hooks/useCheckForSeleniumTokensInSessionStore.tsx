@@ -9,9 +9,9 @@ import { useEffect, useState } from "react";
 
 import { AccountInfo } from "@azure/msal-browser";
 import { checkForSeleniumTokensInSessionStorage } from "@authentication/selenium";
-import { useAppSelector } from "@redux/hooks";
 import { useCallback } from "react";
 import { useIsAuthenticated } from "@azure/msal-react";
+import useSelectorMsal from "./useSelectorMsal";
 
 export type SeleniumAccount = {
 	usingSelenium: boolean;
@@ -42,7 +42,7 @@ export type CheckForResponseType = {
  *  - userIsInteractive: Boolean indicating if the user is interactive (not using Selenium and no tokens in session storage, and MSAL is initialized).
  */
 export function useCheckForSeleniumTokensInSessionStorage(): CheckForResponseType {
-	const msalInitialized = useAppSelector((state) => state.msalSelenium.msal.initialized);
+	const msalInitialized = useSelectorMsal().initialized;
 	const [usingSeleniumTokensVersion, setUsingSeleniumTokensVersion] = useState(0);
 	const [seleniumTokensInSessionStorage, setSeleniumTokensInSessionStorage] = useState(0);
 

@@ -1,8 +1,9 @@
-import { setMsalFailedToInitialize, setMsalInitialized } from "@redux/slices/msalSelenium";
-import { useAppDispatch, useAppSelector } from "@redux/hooks";
+import { setMsalFailedToInitialize, setMsalInitialized } from "@reducers/msalSeleniumReducer";
 import { useCallback, useEffect } from "react";
 
 import { useMsal } from "@azure/msal-react";
+import useMsalSeleniumDispatch from "./useMsalSeleniumDispatch";
+import useSelectorMsal from "./useSelectorMsal";
 
 //!TODO I think msal has this as it's own hook and should use that instead of redefining it. later problem
 /**
@@ -11,10 +12,10 @@ import { useMsal } from "@azure/msal-react";
  */
 const useInitializeMsal = () => {
 	const { instance } = useMsal();
-	const dispatch = useAppDispatch();
-	const setMsalInitializedCallback = useCallback((value: boolean) => dispatch(setMsalInitialized(value)), [dispatch]);
-	const setMsalFailedToInitializeCallback = useCallback(() => dispatch(setMsalFailedToInitialize()), [dispatch]);
-	const initialized = useAppSelector((state) => state.msalSelenium.msal.initialized);
+	const dispatch = useMsalSeleniumDispatch();
+	const setMsalInitializedCallback = useCallback((value: boolean) => setMsalInitialized(dispatch, value), [dispatch]);
+	const setMsalFailedToInitializeCallback = useCallback(() => setMsalFailedToInitialize(dispatch), [dispatch]);
+	const initialized = useSelectorMsal().initialized;
 
 	// Initialize MSAL instance
 	useEffect(() => {

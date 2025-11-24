@@ -3,11 +3,11 @@ import { useEffect, useState } from "react";
 import { Configuration } from "@azure/msal-browser";
 import { setTokenForSelenium } from "@authentication/selenium";
 import { useAccessTokenConfig } from "./useAccessTokenConfig";
-import { useAppDispatch } from "@redux/hooks";
 import { useAuthorizeForRedux } from "./useAuthorizeForRedux";
 import { useCheckForSeleniumTokensInSessionStorage } from "./useCheckForSeleniumTokensInSessionStore";
 import useInitializeMsal from "./useInitializeMsal";
 import { useMsal } from "@azure/msal-react";
+import useMsalSeleniumDispatch from "./useMsalSeleniumDispatch";
 
 /**
  * Custom hook to handle MSAL authentication specifically for Selenium testing.
@@ -22,7 +22,7 @@ import { useMsal } from "@azure/msal-react";
 export function useMsalSelenium(msalConfig: Configuration, tenantId: string, scopes: string[], skip?: boolean, showLogs: boolean = false) {
 	const { instance } = useMsal();
 	const authorize = useAuthorizeForRedux();
-	const dispatch = useAppDispatch();
+	const dispatch = useMsalSeleniumDispatch();
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);
 
 	const initialized = useInitializeMsal();

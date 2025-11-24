@@ -3,12 +3,12 @@ import { useCallback, useEffect } from "react";
 
 import { getExpirationTimes } from "@tools/datetime";
 import { useAccessTokenConfig } from "./useAccessTokenConfig";
-import { useAppSelector } from "@redux/hooks";
 import { useAuthorizeForRedux } from "./useAuthorizeForRedux";
 import { useCheckForSeleniumTokensInSessionStorage } from "./useCheckForSeleniumTokensInSessionStore";
 import useInitializeMsal from "./useInitializeMsal";
 import { useMsal } from "@azure/msal-react";
 import { useMsalSelenium } from "./useMsalSelenium";
+import useSelectorAuthentication from "./useSelectorAuthentication";
 import { useState } from "react";
 
 //TODO! add some way to track events or log if a user wants
@@ -32,7 +32,7 @@ export default function useAuthentication(
 	skipSelenium?: boolean,
 	skipRefresh?: boolean
 ) {
-	const authorization = useAppSelector((state) => state.msalSelenium.authorization);
+	const authorization = useSelectorAuthentication();
 	const initialized = useInitializeMsal();
 	const { instance, accounts } = useMsal();
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);

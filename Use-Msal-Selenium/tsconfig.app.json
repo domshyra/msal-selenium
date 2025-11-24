@@ -6,8 +6,10 @@
 			"@_types/*": ["src/types/*"],
 			"@authentication/*": ["src/authentication/*"],
 			"@constants/*": ["src/constants/*"],
+			"@context/*": ["src/context/*"],
 			"@hooks/*": ["src/hooks/*"],
 			"@mocks/*": ["src/__mocks__/*"],
+			"@reducers/*": ["src/reducers/*"],
 			"@redux/*": ["src/redux/*"],
 			"@tools/*": ["src/tools/*"]
 		},

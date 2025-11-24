@@ -1,6 +1,6 @@
 import { Box, Button, Container, FormHelperText, Typography } from "@mui/material";
 import { FormProvider, useForm } from "react-hook-form";
-import { useHandleMsalSeleniumLogout, useMsalSeleniumAuthorizationSelector } from "msal-selenium";
+import { useHandleMsalSeleniumLogout, useSelectorAuthentication } from "msal-selenium";
 
 import BorderPaper from "@fragments/paper/BorderPaper";
 import TextField from "@fragments/textField/TextField";
@@ -16,7 +16,7 @@ export interface LoginViewProps {
 }
 
 const LoginView = ({ methods, loginCallback, registerCallback, loading, helperText }: LoginViewProps) => {
-	const authorization = useMsalSeleniumAuthorizationSelector((state) => state.authorization);
+	const authorization = useSelectorAuthentication();
 	const authenticated = useIsAuthenticated();
 	const handleLogout = useHandleMsalSeleniumLogout();
 

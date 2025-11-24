@@ -1,18 +1,19 @@
-import { AadTokenResponse, MsalSeleniumState } from "@_types/authorization";
 import {
 	CheckForResponseType,
 	useCheckForSeleniumTokensInSessionStorage as useCheckForSeleniumTokensInSessionStorageInternal,
 } from "@hooks/useCheckForSeleniumTokensInSessionStore";
-import { Provider, ReactReduxContextValue, UseSelector, createSelectorHook } from "react-redux";
+import React, { useReducer } from "react";
+import msalSeleniumReducer, { initialState } from "./reducers/msalSeleniumReducer";
 
+import { AadTokenResponse } from "@_types/authorization";
 import { Configuration } from "@azure/msal-browser";
-import React from "react";
-import { initialState } from "@redux/slices/msalSelenium";
+import MsalSeleniumContext from "@context/msalSeleniumContext";
 import { loginWithBearerToken as loginWithBearerTokenInternal } from "@authentication/authorization";
-import setupStore from "@redux/store";
 import useAuthenticationInternal from "@hooks/useAuthentication";
 import useHandleMsalSeleniumLogoutInternal from "@hooks/useHandleMsalSeleniumLogout";
 import { useMsalSelenium as useMsalSeleniumInternal } from "@hooks/useMsalSelenium";
+
+//TODO! export htose is a better way as to not redefine the types each time
 
 // #region hooks
 /**
@@ -98,43 +99,16 @@ const loginWithBearerToken: (token: AadTokenResponse, scopes: string[], clientId
 };
 // #endregion
 
-// #region redux
-//TODO! figure out how to export docs properly with types from another package
-export type { MsalSeleniumState, AuthorizationState, MsalState } from "@_types/authorization";
-export type MsalSeleniumContextType = ReactReduxContextValue<{ msalSelenium: MsalSeleniumState }, any> | null;
+// #region provider and context
+export const MsalSeleniumProvider = ({ children }: React.PropsWithChildren<object>) => {
+	const [state, dispatch] = useReducer(msalSeleniumReducer, initialState);
 
-const MsalSeleniumContext = React.createContext<MsalSeleniumContextType>(null);
-
-/**
- * Provider component for MSAL Selenium authentication.
- * @param param0 - The children components to be rendered within the provider.
- * @returns The provider component wrapping the children.
- * @example
- * <MsalProvider instance={msalInstance}>
- *   <MsalSeleniumProvider>
- *     <App />
- *   </MsalSeleniumProvider>
- * </MsalProvider>
- */
-const MsalSeleniumProvider = ({ children }: React.PropsWithChildren<object>) => {
-	const store = setupStore({ msalSelenium: initialState });
-	return (
-		<Provider store={store} context={MsalSeleniumContext}>
-			{children}
-		</Provider>
-	);
+	return <MsalSeleniumContext.Provider value={{ state, dispatch }}>{children}</MsalSeleniumContext.Provider>;
 };
-const useMsalSeleniumSelector: UseSelector<MsalSeleniumState> = createSelectorHook(MsalSeleniumContext);
-const useMsalSeleniumAuthorizationSelector: UseSelector<MsalSeleniumState["authorization"]> = createSelectorHook(MsalSeleniumContext);
-// #endregion
+//TODO! figure out how to do the whole thing like this but get the jsdocs workijng for the types
+export { default as useSelectorMsal } from "@hooks/useSelectorMsal";
+export { default as useSelectorAuthentication } from "@hooks/useSelectorAuthentication";
 
-export {
-	loginWithBearerToken,
-	MsalSeleniumProvider,
-	useAuthentication,
-	useCheckForSeleniumTokensInSessionStorage,
-	useHandleMsalSeleniumLogout,
-	useMsalSelenium,
-	useMsalSeleniumAuthorizationSelector,
-	useMsalSeleniumSelector,
-};
+//#endregion
+
+export { loginWithBearerToken, useAuthentication, useCheckForSeleniumTokensInSessionStorage, useHandleMsalSeleniumLogout, useMsalSelenium };

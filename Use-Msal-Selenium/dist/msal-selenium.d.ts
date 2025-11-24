@@ -1,15 +1,10 @@
 import { AadTokenResponse } from './types/authorization';
-import { AuthorizationState } from './types/authorization';
 import { CheckForResponseType } from './hooks/useCheckForSeleniumTokensInSessionStore';
 import { Configuration } from '@azure/msal-browser';
 import { default as default_2 } from 'react';
 import { JSX as JSX_2 } from 'react/jsx-runtime';
-import { MsalSeleniumState } from './types/authorization';
-import { MsalState } from './types/authorization';
-import { ReactReduxContextValue } from 'react-redux';
-import { UseSelector } from 'react-redux';
-
-export { AuthorizationState }
+import { default as useSelectorAuthentication } from './hooks/useSelectorAuthentication';
+import { default as useSelectorMsal } from './hooks/useSelectorMsal';
 
 /**
  * Logs in with a bearer token.
@@ -19,26 +14,7 @@ export { AuthorizationState }
  */
 export declare const loginWithBearerToken: (token: AadTokenResponse, scopes: string[], clientId: string) => Promise<void>;
 
-export declare type MsalSeleniumContextType = ReactReduxContextValue<{
-    msalSelenium: MsalSeleniumState;
-}, any> | null;
-
-/**
- * Provider component for MSAL Selenium authentication.
- * @param param0 - The children components to be rendered within the provider.
- * @returns The provider component wrapping the children.
- * @example
- * <MsalProvider instance={msalInstance}>
- *   <MsalSeleniumProvider>
- *     <App />
- *   </MsalSeleniumProvider>
- * </MsalProvider>
- */
 export declare const MsalSeleniumProvider: ({ children }: default_2.PropsWithChildren<object>) => JSX_2.Element;
-
-export { MsalSeleniumState }
-
-export { MsalState }
 
 /**
  * Sets up the authentication for the app from MSAL and handles token expiration.
@@ -82,8 +58,8 @@ export declare function useMsalSelenium(msalConfig: Configuration, tenantId: str
     expiresOn: string | null;
 };
 
-export declare const useMsalSeleniumAuthorizationSelector: UseSelector<MsalSeleniumState["authorization"]>;
+export { useSelectorAuthentication }
 
-export declare const useMsalSeleniumSelector: UseSelector<MsalSeleniumState>;
+export { useSelectorMsal }
 
 export { }

@@ -7,10 +7,10 @@ import ClaimsTable from "@components/account/ClaimsTable";
 import DecodedToken from "@components/account/DecodedToken";
 import Typography from "@mui/material/Typography";
 import { jwtDecode } from "jwt-decode";
-import { useMsalSeleniumAuthorizationSelector } from "msal-selenium";
+import { useSelectorAuthentication } from "msal-selenium";
 
 const Authenticated = () => {
-	const authorization = useMsalSeleniumAuthorizationSelector((state) => state.authorization);
+	const authorization = useSelectorAuthentication();
 	const jwt = authorization?.accessToken ? jwtDecode(authorization?.accessToken) : null;
 	const decodedToken = JSON.stringify(jwt, null, 2);
 	const accessTokenTabId = "access-token-tab";
