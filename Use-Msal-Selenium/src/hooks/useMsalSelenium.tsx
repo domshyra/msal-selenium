@@ -1,32 +1,32 @@
 import { useEffect, useState } from "react";
 
-import { Configuration } from "@azure/msal-browser";
 import { setTokenForSelenium } from "@authentication/selenium";
 import { useAccessTokenConfig } from "./useAccessTokenConfig";
-import { useAuthorizeForRedux } from "./useAuthorizeForRedux";
+import { useAuthorizeForContext } from "./useAuthorizeForContext";
 import { useCheckForSeleniumTokensInSessionStorage } from "./useCheckForSeleniumTokensInSessionStore";
 import useInitializeMsal from "./useInitializeMsal";
 import { useMsal } from "@azure/msal-react";
+import useMsalSeleniumConfiguration from "./useMsalSeleniumConfiguration";
 import useMsalSeleniumDispatch from "./useMsalSeleniumDispatch";
 
 /**
  * Custom hook to handle MSAL authentication specifically for Selenium testing.
  * It initializes MSAL, checks for Selenium tokens in session storage, and acquires tokens silently.
- * @param msalConfig - The MSAL configuration.
  * @param tenantId - The tenant ID for the authentication.
  * @param scopes - The scopes for which the token is requested.
  * @param skip - Optional flag to skip the Selenium token handling.
  * @param showLogs - Flag to show logs during the process.
  * @returns An object containing the token expiration time and initialization status.
  */
-export function useMsalSelenium(msalConfig: Configuration, tenantId: string, scopes: string[], skip?: boolean, showLogs: boolean = false) {
+export function useMsalSelenium(skip?: boolean, showLogs: boolean = false) {
 	const { instance } = useMsal();
-	const authorize = useAuthorizeForRedux();
+	const authorize = useAuthorizeForContext();
 	const dispatch = useMsalSeleniumDispatch();
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);
+	const { configuration: msalConfig, tenantId, scopes } = useMsalSeleniumConfiguration();
 
 	const initialized = useInitializeMsal();
-	const accessTokenConfig = useAccessTokenConfig(tenantId, scopes);
+	const accessTokenConfig = useAccessTokenConfig();
 
 	const { seleniumSessionStorage, seleniumAccount } = useCheckForSeleniumTokensInSessionStorage();
 

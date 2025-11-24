@@ -1,4 +1,6 @@
-import { IdTokenClaims, TenantProfile } from "@azure/msal-browser";
+import { Configuration, IdTokenClaims, TenantProfile } from "@azure/msal-browser";
+
+import { IPublicClientApplication } from "@azure/msal-browser/lib/types";
 
 export type Account = {
 	email: string;
@@ -26,6 +28,14 @@ export type AuthorizationState = {
 export type MsalSeleniumState = {
 	authorization: AuthorizationState;
 	msal: MsalState;
+	msalSeleniumConfiguration: MsalSeleniumConfiguration | undefined;
+};
+
+export type MsalSeleniumConfiguration = {
+	configuration: Configuration;
+	tenantId: string;
+	scopes: string[];
+	instance: IPublicClientApplication;
 };
 
 export interface MsalCredentialEntity {

@@ -1,8 +1,6 @@
 import { MsalAuthenticationTemplate, useMsal } from "@azure/msal-react";
-import { msalConfig, scopes, tenantId } from "./msalConfig";
-import { useAuthentication, useCheckForSeleniumTokensInSessionStorage } from "msal-selenium";
+import { useAuthentication, useCheckForSeleniumTokensInSessionStorage, useSelectorAuthentication, useSelectorMsal } from "msal-selenium";
 import { useCallback, useMemo } from "react";
-import { useSelectorAuthentication, useSelectorMsal } from "msal-selenium";
 
 import Forbidden from "@pages/Forbidden";
 import { InteractionType } from "@azure/msal-browser";
@@ -11,7 +9,7 @@ import LocalDebugging from "./LocalDebuggin";
 import { Outlet } from "react-router-dom";
 
 function ProtectedRoute() {
-	useAuthentication(msalConfig, tenantId, scopes);
+	useAuthentication();
 	const { inProgress } = useMsal();
 	const authorization = useSelectorAuthentication();
 	const initialized = useSelectorMsal().initialized;

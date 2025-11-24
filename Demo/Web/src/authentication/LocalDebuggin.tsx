@@ -14,6 +14,13 @@ const LocalDebugging: React.FC = () => {
 	const msalAuthenticated = useIsAuthenticated(accountToUse);
 
 	const authorizationObjectIsValid = authorization.accessToken != null && authorization.accessToken !== undefined;
+	const userIsString = userIsInteractive
+		? "User is interactive"
+		: msalAuthenticated && !userIsInteractive
+			? "msal-selenium authenticated"
+			: authorization.accessToken
+				? "user used login js method"
+				: "No interactive user";
 	if (isLocal()) {
 		return (
 			<>
@@ -25,7 +32,9 @@ const LocalDebugging: React.FC = () => {
 						</li>
 						<li>
 							authorization:{" "}
-							<span style={{ color: authorizationObjectIsValid ? "green" : "red" }}>{JSON.stringify(authorization)}</span>
+							<span style={{ color: authorizationObjectIsValid ? "green" : "red", wordBreak: "break-word" }}>
+								{JSON.stringify(authorization)}
+							</span>
 						</li>
 						<li>
 							renderForMsalSelenium:{" "}
@@ -62,10 +71,13 @@ const LocalDebugging: React.FC = () => {
 							msalAuthenticated: <span style={{ color: msalAuthenticated ? "green" : "red" }}>{String(msalAuthenticated)}</span>
 						</li>
 						<li>
-							userIsInteractive:{" "}
-							<span style={{ color: userIsInteractive || (msalAuthenticated && !userIsInteractive) ? "green" : "red" }}>
-								{String(userIsInteractive)}
+							access token:{" "}
+							<span style={{ color: authorization.accessToken ? "green" : "red" }}>
+								{String(authorization.accessToken?.length > 0)}
 							</span>
+						</li>
+						<li>
+							userIsInteractive: <span style={{ color: userIsString !== "No interactive user" ? "green" : "red" }}>{userIsString}</span>
 						</li>
 					</ul>
 				</div>

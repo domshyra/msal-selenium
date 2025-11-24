@@ -2,6 +2,7 @@ import { AccountInfo, SilentRequest } from "@azure/msal-browser";
 
 import { buildTenantProfile } from "@authentication/authorization";
 import { useCallback } from "react";
+import useMsalSeleniumConfiguration from "./useMsalSeleniumConfiguration";
 
 /**
  * Custom hook to create an access token configuration for MSAL.
@@ -10,7 +11,8 @@ import { useCallback } from "react";
  * @param scopes - The scopes for which the token is requested.
  * @returns A function that takes an AccountInfo object and returns a SilentRequest configuration.
  */
-export function useAccessTokenConfig(tenantId: string, scopes: string[]) {
+export function useAccessTokenConfig() {
+	const { tenantId, scopes } = useMsalSeleniumConfiguration();
 	return useCallback(
 		(account: AccountInfo) => {
 			return {

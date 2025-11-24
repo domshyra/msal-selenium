@@ -8,7 +8,7 @@ import useMsalSeleniumDispatch from "./useMsalSeleniumDispatch";
 /**
  * Custom hook to handle authorization logic.
  */
-export function useAuthorizeForRedux() {
+export function useAuthorizeForContext() {
 	const dispatch = useMsalSeleniumDispatch();
 
 	return useCallback(

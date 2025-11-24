@@ -1,6 +1,7 @@
 import { ReactNode, useCallback, useEffect } from "react";
 import { setOffline, setOnline } from "@slices/connectionStatus";
-import { useAppDispatch, useAppSelector } from "@redux/hooks";
+
+import { useAppDispatch } from "@redux/hooks";
 
 /**
  * Renders the children components and manages the online/offline status of the application.
@@ -11,7 +12,6 @@ import { useAppDispatch, useAppSelector } from "@redux/hooks";
  * @returns {JSX.Element} The rendered Offline component.
  */
 const Offline = ({ children }: { children: ReactNode }): JSX.Element => {
-	const { online, offlineAt, onlineAt } = useAppSelector((state) => state.connectionStatus);
 	const dispatch = useAppDispatch();
 
 	const appOnline = useCallback(() => {
@@ -47,17 +47,6 @@ const Offline = ({ children }: { children: ReactNode }): JSX.Element => {
 			appOffline();
 		}
 	}, [appOffline, appOnline]);
-
-	// Log the online status and the time of the last online and offline events
-	useEffect(() => {
-		console.table([
-			{
-				status: online ? "Online" : "Offline",
-				"Offline at": offlineAt ? new Date(JSON.parse(offlineAt)).toLocaleString() : "never",
-				"Online at": onlineAt ? new Date(JSON.parse(onlineAt)).toLocaleString() : "never",
-			},
-		]);
-	}, [online, offlineAt, onlineAt]);
 
 	return <>{children}</>;
 };

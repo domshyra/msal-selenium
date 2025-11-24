@@ -56,7 +56,6 @@ function retrieveAuthenticationTokens() {
 //TODO! update with logger
 /**
  * Sets the token for Selenium testing.
- * @param msalConfig - The MSAL configuration.
  * @param tenantId - The tenant Id.
  * @param scopes - The scopes associated with the access token.
  * @param showLogs - Flag to show logs during the process.
