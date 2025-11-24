@@ -1,5 +1,8 @@
 import { AuthorizationState, MsalSeleniumConfiguration, MsalSeleniumState } from "@_types/authorization";
 
+import { Configuration } from "@azure/msal-browser";
+import { IPublicClientApplication } from "@azure/msal-browser/lib/types";
+
 export const initialState: MsalSeleniumState = {
 	authorization: {
 		accessToken: null,
@@ -17,7 +20,12 @@ export const initialState: MsalSeleniumState = {
 		usingSelenium: false,
 		failedToInitialize: undefined,
 	},
-	msalSeleniumConfiguration: undefined,
+	msalSeleniumConfiguration: {
+		configuration: {} as Configuration,
+		tenantId: "",
+		scopes: [],
+		instance: {} as IPublicClientApplication,
+	},
 };
 
 const setAuthorizationAction = "SET_AUTHORIZATION";
@@ -102,15 +110,19 @@ function setLogoutInternal(state: MsalSeleniumState) {
 }
 function setConfigurationInternal(state: MsalSeleniumState, payload: MsalSeleniumConfiguration) {
 	if (!payload) {
+		console.error("MsalSeleniumConfiguration payload is undefined", payload);
 		throw new Error("MsalSeleniumConfiguration payload is required");
 	}
 	if (!payload.instance) {
+		console.error("MsalSeleniumConfiguration instance is undefined", payload);
 		throw new Error("MsalSeleniumConfiguration instance is required");
 	}
 	if (!payload.tenantId) {
+		console.error("MsalSeleniumConfiguration tenantId is undefined", payload);
 		throw new Error("MsalSeleniumConfiguration tenantId is required");
 	}
 	if (!payload.configuration) {
+		console.error("MsalSeleniumConfiguration configuration is undefined", payload);
 		throw new Error("MsalSeleniumConfiguration configuration is required");
 	}
 	state.msalSeleniumConfiguration = {

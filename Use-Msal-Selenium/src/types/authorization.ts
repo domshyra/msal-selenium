@@ -28,7 +28,7 @@ export type AuthorizationState = {
 export type MsalSeleniumState = {
 	authorization: AuthorizationState;
 	msal: MsalState;
-	msalSeleniumConfiguration: MsalSeleniumConfiguration | undefined;
+	msalSeleniumConfiguration: MsalSeleniumConfiguration;
 };
 
 export type MsalSeleniumConfiguration = {

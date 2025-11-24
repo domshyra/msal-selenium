@@ -5,6 +5,7 @@ const useMsalSeleniumDispatch = () => {
 	const { dispatch } = useContext(MsalSeleniumContext);
 
 	if (!dispatch) {
+		console.error("MsalSeleniumContext dispatch is undefined", MsalSeleniumContext);
 		throw new Error("useMsalSeleniumDispatch must be used within a MsalSeleniumProvider");
 	}
 

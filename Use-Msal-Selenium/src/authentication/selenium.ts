@@ -154,6 +154,7 @@ function checkForSeleniumAuthenticationResultErrors(authResult: AuthenticationRe
 	let errorMessage: string = "";
 	if (authResult == null) {
 		errorMessage = "Authentication result is null.\n";
+		console.error(errorMessage);
 		throw new Error(errorMessage);
 	}
 	if (authResult.account == null) {
@@ -164,6 +165,7 @@ function checkForSeleniumAuthenticationResultErrors(authResult: AuthenticationRe
 	}
 
 	if (errorMessage.length > 0) {
+		console.error(errorMessage);
 		throw new Error(errorMessage);
 	}
 }

@@ -21,6 +21,9 @@ const LocalDebugging: React.FC = () => {
 			: authorization.accessToken
 				? "user used login js method"
 				: "No interactive user";
+	if (!msalAuthenticated) {
+		console.error("MSAL authentication failed");
+	}
 	if (isLocal()) {
 		return (
 			<>

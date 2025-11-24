@@ -15,7 +15,7 @@ const AppBar = () => {
 	const [anchorEl, setAnchorEl] = useState<Element | null>(null);
 	const open = Boolean(anchorEl);
 	const authorization = useSelectorAuthentication();
-	const accessToken = authorization?.accessToken;
+	const isValidToken = authorization?.accessToken?.length > 0;
 
 	const handleClick = (event: { currentTarget: Element }) => {
 		setAnchorEl(event.currentTarget);
@@ -25,7 +25,7 @@ const AppBar = () => {
 	};
 	const hamburgerMenus = (items: MenuItemProps[]) => {
 		return items
-			.filter((x) => (accessToken && x.protected) || !x.protected)
+			.filter((x) => (isValidToken && x.protected) || !x.protected)
 			.map((item) => (
 				<Link underline="none" component={NavLink} to={item.path} key={item.path}>
 					<MenuItem onClick={handleClose} aria-label={`Show ${item.label}`} title={`Show ${item.label}`}>
@@ -39,7 +39,7 @@ const AppBar = () => {
 
 	return (
 		<AppBarView
-			accessToken={accessToken}
+			isTokenValid={isValidToken}
 			anchorEl={anchorEl}
 			hamburgerMenus={hamburgerMenus}
 			handleClick={handleClick}

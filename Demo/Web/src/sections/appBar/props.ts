@@ -1,7 +1,7 @@
 import { MenuItemProps } from "@fragments/appBar/props";
 
 export type AppBarViewProps = {
-	accessToken: string | null;
+	isTokenValid: boolean;
 	anchorEl: Element | null;
 	hamburgerMenus: (items: MenuItemProps[]) => JSX.Element[];
 	handleClick: (event: { currentTarget: Element }) => void;

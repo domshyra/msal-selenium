@@ -10,7 +10,7 @@ import { authenticated as authedRoute } from "@constants/routes";
 import { useIsAuthenticated } from "@azure/msal-react";
 
 const MediumScreenMenu = (props: MenuProps) => {
-	const { accessToken } = props;
+	const { isTokenValid: accessToken } = props;
 	const authenticated = useIsAuthenticated();
 
 	const showAuthedElements = accessToken && authenticated;
