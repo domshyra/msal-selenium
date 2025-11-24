@@ -76,7 +76,7 @@ export default function useAuthentication(isOnline = true, showLogs: boolean = f
 				// 	},
 				// });
 			}
-		} catch (error: any) {
+		} catch (error) {
 			if (error instanceof InteractionRequiredAuthError) {
 				console.log("Silent token acquisition failed, interaction required");
 				// appInsights.trackEvent({ name: "Silent token acquisition failed, interaction required" });

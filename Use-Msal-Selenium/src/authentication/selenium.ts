@@ -143,7 +143,7 @@ async function setTokenForSelenium(
 		if (showLogs) console.log("Tokens set for Selenium");
 
 		return authenticationResult;
-	} catch (error: any) {
+	} catch (error) {
 		console.error(error);
 	}
 
