@@ -6,11 +6,12 @@ import {
 import { PropsWithChildren, useEffect, useReducer } from "react";
 import msalSeleniumReducer, { initialState, setConfigurationAction } from "./reducers/msalSeleniumReducer";
 
+import { AccountInfo } from "@azure/msal-browser";
 import { MsalProvider } from "@azure/msal-react";
 import MsalSeleniumContext from "@context/msalSeleniumContext";
 import { loginWithBearerToken as loginWithBearerTokenInternal } from "@authentication/authorization";
-import useAuthenticationInternal from "@hooks/useAuthentication";
 import useHandleMsalSeleniumLogoutInternal from "@hooks/useHandleMsalSeleniumLogout";
+import useMsalSeleniumAuthenticationInternal from "@hooks/useMsalSeleniumAuthentication";
 import { useMsalSelenium as useMsalSeleniumInternal } from "@hooks/useMsalSelenium";
 
 //TODO! export htose is a better way as to not redefine the types each time
@@ -42,13 +43,23 @@ function useHandleMsalSeleniumLogout() {
 
 /**
  * Sets up the authentication for the app from MSAL and handles token expiration.
+ * @param account - The account information for the user. accounts[0] from useMsal().
  * @param isOnline - Indicates if the application is online.
  * @param skipSelenium - Optional flag to skip Selenium integration.
  * @param showLogs - Optional flag to show logs during the process.
  * @param skipRefresh - Optional flag to skip token refresh.
+ * @returns An object indicating if the user is MSAL authenticated.
  */
-function useAuthentication(isOnline?: boolean, showLogs?: boolean, skipSelenium?: boolean, skipRefresh?: boolean): void {
-	return useAuthenticationInternal(isOnline, showLogs, skipSelenium, skipRefresh);
+function useMsalSeleniumAuthentication(
+	account: AccountInfo,
+	isOnline?: boolean,
+	showLogs?: boolean,
+	skipSelenium?: boolean,
+	skipRefresh?: boolean
+): {
+	isMsalAuthenticated: boolean;
+} {
+	return useMsalSeleniumAuthenticationInternal(account, isOnline, showLogs, skipSelenium, skipRefresh);
 }
 
 /**
@@ -106,4 +117,11 @@ export { default as useSelectorMsal } from "@hooks/useSelectorMsal";
 
 //#endregion
 
-export { loginWithBearerToken, useAuthentication, useCheckForSeleniumTokensInSessionStorage, useHandleMsalSeleniumLogout, useMsalSelenium };
+export {
+	loginWithBearerToken,
+	useCheckForSeleniumTokensInSessionStorage,
+	useHandleMsalSeleniumLogout,
+	useMsalSelenium,
+	useMsalSeleniumAuthentication,
+};
+

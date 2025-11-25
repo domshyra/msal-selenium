@@ -17,18 +17,20 @@ const root = ReactDOM.createRoot(document.getElementById("root") as HTMLElement)
 root.render(
 	<React.StrictMode>
 		<ReduxProvider store={store}>
-			<MsalSeleniumProvider
-				configuration={{
-					configuration,
-					tenantId,
-					scopes,
-					instance,
-				}}
-			>
-				<Offline>
-					<App />
-				</Offline>
-			</MsalSeleniumProvider>
+			<MsalProvider instance={instance}>
+				<MsalSeleniumProvider
+					configuration={{
+						configuration,
+						tenantId,
+						scopes,
+						instance,
+					}}
+				>
+					<Offline>
+						<App />
+					</Offline>
+				</MsalSeleniumProvider>
+			</MsalProvider>
 		</ReduxProvider>
 	</React.StrictMode>
 );

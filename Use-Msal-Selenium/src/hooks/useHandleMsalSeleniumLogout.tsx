@@ -2,7 +2,7 @@ import { IPublicClientApplication } from "@azure/msal-browser";
 import { setLogout } from "@reducers/msalSeleniumReducer";
 import { useCallback } from "react";
 import { useCheckForSeleniumTokensInSessionStorage } from "./useCheckForSeleniumTokensInSessionStore";
-import { useMsal } from "@azure/msal-react";
+import useMsalSeleniumConfiguration from "./useMsalSeleniumConfiguration";
 import useMsalSeleniumDispatch from "./useMsalSeleniumDispatch";
 
 /**
@@ -10,7 +10,7 @@ import useMsalSeleniumDispatch from "./useMsalSeleniumDispatch";
  * @returns A function to handle logout.
  */
 const useHandleMsalSeleniumLogout = () => {
-	const { instance } = useMsal();
+	const { instance } = useMsalSeleniumConfiguration();
 	const dispatch = useMsalSeleniumDispatch();
 	const { seleniumAccount, clearSeleniumSessionStorage } = useCheckForSeleniumTokensInSessionStorage();
 

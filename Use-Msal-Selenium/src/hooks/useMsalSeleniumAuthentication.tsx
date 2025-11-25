@@ -1,36 +1,44 @@
+import { AccountInfo, InteractionRequiredAuthError } from "@azure/msal-browser";
 import { useCallback, useEffect } from "react";
 
-import { InteractionRequiredAuthError } from "@azure/msal-browser";
 import { getExpirationTimes } from "@tools/datetime";
 import { useAccessTokenConfig } from "./useAccessTokenConfig";
 import { useAuthorizeForContext } from "./useAuthorizeForContext";
 import { useCheckForSeleniumTokensInSessionStorage } from "./useCheckForSeleniumTokensInSessionStore";
 import useInitializeMsal from "./useInitializeMsal";
-import { useMsal } from "@azure/msal-react";
+import { useIsAuthenticated } from "@azure/msal-react";
 import { useMsalSelenium } from "./useMsalSelenium";
+import useMsalSeleniumConfiguration from "./useMsalSeleniumConfiguration";
 import useSelectorAuthentication from "./useSelectorAuthentication";
 import { useState } from "react";
 
 //TODO! add some way to track events or log if a user wants
-
+//TODO! use mutiple accounts, but not for selneium testing
 /**
  * Sets up the authentication for the app from MSAL and handles token expiration.
- * @param scopes - The scopes associated with the access token.
+ * @param account - The account information for the user. accounts[0] from useMsal().
  * @param isOnline - Indicates if the application is online.
  * @param skipSelenium - Optional flag to skip Selenium integration.
  * @param showLogs - Optional flag to show logs during the process.
  * @param skipRefresh - Optional flag to skip token refresh.
+ * @returns An object indicating if the user is MSAL authenticated.
  */
-export default function useAuthentication(isOnline = true, showLogs: boolean = false, skipSelenium?: boolean, skipRefresh?: boolean) {
+export default function useMsalSeleniumAuthentication(
+	account: AccountInfo,
+	isOnline = true,
+	showLogs: boolean = false,
+	skipSelenium?: boolean,
+	skipRefresh?: boolean
+) {
+	const { instance } = useMsalSeleniumConfiguration();
 	const authorization = useSelectorAuthentication();
 	const initialized = useInitializeMsal();
-	const { instance, accounts } = useMsal();
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);
 	const authorize = useAuthorizeForContext();
 	const accessTokenConfig = useAccessTokenConfig();
 	const selenium = useMsalSelenium(skipSelenium, showLogs);
-	const { seleniumAccount, seleniumSessionStorage } = useCheckForSeleniumTokensInSessionStorage();
-	const account = accounts[0];
+	const { seleniumAccount, seleniumSessionStorage, accountToUse } = useCheckForSeleniumTokensInSessionStorage();
+	const isMsalAuthenticated = useIsAuthenticated(accountToUse);
 
 	useEffect(() => {
 		if (initialized && selenium.expiresOn) {
@@ -96,9 +104,7 @@ export default function useAuthentication(isOnline = true, showLogs: boolean = f
 			acquireToken();
 		}
 	}, [
-		accounts,
 		instance,
-		accounts.length,
 		authorization?.accessToken,
 		authorization.expiresOn,
 		acquireToken,
@@ -134,4 +140,6 @@ export default function useAuthentication(isOnline = true, showLogs: boolean = f
 			};
 		}
 	}, [expiresOn, acquireToken, skipRefresh]);
+
+	return { isMsalAuthenticated };
 }

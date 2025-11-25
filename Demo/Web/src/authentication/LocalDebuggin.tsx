@@ -3,15 +3,17 @@ import { useIsAuthenticated, useMsal } from "@azure/msal-react";
 
 import React from "react";
 import { isLocal } from "@tools/env";
+import { useMsalSeleniumAuthentication } from "msal-selenium";
 
 const LocalDebugging: React.FC = () => {
-	const { inProgress } = useMsal();
+	const { inProgress, accounts } = useMsal();
 	const authorization = useSelectorAuthentication();
 	const initialized = useSelectorMsal().initialized;
 	const userHasRoles: boolean | undefined = authorization?.userRoles ? authorization.userRoles.length > 0 : undefined;
 	const { renderForMsalSelenium, renderMsalTemplateSection, userIsInteractive, seleniumAccount, accountToUse } =
 		useCheckForSeleniumTokensInSessionStorage();
 	const msalAuthenticated = useIsAuthenticated(accountToUse);
+	const { isMsalAuthenticated } = useMsalSeleniumAuthentication();
 
 	const authorizationObjectIsValid = authorization.accessToken != null && authorization.accessToken !== undefined;
 	const userIsString = userIsInteractive
@@ -72,6 +74,12 @@ const LocalDebugging: React.FC = () => {
 						</li>
 						<li>
 							msalAuthenticated: <span style={{ color: msalAuthenticated ? "green" : "red" }}>{String(msalAuthenticated)}</span>
+						</li>
+						<li>
+							isMsalAuthenticated: <span style={{ color: isMsalAuthenticated ? "green" : "red" }}>{String(isMsalAuthenticated)}</span>
+						</li>
+						<li>
+							account from msal: <span style={{ color: accounts[0] ? "green" : "red" }}>{JSON.stringify(accounts[0])}</span>
 						</li>
 						<li>
 							access token:{" "}

@@ -5,7 +5,6 @@ import { useAccessTokenConfig } from "./useAccessTokenConfig";
 import { useAuthorizeForContext } from "./useAuthorizeForContext";
 import { useCheckForSeleniumTokensInSessionStorage } from "./useCheckForSeleniumTokensInSessionStore";
 import useInitializeMsal from "./useInitializeMsal";
-import { useMsal } from "@azure/msal-react";
 import useMsalSeleniumConfiguration from "./useMsalSeleniumConfiguration";
 import useMsalSeleniumDispatch from "./useMsalSeleniumDispatch";
 
@@ -19,11 +18,10 @@ import useMsalSeleniumDispatch from "./useMsalSeleniumDispatch";
  * @returns An object containing the token expiration time and initialization status.
  */
 export function useMsalSelenium(skip?: boolean, showLogs: boolean = false) {
-	const { instance } = useMsal();
 	const authorize = useAuthorizeForContext();
 	const dispatch = useMsalSeleniumDispatch();
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);
-	const { configuration: msalConfig, tenantId, scopes } = useMsalSeleniumConfiguration();
+	const { instance, configuration: msalConfig, tenantId, scopes } = useMsalSeleniumConfiguration();
 
 	const initialized = useInitializeMsal();
 	const accessTokenConfig = useAccessTokenConfig();

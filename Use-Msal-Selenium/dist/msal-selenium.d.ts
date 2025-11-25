@@ -1,4 +1,5 @@
 import { AadTokenResponse } from './types/authorization';
+import { AccountInfo } from '@azure/msal-browser';
 import { CheckForResponseType } from './hooks/useCheckForSeleniumTokensInSessionStore';
 import { JSX as JSX_2 } from 'react/jsx-runtime';
 import { MsalSeleniumConfiguration } from './types/authorization';
@@ -18,15 +19,6 @@ export declare const MsalSeleniumProvider: ({ configuration, children }: MsalSel
 export declare type MsalSeleniumProviderProps = PropsWithChildren<{
     configuration: MsalSeleniumConfiguration;
 }>;
-
-/**
- * Sets up the authentication for the app from MSAL and handles token expiration.
- * @param isOnline - Indicates if the application is online.
- * @param skipSelenium - Optional flag to skip Selenium integration.
- * @param showLogs - Optional flag to show logs during the process.
- * @param skipRefresh - Optional flag to skip token refresh.
- */
-export declare function useAuthentication(isOnline?: boolean, showLogs?: boolean, skipSelenium?: boolean, skipRefresh?: boolean): void;
 
 /**
  * Custom hook to check for Selenium tokens in session storage.
@@ -53,6 +45,19 @@ export declare function useHandleMsalSeleniumLogout(): () => void;
  */
 export declare function useMsalSelenium(skip?: boolean, showLogs?: boolean): {
     expiresOn: string | null;
+};
+
+/**
+ * Sets up the authentication for the app from MSAL and handles token expiration.
+ * @param account - The account information for the user. accounts[0] from useMsal().
+ * @param isOnline - Indicates if the application is online.
+ * @param skipSelenium - Optional flag to skip Selenium integration.
+ * @param showLogs - Optional flag to show logs during the process.
+ * @param skipRefresh - Optional flag to skip token refresh.
+ * @returns An object indicating if the user is MSAL authenticated.
+ */
+export declare function useMsalSeleniumAuthentication(account: AccountInfo, isOnline?: boolean, showLogs?: boolean, skipSelenium?: boolean, skipRefresh?: boolean): {
+    isMsalAuthenticated: boolean;
 };
 
 export { useSelectorAuthentication }
