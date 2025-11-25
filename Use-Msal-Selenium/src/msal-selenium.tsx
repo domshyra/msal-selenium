@@ -7,7 +7,6 @@ import { PropsWithChildren, useEffect, useReducer } from "react";
 import msalSeleniumReducer, { initialState, setConfigurationAction } from "./reducers/msalSeleniumReducer";
 
 import { AccountInfo } from "@azure/msal-browser";
-import { MsalProvider } from "@azure/msal-react";
 import MsalSeleniumContext from "@context/msalSeleniumContext";
 import { loginWithBearerToken as loginWithBearerTokenInternal } from "@authentication/authorization";
 import useHandleMsalSeleniumLogoutInternal from "@hooks/useHandleMsalSeleniumLogout";
@@ -106,9 +105,9 @@ export const MsalSeleniumProvider = ({ configuration, children }: MsalSeleniumPr
 	}, [configuration]);
 
 	return (
-		<MsalProvider instance={configuration.instance}>
-			<MsalSeleniumContext.Provider value={{ state, dispatch }}>{children}</MsalSeleniumContext.Provider>
-		</MsalProvider>
+		// <MsalProvider instance={configuration.instance}>
+		<MsalSeleniumContext.Provider value={{ state, dispatch }}>{children}</MsalSeleniumContext.Provider>
+		// </MsalProvider>
 	);
 };
 //TODO! figure out how to do the whole thing like this but get the jsdocs working for the types
