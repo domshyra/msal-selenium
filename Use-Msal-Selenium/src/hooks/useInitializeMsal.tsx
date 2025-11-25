@@ -26,12 +26,11 @@ const useInitializeMsal = () => {
 			} catch (error) {
 				console.error("MSAL initialization failed:", error);
 				console.error(JSON.stringify(instance));
-				console.error(JSON.stringify(instance.getConfiguration()));
 				//TODO! track this to the logger some how
 				setMsalFailedToInitializeCallback();
 			}
 		};
-		if (!initialized) {
+		if (!initialized && instance) {
 			// Only initialize if MSAL is not already initialized
 			initializeMsal();
 		}

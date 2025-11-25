@@ -1,0 +1,8 @@
+{
+	"name": "msal-selenium-monorepo",
+	"version": "1.0.0",
+	"private": true,
+	"scripts": {
+		"rebuild-msal-selenium-pkg": "npm run build --prefix Use-Msal-Selenium && echo \"removing node modules\" && rm -rf Demo/Web/node_modules/msal-selenium && echo \"node modules removed\" && npm install --prefix Demo/Web"
+	}
+}
