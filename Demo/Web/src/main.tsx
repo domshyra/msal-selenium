@@ -1,7 +1,6 @@
 import { msalConfig as configuration, scopes, tenantId } from "./authentication/msalConfig";
 
 import App from "./main/App";
-import { MsalProvider } from "@azure/msal-react";
 import { MsalSeleniumProvider } from "msal-selenium";
 import Offline from "./components/offline/Offline";
 import { PublicClientApplication } from "@azure/msal-browser";
@@ -17,20 +16,18 @@ const root = ReactDOM.createRoot(document.getElementById("root") as HTMLElement)
 root.render(
 	<React.StrictMode>
 		<ReduxProvider store={store}>
-			<MsalProvider instance={instance}>
-				<MsalSeleniumProvider
-					configuration={{
-						configuration,
-						tenantId,
-						scopes,
-						instance,
-					}}
-				>
-					<Offline>
-						<App />
-					</Offline>
-				</MsalSeleniumProvider>
-			</MsalProvider>
+			<MsalSeleniumProvider
+				configuration={{
+					configuration,
+					tenantId,
+					scopes,
+					instance,
+				}}
+			>
+				<Offline>
+					<App />
+				</Offline>
+			</MsalSeleniumProvider>
 		</ReduxProvider>
 	</React.StrictMode>
 );

@@ -41,7 +41,7 @@ export type CheckForResponseType = {
  *  - clearSeleniumSessionStorage: Function to clear all Selenium-related tokens from session storage.
  *  - userIsInteractive: Boolean indicating if the user is interactive (not using Selenium and no tokens in session storage, and MSAL is initialized).
  */
-export function useCheckForSeleniumTokensInSessionStorage(): CheckForResponseType {
+function useCheckForSeleniumTokensInSessionStorage(): CheckForResponseType {
 	const msalInitialized = useSelectorMsal().initialized;
 	const [usingSeleniumTokensVersion, setUsingSeleniumTokensVersion] = useState(0);
 	const [seleniumTokensInSessionStorage, setSeleniumTokensInSessionStorage] = useState(0);
@@ -106,3 +106,5 @@ export function useCheckForSeleniumTokensInSessionStorage(): CheckForResponseTyp
 		userIsInteractive,
 	};
 }
+
+export default useCheckForSeleniumTokensInSessionStorage;

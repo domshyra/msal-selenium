@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { setTokenForSelenium } from "@authentication/selenium";
 import { useAccessTokenConfig } from "./useAccessTokenConfig";
 import { useAuthorizeForContext } from "./useAuthorizeForContext";
-import { useCheckForSeleniumTokensInSessionStorage } from "./useCheckForSeleniumTokensInSessionStore";
+import useCheckForSeleniumTokensInSessionStorage from "./useCheckForSeleniumTokensInSessionStore";
 import useInitializeMsal from "./useInitializeMsal";
 import useMsalSeleniumConfiguration from "./useMsalSeleniumConfiguration";
 import useMsalSeleniumDispatch from "./useMsalSeleniumDispatch";
@@ -17,7 +17,7 @@ import useMsalSeleniumDispatch from "./useMsalSeleniumDispatch";
  * @param showLogs - Flag to show logs during the process.
  * @returns An object containing the token expiration time and initialization status.
  */
-export function useMsalSelenium(skip?: boolean, showLogs: boolean = false) {
+function useMsalSelenium(skip?: boolean, showLogs: boolean = false) {
 	const authorize = useAuthorizeForContext();
 	const dispatch = useMsalSeleniumDispatch();
 	const [expiresOn, setExpiresOn] = useState<null | string>(null);
@@ -66,3 +66,5 @@ export function useMsalSelenium(skip?: boolean, showLogs: boolean = false) {
 
 	return { expiresOn };
 }
+
+export default useMsalSelenium;

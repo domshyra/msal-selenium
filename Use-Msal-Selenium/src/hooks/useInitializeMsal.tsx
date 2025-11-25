@@ -1,7 +1,7 @@
 import { setMsalFailedToInitialize, setMsalInitialized } from "@reducers/msalSeleniumReducer";
 import { useCallback, useEffect } from "react";
 
-import useMsalSeleniumConfiguration from "./useMsalSeleniumConfiguration";
+import { useMsal } from "@azure/msal-react";
 import useMsalSeleniumDispatch from "./useMsalSeleniumDispatch";
 import useSelectorMsal from "./useSelectorMsal";
 
@@ -11,7 +11,7 @@ import useSelectorMsal from "./useSelectorMsal";
  * @returns A boolean indicating if MSAL is initialized.
  */
 const useInitializeMsal = () => {
-	const { instance } = useMsalSeleniumConfiguration();
+	const { instance } = useMsal();
 	const dispatch = useMsalSeleniumDispatch();
 	const setMsalInitializedCallback = useCallback((value: boolean) => setMsalInitialized(dispatch, value), [dispatch]);
 	const setMsalFailedToInitializeCallback = useCallback(() => setMsalFailedToInitialize(dispatch), [dispatch]);
