@@ -1,4 +1,4 @@
-import { Configuration, IdTokenClaims, TenantProfile } from "@azure/msal-browser";
+import { Configuration, IdTokenClaims, InteractionType, TenantProfile } from "@azure/msal-browser";
 
 import { IPublicClientApplication } from "@azure/msal-browser/lib/types";
 
@@ -36,6 +36,7 @@ export type MsalSeleniumConfiguration = {
 	tenantId: string;
 	scopes: string[];
 	instance: IPublicClientApplication;
+	interactionType?: InteractionType;
 };
 
 export interface MsalCredentialEntity {

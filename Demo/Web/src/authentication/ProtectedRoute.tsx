@@ -1,16 +1,20 @@
-import { MsalAuthenticationTemplate, useMsal } from "@azure/msal-react";
+import {
+	MsalSeleniumAuthenticationTemplate,
+	useCheckForSeleniumTokensInSessionStorage,
+	useMsalSeleniumAuthentication,
+	useSelectorAuthentication,
+	useSelectorMsal,
+} from "msal-selenium";
 import { useCallback, useMemo } from "react";
-import { useCheckForSeleniumTokensInSessionStorage, useMsalSeleniumAuthentication, useSelectorAuthentication, useSelectorMsal } from "msal-selenium";
 
 import Forbidden from "@pages/Forbidden";
-import { InteractionType } from "@azure/msal-browser";
 import Loading from "@fragments/widgets/Loading";
 import LocalDebugging from "./LocalDebuggin";
 import { Outlet } from "react-router-dom";
 
 function ProtectedRoute() {
-	const { inProgress, accounts } = useMsal();
-	useMsalSeleniumAuthentication(accounts[0]);
+	// const { inProgress, accounts } = useMsal();
+	const { inProgress } = useMsalSeleniumAuthentication();
 	const authorization = useSelectorAuthentication();
 	const initialized = useSelectorMsal().initialized;
 	const userHasRoles: boolean | undefined = authorization?.userRoles ? authorization.userRoles.length > 0 : undefined;
@@ -37,7 +41,7 @@ function ProtectedRoute() {
 
 	// We want the auto redirect to work if the user is an interactive user and not a selenium user
 	if (renderMsalTemplateSection) {
-		return <MsalAuthenticationTemplate interactionType={InteractionType.Redirect}>{AuthenticatedContent}</MsalAuthenticationTemplate>;
+		return <MsalSeleniumAuthenticationTemplate>{AuthenticatedContent}</MsalSeleniumAuthenticationTemplate>;
 	}
 
 	if (renderForMsalSelenium) {

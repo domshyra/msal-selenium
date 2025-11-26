@@ -13,9 +13,9 @@ import { useState } from "react";
 const AppBar = () => {
 	//for hamburger menu
 	const [anchorEl, setAnchorEl] = useState<Element | null>(null);
-	const open = Boolean(anchorEl);
+	const open = anchorEl ? true : false;
 	const authorization = useSelectorAuthentication();
-	const isValidToken = authorization?.accessToken?.length > 0;
+	const isValidToken = authorization.accessToken ? true : false;
 
 	const handleClick = (event: { currentTarget: Element }) => {
 		setAnchorEl(event.currentTarget);

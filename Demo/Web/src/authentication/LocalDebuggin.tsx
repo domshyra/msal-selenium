@@ -2,7 +2,6 @@ import { useCheckForSeleniumTokensInSessionStorage, useSelectorAuthentication, u
 
 import React from "react";
 import { isLocal } from "@tools/env";
-import { useIsAuthenticated } from "@azure/msal-react";
 import { useMsalSeleniumAuthentication } from "msal-selenium";
 
 const LocalDebugging: React.FC = () => {
@@ -11,20 +10,16 @@ const LocalDebugging: React.FC = () => {
 	const userHasRoles: boolean | undefined = authorization?.userRoles ? authorization.userRoles.length > 0 : undefined;
 	const { renderForMsalSelenium, renderMsalTemplateSection, userIsInteractive, seleniumAccount, accountToUse } =
 		useCheckForSeleniumTokensInSessionStorage();
-	const msalAuthenticated = useIsAuthenticated(accountToUse);
 	const { isMsalAuthenticated, accounts, inProgress } = useMsalSeleniumAuthentication();
 
 	const authorizationObjectIsValid = authorization.accessToken != null && authorization.accessToken !== undefined;
 	const userIsString = userIsInteractive
 		? "User is interactive"
-		: msalAuthenticated && !userIsInteractive
+		: !userIsInteractive
 			? "msal-selenium authenticated"
 			: authorization.accessToken
 				? "user used login js method"
 				: "No interactive user";
-	if (!msalAuthenticated) {
-		console.error("MSAL authentication failed");
-	}
 	if (isLocal()) {
 		return (
 			<>
@@ -72,18 +67,18 @@ const LocalDebugging: React.FC = () => {
 							</span>
 						</li>
 						<li>
-							msalAuthenticated: <span style={{ color: msalAuthenticated ? "green" : "red" }}>{String(msalAuthenticated)}</span>
-						</li>
-						<li>
 							isMsalAuthenticated: <span style={{ color: isMsalAuthenticated ? "green" : "red" }}>{String(isMsalAuthenticated)}</span>
 						</li>
 						<li>
-							account from msal: <span style={{ color: accounts[0] ? "green" : "red" }}>{JSON.stringify(accounts[0])}</span>
+							account from msal:{" "}
+							<span style={{ color: accounts && accounts[0] ? "green" : "red" }}>
+								{JSON.stringify(accounts && accounts[0] ? accounts[0] : "")}
+							</span>
 						</li>
 						<li>
 							access token:{" "}
-							<span style={{ color: authorization.accessToken ? "green" : "red" }}>
-								{String(authorization.accessToken?.length > 0)}
+							<span style={{ color: authorization?.accessToken ? "green" : "red" }}>
+								{String((authorization?.accessToken ?? "").length > 0)}
 							</span>
 						</li>
 						<li>

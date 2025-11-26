@@ -38,7 +38,7 @@ const ProfileButtonView = ({ anchorEl, handleClickProfile, handleCloseProfile }:
 					vertical: "top",
 					horizontal: "right",
 				}}
-				open={Boolean(anchorEl)}
+				open={anchorEl ? true : false}
 				onClose={handleCloseProfile}
 			>
 				<MenuItem onClick={handleLogout} aria-label="Log out" title="Log out" id="logout-btn-confirm">

@@ -24,7 +24,7 @@ const useInitializeMsal = () => {
 				await instance.initialize();
 				setMsalInitializedCallback(true);
 			} catch (error) {
-				console.error("MSAL initialization failed:", error);
+				console.error("MSAL initialization failed: ya bitchs", error);
 				console.error(JSON.stringify(instance));
 				//TODO! track this to the logger some how
 				setMsalFailedToInitializeCallback();

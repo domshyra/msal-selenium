@@ -9,8 +9,7 @@ import MediumScreenMenu from "@components/appBar/MediumScreenMenu";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import { MenuItemProps } from "@fragments/appBar/props";
 import SmallScreenMenu from "@components/appBar/SmallScreenMenu";
-import { useCheckForSeleniumTokensInSessionStorage } from "msal-selenium";
-import { useIsAuthenticated } from "@azure/msal-react";
+import { useSelectorAuthentication } from "msal-selenium";
 
 /**
  * Represents a styled app bar component.
@@ -18,8 +17,7 @@ import { useIsAuthenticated } from "@azure/msal-react";
 const AppBarView = (props: AppBarViewProps) => {
 	const { anchorEl, open, hamburgerMenus, handleClick, handleClose, isTokenValid } = props;
 	const theme = useTheme();
-	const { accountToUse } = useCheckForSeleniumTokensInSessionStorage();
-	const authenticated = useIsAuthenticated(accountToUse);
+	const authenticated = useSelectorAuthentication().accessToken ? true : false;
 	const [menuItems, setMenuItems] = useState<Array<MenuItemProps>>([]);
 
 	useEffect(() => {

@@ -10,7 +10,8 @@
 		"test": "vitest",
 		"coverage": "vitest run --coverage",
 		"lint": "npx eslint .",
-		"lint:fix": "npx eslint . typescript --fix"
+		"lint:fix": "npx eslint . typescript --fix",
+		"clean": "rm -rf node_modules dist coverage .vite"
 	},
 	"overrides": {
 		"react-is": "^18.3.1"

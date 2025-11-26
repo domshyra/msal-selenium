@@ -1,6 +1,6 @@
 import { AuthorizationState, MsalSeleniumConfiguration, MsalSeleniumState } from "@_types/authorization";
+import { Configuration, InteractionType } from "@azure/msal-browser";
 
-import { Configuration } from "@azure/msal-browser";
 import { IPublicClientApplication } from "@azure/msal-browser/lib/types";
 
 export const initialState: MsalSeleniumState = {
@@ -24,6 +24,7 @@ export const initialState: MsalSeleniumState = {
 		configuration: {} as Configuration,
 		tenantId: "",
 		scopes: [],
+		interactionType: InteractionType.Redirect,
 		instance: {} as IPublicClientApplication,
 	},
 };
@@ -131,6 +132,7 @@ function setConfigurationInternal(state: MsalSeleniumState, payload: MsalSeleniu
 		tenantId: payload.tenantId,
 		scopes: payload.scopes,
 		instance: payload.instance,
+		interactionType: payload.interactionType ?? InteractionType.Redirect,
 	};
 }
 // action creators

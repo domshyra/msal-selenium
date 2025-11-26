@@ -19,7 +19,7 @@ export default defineConfig(() => {
 				outDir: "dist",
 				entryRoot: "src",
 				// fileName: "msal-selenium.d.ts",
-				include: "src/msal-selenium.tsx",
+				include: ["src/**/*.ts", "src/**/*.tsx"],
 				tsconfigPath: "./tsconfig.app.json",
 				insertTypesEntry: true,
 				rollupTypes: true,

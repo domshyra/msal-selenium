@@ -7,13 +7,10 @@ import { NavLink } from "react-router-dom";
 import ProfileButton from "@components/account/ProfileButton";
 import SettingsButton from "@fragments/appBar/SettingButton";
 import { authenticated as authedRoute } from "@constants/routes";
-import { useIsAuthenticated } from "@azure/msal-react";
 
 const MediumScreenMenu = (props: MenuProps) => {
-	const { isTokenValid: accessToken } = props;
-	const authenticated = useIsAuthenticated();
+	const { isTokenValid } = props;
 
-	const showAuthedElements = accessToken && authenticated;
 	return (
 		<Box
 			sx={{
@@ -33,7 +30,7 @@ const MediumScreenMenu = (props: MenuProps) => {
 					to={authedRoute}
 					color="inherit"
 					component={NavLink}
-					sx={{ ml: 2, mt: 2, display: showAuthedElements ? "inline" : "none" }}
+					sx={{ ml: 2, mt: 2, display: isTokenValid ? "inline" : "none" }}
 				>
 					Authenticated Page
 				</Link>
@@ -41,7 +38,7 @@ const MediumScreenMenu = (props: MenuProps) => {
 
 			<AppBarTitle />
 			<Box sx={{ flexShrink: 0 }}>
-				{showAuthedElements && <ProfileButton />}
+				{isTokenValid && <ProfileButton />}
 				<SettingsButton />
 			</Box>
 		</Box>

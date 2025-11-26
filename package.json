@@ -3,6 +3,6 @@
 	"version": "1.0.0",
 	"private": true,
 	"scripts": {
-		"rebuild-msal-selenium-pkg": "npm run build --prefix Use-Msal-Selenium && echo \"removing node modules\" && rm -rf Demo/Web/node_modules/msal-selenium && echo \"node modules removed\" && npm install --prefix Demo/Web"
+		"rebuild": "npm run build --prefix Use-Msal-Selenium && echo \"removing node modules\" && npm run clean --prefix Demo/Web&& rm -rf Demo/Web/node_modules/.bin && rm -rf Demo/Web/node_modules/msal-selenium && echo \"node modules removed\" && npm install --prefix Demo/Web"
 	}
 }
