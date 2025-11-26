@@ -70,7 +70,7 @@ jobs:
     #               Users.passwordadmin: ${{ secrets.PASSWORD_ADMIN }}
     #               Users.usernamereadonly: ${{ secrets.USER_NAME_READONLY }}
     #               Users.passwordreadonly: ${{ secrets.PASSWORD_READONLY }}
-    #               Web.BaseUrl: "http://localhost:3000"
+    #               Web.BaseUrl: "https://localhost:3000"
 
     #         - name: run web browser for selenium tests
     #           run: |
