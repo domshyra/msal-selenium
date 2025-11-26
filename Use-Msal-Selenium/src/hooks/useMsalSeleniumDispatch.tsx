@@ -1,6 +1,10 @@
 import MsalSeleniumContext from "@context/msalSeleniumContext";
 import { useContext } from "react";
 
+/**
+ * Custom hook to retrieve the dispatch function from MsalSeleniumContext.
+ * @returns The dispatch function from MsalSeleniumContext.
+ */
 const useMsalSeleniumDispatch = () => {
 	const { dispatch } = useContext(MsalSeleniumContext);
 
