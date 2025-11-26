@@ -18,27 +18,27 @@ export const msalConfig: Configuration = {
 		storeAuthStateInCookie: false, // Set this to "true" if you are having issues on IE11 or Edge
 	},
 	system: {
-		logLevel: LogLevel.Trace,
-		loggerCallback: (level: LogLevel, message: string) => {
-			switch (level) {
-				case LogLevel.Error:
-					console.error("MSAL Error: " + message);
-					return;
-				case LogLevel.Info:
-					console.info("MSAL Info: " + message);
-					return;
-				case LogLevel.Verbose:
-					console.debug("MSAL Verbose: " + message);
-					return;
-				case LogLevel.Warning:
-					console.warn("MSAL Warning: " + message);
-					return;
-				default:
-					console.log("MSAL LOG: " + message);
-					return;
-			}
-		},
-		piiLoggingEnabled: false,
+		// logLevel: LogLevel.Trace,
+		// loggerCallback: (level: LogLevel, message: string) => {
+		// 	switch (level) {
+		// 		case LogLevel.Error:
+		// 			console.error("MSAL Error: " + message);
+		// 			return;
+		// 		case LogLevel.Info:
+		// 			console.info("MSAL Info: " + message);
+		// 			return;
+		// 		case LogLevel.Verbose:
+		// 			console.debug("MSAL Verbose: " + message);
+		// 			return;
+		// 		case LogLevel.Warning:
+		// 			console.warn("MSAL Warning: " + message);
+		// 			return;
+		// 		default:
+		// 			console.log("MSAL LOG: " + message);
+		// 			return;
+		// 	}
+		// },
+		// piiLoggingEnabled: false,
 		allowPlatformBroker: false,
 	},
 };
