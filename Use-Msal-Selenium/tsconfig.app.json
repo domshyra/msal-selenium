@@ -10,7 +10,6 @@
 			"@hooks/*": ["src/hooks/*"],
 			"@mocks/*": ["src/__mocks__/*"],
 			"@reducers/*": ["src/reducers/*"],
-			"@redux/*": ["src/redux/*"],
 			"@tools/*": ["src/tools/*"]
 		},
 		"declaration": true,
