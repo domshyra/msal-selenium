@@ -41,7 +41,7 @@
 		"lint": "npx eslint .",
 		"lint:fix": "npx eslint . typescript --fix"
 	},
-	"dependencies": {
+	"peerDependencies": {
 		"@azure/msal-browser": "^4.13.0",
 		"@azure/msal-react": "^3.0.12",
 		"dayjs": "^1.11.13",

@@ -1,5 +1,17 @@
 {
 	"compilerOptions": {
+		"baseUrl": "./",
+		"paths": {
+			"@_types/*": ["src/types/*"],
+			"@authentication/*": ["src/authentication/*"],
+			"@constants/*": ["src/constants/*"],
+			"@context/*": ["src/context/*"],
+			"@hooks/*": ["src/hooks/*"],
+			"@mocks/*": ["src/__mocks__/*"],
+			"@reducers/*": ["src/reducers/*"],
+			"@redux/*": ["src/redux/*"],
+			"@tools/*": ["src/tools/*"]
+		},
 		"tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
 		"target": "ES2022",
 		"lib": ["ES2023"],

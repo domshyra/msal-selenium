@@ -46,7 +46,16 @@ export default defineConfig(({ command }) => {
 	return {
 		...defaultConfigStuff,
 		build: {
-			rollupOptions: {},
+			rollupOptions: {
+				external: ["msal-selenium"],
+			},
+		},
+		resolve: {
+			alias: {
+				// use the dist msal-selenium.js file for the package when building
+				"msal-selenium": resolve(__dirname, "../../Use-Msal-Selenium/src/*"),
+			},
+			preserveSymlinks: true,
 		},
 	};
 });
