@@ -17,6 +17,14 @@ const defaultConfigStuff = {
 	build: {
 		commonjsOptions: { exclude: ["msal-selenium"], include: [] },
 	},
+	resolve: {
+		alias: {
+			// allow using the local version of msal-selenium when developing,
+			// the node module will be reading for the types, but this is for running the dev server
+			//! THIS IS NEEDED FOR LOCAL DEV TO WORK
+			"msal-selenium": resolve(__dirname, "../../Use-Msal-Selenium/dist/msal-selenium.js"),
+		},
+	},
 };
 
 /// <reference types="vitest/config" />
@@ -33,13 +41,14 @@ export default defineConfig(({ command }) => {
 					cert: fs.readFileSync(".cert/cert.pem"),
 				},
 			},
-			resolve: {
-				alias: {
-					// allow using the local version of msal-selenium when developing,
-					// the node module will be reading for the types, but this is for running the dev server
-					"msal-selenium": resolve(__dirname, "../../Use-Msal-Selenium/dist/msal-selenium.js"),
-				},
-			},
+			// resolve: {
+			// 	alias: {
+			// 		// allow using the local version of msal-selenium when developing,
+			// 		// the node module will be reading for the types, but this is for running the dev server
+			// 		//! THIS IS NEEDED FOR LOCAL DEV TO WORK
+			// 		"msal-selenium": resolve(__dirname, "../../Use-Msal-Selenium/dist/msal-selenium.js"),
+			// 	},
+			// },
 		};
 	}
 	// command === 'build'
@@ -47,15 +56,28 @@ export default defineConfig(({ command }) => {
 		...defaultConfigStuff,
 		build: {
 			rollupOptions: {
-				external: ["msal-selenium"],
+				// external: ["msal-selenium"],
+				// optimizeDeps: {
+				// 	include: ["msal-selenium"],
+				// },
+				// resolve: {
+				// 	alias: {
+				// 		// use the dist msal-selenium.js file for the package when building
+				// 		"msal-selenium": resolve(__dirname, "../../Use-Msal-Selenium/dist/msal-selenium.js"),
+				// 	},
+				// 	preserveLinks: true,
+				// },
 			},
 		},
-		resolve: {
-			alias: {
-				// use the dist msal-selenium.js file for the package when building
-				"msal-selenium": resolve(__dirname, "../../Use-Msal-Selenium/src/*"),
-			},
-			preserveSymlinks: true,
-		},
+		//THIS SEEMS TO HAVE NO EFFECT
+		// resolve: {
+		// 	alias: {
+		// 		// use the dist msal-selenium.js file for the package when building
+		// 		// "msal-selenium": resolve(__dirname, "../../Use-Msal-Selenium/src/*"),
+		// 		"msal-selenium": resolve(__dirname, "../../Use-Msal-Selenium/dist/msal-selenium.js"),
+		// 		// "msal-selenium": resolve(__dirname, "../../Use-Msal-Selenium/src/*"),
+		// 	},
+		// 	preserveSymlinks: true,
+		// },
 	};
 });
