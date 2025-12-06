@@ -22,7 +22,7 @@ jobs:
 
         defaults:
             run:
-                working-directory: Msal-Selenium
+                working-directory: Msal-Selenium-Nuget
 
         steps:
             - uses: actions/checkout@v2
