@@ -20,6 +20,10 @@ export default defineConfig(() => {
 			// commonjsOptions: { exclude: ["msal-selenium"], include: [] }, //nada
 			// commonjsOptions: { include: [/msal-selenium/, /node_modules/] }, //nada
 			commonjsOptions: { include: ["msal-selenium", "node_modules"] },
+			rollupOptions: {
+				// external: ["msal-selenium"], // doesn't help
+				// include: ["msal-selenium"], // doesn't compile
+			},
 		},
 		resolve: {
 			alias: {
