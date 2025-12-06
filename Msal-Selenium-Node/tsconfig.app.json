@@ -1,0 +1,58 @@
+{
+	"compilerOptions": {
+		//alias
+		"baseUrl": "./",
+		"paths": {
+			"@_types/*": ["src/types/*"],
+			"@authentication/*": ["src/authentication/*"],
+			"@components/*": ["src/components/*"],
+			"@constants/*": ["src/constants/*"],
+			"@context/*": ["src/context/*"],
+			"@fragments/*": ["src/fragments/*"],
+			"@hooks/*": ["src/hooks/*"],
+			"@main/*": ["src/main/*"],
+			"@mocks/*": ["src/__mocks__/*"],
+			"@pages/*": ["src/pages/*"],
+			"@reducers/*": ["src/reducers/*"],
+			"@redux/*": ["src/redux/*"],
+			"@sections/*": ["src/sections/*"],
+			"@slices/*": ["src/redux/slices/*"],
+			"@styles/*": ["src/styles/*"],
+			"@tools/*": ["src/tools/*"],
+		},
+		"declaration": true,
+		"declarationDir": "./dist",
+
+		"tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+		"target": "ESNext",
+		"useDefineForClassFields": true,
+		"lib": ["esnext", "DOM", "DOM.Iterable"],
+		"isolatedModules": true,
+		"moduleDetection": "force",
+		"module": "ESNext",
+		"skipLibCheck": true,
+
+		/* Bundler mode */
+		"moduleResolution": "node",
+		"allowImportingTsExtensions": true,
+		"emitDeclarationOnly": true,
+		"outDir": "./dist",
+		"noEmit": true,
+		"jsx": "react-jsx",
+		"allowJs": true,
+		"esModuleInterop": true,
+
+		/* Linting */
+		"strict": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"noFallthroughCasesInSwitch": true,
+		"noUncheckedSideEffectImports": true,
+		"noImplicitAny": true,
+
+		//VItest
+		"types": ["vitest/globals", "@testing-library/jest-dom"]
+	},
+	"include": ["src"],
+	"exclude": ["node_modules", "dist"]
+}

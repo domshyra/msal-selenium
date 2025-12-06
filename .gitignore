@@ -53,7 +53,6 @@ CodeCoverage/
 TestResult.xml
 nunit-*.xml
 
-Use-Msal-Selenium/.cert/
 Use-Msal-Selenium/build/
 # dependencies
 Use-Msal-Selenium/node_modules/
@@ -62,10 +61,6 @@ Use-Msal-Selenium/.pnp.js
 
 # testing
 Use-Msal-Selenium/coverage
-
-# production
-Use-Msal-Selenium/build/
-Use-Msal-Selenium/dist/
 
 # misc
 Use-Msal-Selenium/.DS_Store
@@ -79,43 +74,46 @@ Use-Msal-Selenium/yarn-debug.log*
 Use-Msal-Selenium/yarn-error.log*
 
 
-Demo/Web/.cert/
-Demo/Web/build/
-# dependencies
-Demo/Web/node_modules
-Demo/Web/.pnp
-Demo/Web/.pnp.js
-
-# testing
-Demo/Web/coverage
-
-# production
-Demo/Web/build
-Demo/Web/dist
-
-# misc
-Demo/Web/.DS_Store
-Demo/Web/.env.local
-Demo/Web/.env.development.local
-Demo/Web/.env.test.local
-Demo/Web/.env.production.local
-
-Demo/Web/npm-debug.log*
-Demo/Web/yarn-debug.log*
-Demo/Web/yarn-error.log*
-
-
 # Terraform files
-Demo/.azure/*.tfstate
-Demo/.azure/*.tfstate.backup
-Demo/.azure/.terraform/
-Demo/.azure/.terraform.lock.hcl
-Demo/.azure/.terraform.tfstate.*
-Demo/.azure/.env.local
+Msal-Selenium-Node/.azure/*.tfstate
+Msal-Selenium-Node/.azure/*.tfstate.backup
+Msal-Selenium-Node/.azure/.terraform/
+Msal-Selenium-Node/.azure/.terraform.lock.hcl
+Msal-Selenium-Node/.azure/.terraform.tfstate.*
+Msal-Selenium-Node/.azure/.env.local
 
 
 .DS_Store
-Demo/Web/.env.development
 TestRunner/appsettings.development.json
-Demo/.azure/tfplan
-Demo/Selenium/appsettings.development.json
+Msal-Selenium-Node/.azure/tfplan
+Selenium/appsettings.development.json
+
+
+
+Msal-Selenium-Node/.cert/
+Msal-Selenium-Node/build/
+# dependencies
+Msal-Selenium-Node/node_modules
+Msal-Selenium-Node/.pnp
+Msal-Selenium-Node/.pnp.js
+
+# testing
+Msal-Selenium-Node/coverage
+
+# production
+Msal-Selenium-Node/build
+Msal-Selenium-Node/dist
+Msal-Selenium-Node/dist-web
+
+# misc
+Msal-Selenium-Node/.DS_Store
+Msal-Selenium-Node/.env.local
+Msal-Selenium-Node/.env.development.local
+Msal-Selenium-Node/.env.test.local
+Msal-Selenium-Node/.env.production.local
+
+Msal-Selenium-Node/npm-debug.log*
+Msal-Selenium-Node/yarn-debug.log*
+Msal-Selenium-Node/yarn-error.log*
+Msal-Selenium-Node/.env.development
+Msal-Selenium-Node/src/node_modules/*

@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\Msal-Selenium\Msal-Selenium.csproj" />
+    <ProjectReference Include="..\Msal-Selenium-Nuget\Msal-Selenium.csproj" />
   </ItemGroup>
 
   <ItemGroup>
