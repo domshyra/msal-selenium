@@ -1,4 +1,4 @@
-import { BuildEnvironmentOptions, PluginOption, defineConfig } from "vite";
+import { BuildEnvironmentOptions, PluginOption, ServerOptions, defineConfig } from "vite";
 import { dirname, resolve } from "path";
 
 import dts from "vite-plugin-dts";
@@ -37,10 +37,11 @@ const libBuild: BuildEnvironmentOptions = {
 
 const webBuild: BuildEnvironmentOptions = {
 	outDir: "dist-web",
+	rollupOptions: {},
 };
 /// <reference types="vitest/config" />
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
 	const plugins: PluginOption[] = [react(), tsconfigPaths()];
 	if (mode === "lib") {
 		plugins.push(
@@ -54,6 +55,16 @@ export default defineConfig(({ mode }) => {
 			})
 		);
 	}
+	const server: ServerOptions | undefined =
+		command === "serve"
+			? {
+					port: 3700,
+					https: {
+						key: fs.readFileSync(".cert/key.pem"),
+						cert: fs.readFileSync(".cert/cert.pem"),
+					},
+				}
+			: undefined;
 	return {
 		plugins,
 		define: {
@@ -61,12 +72,17 @@ export default defineConfig(({ mode }) => {
 		},
 		build: mode === "lib" ? libBuild : webBuild,
 		publicDir: mode === "lib" ? false : "public",
-		server: {
-			port: 3700,
-			https: {
-				key: fs.readFileSync(".cert/key.pem"),
-				cert: fs.readFileSync(".cert/cert.pem"),
-			},
-		},
+		server,
+		//this doesn't seem to slim it down at all, need to look into why
+		//? https://rollupjs.org/configuration-options/#output-manualchunks
+		// manualChunks(id: string | string[]) {
+		// 	if (id.includes("@mui/material") || id.includes("@mui/icons-material") || id.includes("@mui/lab")) {
+		// 		return "mui";
+		// 	}
+		// 	if (id.includes("react")) {
+		// 		return "react";
+		// 	}
+		// 	return null;
+		// },
 	};
 });
