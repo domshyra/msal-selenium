@@ -18,7 +18,7 @@
 			"@sections/*": ["src/sections/*"],
 			"@slices/*": ["src/redux/slices/*"],
 			"@styles/*": ["src/styles/*"],
-			"@tools/*": ["src/tools/*"],
+			"@tools/*": ["src/tools/*"]
 		},
 		"declaration": true,
 		"declarationDir": "./dist",

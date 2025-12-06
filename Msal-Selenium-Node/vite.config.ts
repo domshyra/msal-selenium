@@ -18,7 +18,7 @@ const libBuild: BuildEnvironmentOptions = {
 	},
 	// sourceMap: true,
 	// clean: true,
-	rollupOptions: {
+	rolldownOptions: {
 		input: resolve(__dirname, "src/msal-selenium.tsx"),
 		external: ["react", "react-dom", "@azure/msal-browser", "@azure/msal-react", "./public"],
 		output: {
