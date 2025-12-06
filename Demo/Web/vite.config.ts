@@ -28,9 +28,9 @@ export default defineConfig(() => {
 				"msal-selenium": resolve(__dirname, "../../Use-Msal-Selenium/dist/msal-selenium.js"),
 			},
 		},
-		alias: {
-			"msal-selenium": resolve(__dirname, "../../Use-Msal-Selenium/dist/msal-selenium.js"),
-		},
+		// alias: {
+		// 	"msal-selenium": resolve(__dirname, "../../Use-Msal-Selenium/dist/msal-selenium.js"), //nah
+		// },
 		server: {
 			port: 3700,
 			https: {

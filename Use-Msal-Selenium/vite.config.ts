@@ -18,7 +18,6 @@ export default defineConfig(() => {
 			dts({
 				outDir: "dist",
 				entryRoot: "src",
-				// fileName: "msal-selenium.d.ts",
 				include: ["src/**/*.ts", "src/**/*.tsx"],
 				tsconfigPath: "./tsconfig.app.json",
 				insertTypesEntry: true,
@@ -33,14 +32,13 @@ export default defineConfig(() => {
 				entry: resolve(__dirname, "src/msal-selenium.tsx"),
 				name: "Msal-Selenium",
 				format: ["esm", "cjs", "umd"],
-				// fileName: "msal-selenium",
 				fileName: (format: string) => `msal-selenium.${format}.js`,
 			},
 			sourceMap: true,
 			clean: true,
 			rollupOptions: {
 				input: {
-					main: resolve(__dirname, "src/msal-selenium.tsx"), // Only include the library entry point
+					main: resolve(__dirname, "src/msal-selenium.tsx"),
 				},
 				external: ["react", "react-dom", "@azure/msal-browser", "@azure/msal-react"],
 				output: {
