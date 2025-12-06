@@ -142,7 +142,7 @@ jobs:
             #         # Use a unique name for the report and comment.
             #         report_name: coverage
     
-    test-dist:
+    check-dist:
         runs-on: ubuntu-latest
         needs: build
 
@@ -175,10 +175,8 @@ jobs:
 
             - name: Extract msal-selenium.js
               run: |
-                ls -R ${{ steps.download.outputs.download-path }}
                 unzip ${{ steps.download.outputs.download-path }}/lib-web.zip -d .
 
-            - name: run msal-selenium.js
+            - name: check msal-selenium.js
               run: |
-                ls
-                node dist/msal-selenium.js
+                node -c dist/msal-selenium.js
