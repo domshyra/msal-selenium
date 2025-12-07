@@ -3,7 +3,7 @@ import msalSeleniumReducer, { initialState, setConfigurationAction } from "./red
 
 import { MsalProvider } from "@azure/msal-react";
 import { MsalSeleniumConfiguration } from "@_types/authorization";
-import MsalSeleniumContext from "@context/msalSeleniumContext";
+import MsalSeleniumContext from "@context/MsalSeleniumContext";
 
 export type MsalSeleniumProviderProps = PropsWithChildren<{
 	configuration: MsalSeleniumConfiguration;

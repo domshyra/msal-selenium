@@ -20,6 +20,11 @@ const libBuild: BuildEnvironmentOptions = {
 	// clean: true,
 	rollupOptions: {
 		input: resolve(__dirname, "src/msal-selenium.tsx"),
+		// {
+		// 	main: resolve(__dirname, "src/msal-selenium.tsx"),
+		// 	MsalSeleniumProvider: resolve(__dirname, "src/MsalSeleniumProvider.tsx"),
+		// 	MsalSeleniumAuthenticationTemplate: resolve(__dirname, "src/MsalSeleniumAuthenticationTemplate.tsx"),
+		// },
 		external: ["react", "react-dom", "@azure/msal-browser", "@azure/msal-react", "./public"],
 		output: {
 			globals: {

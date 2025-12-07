@@ -29,12 +29,12 @@ export const initialState: MsalSeleniumState = {
 	},
 };
 
-const setAuthorizationAction = "SET_AUTHORIZATION";
-const setMsalInitializedAction = "SET_MSAL_INITIALIZED";
-const setMsalFailedToInitializeAction = "SET_MSAL_FAILED_TO_INITIALIZE";
-const setUsingSeleniumAction = "SET_USING_SELENIUM";
+export const setAuthorizationAction = "SET_AUTHORIZATION";
+export const setMsalInitializedAction = "SET_MSAL_INITIALIZED";
+export const setMsalFailedToInitializeAction = "SET_MSAL_FAILED_TO_INITIALIZE";
+export const setUsingSeleniumAction = "SET_USING_SELENIUM";
 export const setConfigurationAction = "SET_CONFIGURATION";
-const setLogoutAction = "SET_LOGOUT";
+export const setLogoutAction = "SET_LOGOUT";
 
 export type MsalSeleniumReducerAction =
 	| { type: typeof setAuthorizationAction; payload: AuthorizationState }

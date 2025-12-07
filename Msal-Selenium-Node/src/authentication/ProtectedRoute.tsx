@@ -11,14 +11,16 @@ import useSelectorAuthentication from "@hooks/useSelectorAuthentication";
 import useSelectorMsal from "@hooks/useSelectorMsal";
 
 function ProtectedRoute() {
-	// const { inProgress, accounts } = useMsal();
-	const { inProgress } = useMsalSeleniumAuthentication();
+	const { inProgress, isMsalAuthenticated } = useMsalSeleniumAuthentication();
 	const authorization = useSelectorAuthentication();
-	const initialized = useSelectorMsal().initialized;
+	const { initialized } = useSelectorMsal();
 	const userHasRoles: boolean | undefined = authorization?.userRoles ? authorization.userRoles.length > 0 : undefined;
 	const { renderForMsalSelenium, renderMsalTemplateSection } = useCheckForSeleniumTokensInSessionStorage();
 
-	const showAuthorizedContent = useCallback(() => authorization.accessToken && userHasRoles, [authorization.accessToken, userHasRoles]);
+	const showAuthorizedContent = useCallback(
+		() => authorization.accessToken && userHasRoles && isMsalAuthenticated,
+		[authorization.accessToken, userHasRoles, isMsalAuthenticated]
+	);
 
 	const AuthenticatedContent = useMemo(() => {
 		// if msal is loading, or doing things show loading
