@@ -2,7 +2,9 @@ import AccountCircle from "@mui/icons-material/AccountCircle";
 import { IconButton } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
+import { logout } from "@constants/routes";
 import useHandleMsalSeleniumLogout from "@hooks/useHandleMsalSeleniumLogout";
+import { useNavigate } from "react-router-dom";
 
 interface ProfileButtonViewProps {
 	anchorEl: Element | null;
@@ -12,6 +14,7 @@ interface ProfileButtonViewProps {
 
 const ProfileButtonView = ({ anchorEl, handleClickProfile, handleCloseProfile }: ProfileButtonViewProps) => {
 	const handleLogout = useHandleMsalSeleniumLogout();
+	const navigate = useNavigate();
 	return (
 		<>
 			<IconButton
@@ -41,7 +44,15 @@ const ProfileButtonView = ({ anchorEl, handleClickProfile, handleCloseProfile }:
 				open={anchorEl ? true : false}
 				onClose={handleCloseProfile}
 			>
-				<MenuItem onClick={handleLogout} aria-label="Log out" title="Log out" id="logout-btn-confirm">
+				<MenuItem
+					onClick={() => {
+						handleLogout();
+						navigate(logout);
+					}}
+					aria-label="Log out"
+					title="Log out"
+					id="logout-btn-confirm"
+				>
 					Log Out
 				</MenuItem>
 			</Menu>

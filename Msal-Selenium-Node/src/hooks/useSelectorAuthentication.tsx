@@ -1,5 +1,5 @@
 import { AuthorizationState } from "@_types/authorization";
-import MsalSeleniumContext from "@context/msalSeleniumContext";
+import MsalSeleniumContext from "@context/MsalSeleniumContext";
 import React from "react";
 
 /**

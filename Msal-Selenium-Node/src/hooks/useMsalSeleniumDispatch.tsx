@@ -1,4 +1,4 @@
-import MsalSeleniumContext from "@context/msalSeleniumContext";
+import MsalSeleniumContext from "@context/MsalSeleniumContext";
 import { useContext } from "react";
 
 /**

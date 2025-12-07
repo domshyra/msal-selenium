@@ -4,7 +4,7 @@ import AppBarView from "./AppBarView";
 import MenuItem from "@mui/material/MenuItem";
 import { MenuItemProps } from "@fragments/appBar/props";
 import { NavLink } from "react-router-dom";
-import useSelectorAuthentication from "@hooks/useSelectorAuthentication";
+import useMsalSeleniumAuthentication from "@hooks/useMsalSeleniumAuthentication";
 import { useState } from "react";
 
 /**
@@ -14,8 +14,7 @@ const AppBar = () => {
 	//for hamburger menu
 	const [anchorEl, setAnchorEl] = useState<Element | null>(null);
 	const open = anchorEl ? true : false;
-	const authorization = useSelectorAuthentication();
-	const isValidToken = authorization.accessToken ? true : false;
+	const { isMsalAuthenticated } = useMsalSeleniumAuthentication();
 
 	const handleClick = (event: { currentTarget: Element }) => {
 		setAnchorEl(event.currentTarget);
@@ -25,7 +24,7 @@ const AppBar = () => {
 	};
 	const hamburgerMenus = (items: MenuItemProps[]) => {
 		return items
-			.filter((x) => (isValidToken && x.protected) || !x.protected)
+			.filter((x) => (isMsalAuthenticated && x.protected) || !x.protected)
 			.map((item) => (
 				<Link underline="none" component={NavLink} to={item.path} key={item.path}>
 					<MenuItem onClick={handleClose} aria-label={`Show ${item.label}`} title={`Show ${item.label}`}>
@@ -39,7 +38,7 @@ const AppBar = () => {
 
 	return (
 		<AppBarView
-			isTokenValid={isValidToken}
+			isTokenValid={isMsalAuthenticated}
 			anchorEl={anchorEl}
 			hamburgerMenus={hamburgerMenus}
 			handleClick={handleClick}

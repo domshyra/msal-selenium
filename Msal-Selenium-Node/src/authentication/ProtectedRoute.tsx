@@ -11,10 +11,9 @@ import useSelectorAuthentication from "@hooks/useSelectorAuthentication";
 import useSelectorMsal from "@hooks/useSelectorMsal";
 
 function ProtectedRoute() {
-	// const { inProgress, accounts } = useMsal();
 	const { inProgress } = useMsalSeleniumAuthentication();
 	const authorization = useSelectorAuthentication();
-	const initialized = useSelectorMsal().initialized;
+	const { initialized } = useSelectorMsal();
 	const userHasRoles: boolean | undefined = authorization?.userRoles ? authorization.userRoles.length > 0 : undefined;
 	const { renderForMsalSelenium, renderMsalTemplateSection } = useCheckForSeleniumTokensInSessionStorage();
 
