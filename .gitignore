@@ -53,26 +53,6 @@ CodeCoverage/
 TestResult.xml
 nunit-*.xml
 
-Use-Msal-Selenium/build/
-# dependencies
-Use-Msal-Selenium/node_modules/
-Use-Msal-Selenium/.pnp
-Use-Msal-Selenium/.pnp.js
-
-# testing
-Use-Msal-Selenium/coverage
-
-# misc
-Use-Msal-Selenium/.DS_Store
-Use-Msal-Selenium/.env.local
-Use-Msal-Selenium/.env.development.local
-Use-Msal-Selenium/.env.test.local
-Use-Msal-Selenium/.env.production.local
-
-Use-Msal-Selenium/npm-debug.log*
-Use-Msal-Selenium/yarn-debug.log*
-Use-Msal-Selenium/yarn-error.log*
-
 
 # Terraform files
 Msal-Selenium-Node/.azure/*.tfstate
@@ -84,9 +64,9 @@ Msal-Selenium-Node/.azure/.env.local
 
 
 .DS_Store
-TestRunner/appsettings.development.json
+Msal-Selenium-Nuget/TestRunner/appsettings.development.json
 Msal-Selenium-Node/.azure/tfplan
-Selenium/appsettings.development.json
+Msal-Selenium-Nuget/Selenium/appsettings.development.json
 
 
 
