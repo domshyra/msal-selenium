@@ -5,11 +5,11 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Msal-Selenium-Nuget", "Msal-Selenium-Nuget", "{15B72470-18C1-CFDF-5937-D20C0A9429C0}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Msal-Selenium", "Msal-Selenium-Nuget\Msal-Selenium.csproj", "{48540C63-7D05-4196-9247-B676D74FD4BF}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Msal-Selenium", "Msal-Selenium-Nuget\Msal-Selenium\Msal-Selenium.csproj", "{48540C63-7D05-4196-9247-B676D74FD4BF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Selenium", "Selenium\Selenium.csproj", "{66B167F4-0681-4257-9FA5-C23057C91AF2}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Selenium", "Msal-Selenium-Nuget\Selenium\Selenium.csproj", "{66B167F4-0681-4257-9FA5-C23057C91AF2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestRunner", "TestRunner\TestRunner.csproj", "{3AA4CDCB-859A-4F47-AB3C-6F1252F4A482}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestRunner", "Msal-Selenium-Nuget\TestRunner\TestRunner.csproj", "{3AA4CDCB-859A-4F47-AB3C-6F1252F4A482}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

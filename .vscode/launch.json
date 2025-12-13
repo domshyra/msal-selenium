@@ -6,9 +6,9 @@
 			"type": "coreclr",
 			"request": "launch",
 			"preLaunchTask": "build-test-runner",
-			"program": "${workspaceFolder}/TestRunner/bin/Debug/net9.0/TestRunner.dll",
+			"program": "${workspaceFolder}/Msal-Selenium-Nuget/TestRunner/bin/Debug/net9.0/TestRunner.dll",
 			"args": [],
-			"cwd": "${workspaceFolder}/TestRunner",
+			"cwd": "${workspaceFolder}/Msal-Selenium-Nuget/TestRunner",
 			"stopAtEntry": false,
 			"console": "internalConsole",
 			"env": {
