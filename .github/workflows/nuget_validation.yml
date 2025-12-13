@@ -9,7 +9,7 @@ on:
             - main
         paths:
             - Msal-Selenium-Nuget/**
-            - .github/workflows/console_app_validation.yml
+            - .github/workflows/nuget_validation.yml
     workflow_dispatch:
 
 env:
@@ -23,7 +23,7 @@ jobs:
 
         defaults:
             run:
-                working-directory: Msal-Selenium-Nuget
+                working-directory: Msal-Selenium-Nuget/Msal-Selenium
 
         steps:
             - uses: actions/checkout@v2
@@ -41,7 +41,7 @@ jobs:
 
         defaults:
             run:
-                working-directory: TestRunner
+                working-directory: Msal-Selenium-Nuget/TestRunner
 
         steps:
             - uses: actions/checkout@v2
@@ -60,7 +60,7 @@ jobs:
 
         defaults:
             run:
-                working-directory: Selenium
+                working-directory: Msal-Selenium-Nuget/Selenium
 
         steps:
             - uses: actions/checkout@v2
@@ -87,7 +87,7 @@ jobs:
             - build-console-app
         defaults:
             run:
-                working-directory: TestRunner
+                working-directory: Msal-Selenium-Nuget/TestRunner
 
         steps:
             - uses: actions/checkout@v2
@@ -102,7 +102,7 @@ jobs:
               uses: microsoft/variable-substitution@v1
 
               with:
-                  files: 'D:\a\${{env.repo}}\${{env.repo}}\TestRunner\appsettings.json'
+                  files: 'D:\a\${{env.repo}}\${{env.repo}}\Msal-Selenium-Nuget\TestRunner\appsettings.json'
               env:
                   MsalConfig.TenantId: ${{ secrets.AZURE_TENANT_ID }}
                   MsalConfig.ClientId: ${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}
@@ -114,7 +114,7 @@ jobs:
                   
             - name: Run Console App Tests
               run: |
-                  dotnet run --project D:\a\${{env.repo}}\${{env.repo}}\TestRunner\TestRunner.csproj --configuration Release  --environment ASPNETCORE_ENVIRONMENT=Release
+                  dotnet run --project D:\a\${{env.repo}}\${{env.repo}}\Msal-Selenium-Nuget\TestRunner\TestRunner.csproj --configuration Release  --environment ASPNETCORE_ENVIRONMENT=Release
 
 
 #   https://stackoverflow.com/questions/74332455/connection-refused-for-local-server-in-github-actions-workflow
@@ -125,7 +125,7 @@ jobs:
     #         - build-demo-selenium-xunit
     #     defaults:
     #         run:
-    #             working-directory: Selenium
+    #             working-directory: Msal-Selenium-Nuget/Selenium
 
     #     steps:
     #         - uses: actions/checkout@v2
@@ -140,7 +140,7 @@ jobs:
     #           uses: microsoft/variable-substitution@v1
 
     #           with:
-    #               files: 'D:\a\${{env.repo}}\${{env.repo}}\Demo\Selenium\appsettings.json'
+    #               files: 'D:\a\${{env.repo}}\${{env.repo}}\Msal-Selenium-Nuget\Selenium\appsettings.json'
     #           env:
     #               MsalConfig.TenantId: ${{ secrets.AZURE_TENANT_ID }}
     #               MsalConfig.ClientId: ${{ secrets.AZURE_APP_REGISTRATION_CLIENT_ID }}
