@@ -6,9 +6,9 @@
 			"type": "coreclr",
 			"request": "launch",
 			"preLaunchTask": "build-test-runner",
-			"program": "${workspaceFolder}/TestRunner/bin/Debug/net9.0/TestRunner.dll",
+			"program": "${workspaceFolder}/Msal-Selenium-Nuget/TestRunner/bin/Debug/net9.0/TestRunner.dll",
 			"args": [],
-			"cwd": "${workspaceFolder}/TestRunner",
+			"cwd": "${workspaceFolder}/Msal-Selenium-Nuget/TestRunner",
 			"stopAtEntry": false,
 			"console": "internalConsole",
 			"env": {
@@ -21,8 +21,8 @@
 			"name": "demo - web",
 			"url": "https://localhost:3700",
 			"webRoot": "${workspaceFolder}/Msal-Selenium-Node",
-			"preLaunchTask": "start web server - demo",
-			"postDebugTask": "terminate - demo"
+			"preLaunchTask": "start web server",
+			"postDebugTask": "terminate"
 		},
 		{
 			"name": "terraform plan",
