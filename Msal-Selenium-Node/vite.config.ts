@@ -70,6 +70,7 @@ export default defineConfig(({ mode, command }) => {
 					},
 				}
 			: undefined;
+	const alias = mode === "web-npm" ? { "msal-selenium": resolve(__dirname, "dist/msal-selenium.js") } : undefined;
 	return {
 		plugins,
 		define: {
@@ -89,5 +90,6 @@ export default defineConfig(({ mode, command }) => {
 		// 	}
 		// 	return null;
 		// },
+		resolve: { alias },
 	};
 });

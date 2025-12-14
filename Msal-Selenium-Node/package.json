@@ -34,9 +34,10 @@
 	"./dist/*": "./dist/*",
 	"scripts": {
 		"dev": "vite",
-		"build:web": "tsc -b && vite build --mode web",
+		"build:web-local": "tsc -b && vite build --mode web",
+		"build:web-npm": "tsc -b && vite build --mode web-npm",
 		"build:lib": "tsc -b && vite build --mode lib",
-		"build": "npm run build:lib && npm run build:web",
+		"build": "npm run build:lib && npm run build:web-local && npm run build:web-npm",
 		"preview": "vite preview",
 		"test": "vitest",
 		"coverage": "vitest run --coverage",

@@ -1,7 +1,7 @@
 import React from "react";
 import { isLocal } from "@tools/env";
 import useCheckForSeleniumTokensInSessionStorage from "@hooks/useCheckForSeleniumTokensInSessionStore";
-import useMsalSeleniumAuthentication from "@hooks/useMsalSeleniumAuthentication";
+import { useMsalSeleniumAuthentication } from "@main/LocalOrPackageMsalSelenium";
 import useSelectorAuthentication from "@hooks/useSelectorAuthentication";
 import useSelectorMsal from "@hooks/useSelectorMsal";
 

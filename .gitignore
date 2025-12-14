@@ -95,5 +95,4 @@ Msal-Selenium-Node/.env.production.local
 Msal-Selenium-Node/npm-debug.log*
 Msal-Selenium-Node/yarn-debug.log*
 Msal-Selenium-Node/yarn-error.log*
-Msal-Selenium-Node/.env.development
 Msal-Selenium-Node/src/node_modules/*

@@ -65,14 +65,6 @@
 			}
 		},
 		{
-			"label": "terraform apply",
-			"command": "source apply.sh",
-			"type": "shell",
-			"options": {
-				"cwd": "${workspaceFolder}/Msal-Selenium-Node/.azure"
-			}
-		},
-		{
 			"label": "terraform destroy",
 			"command": "source destroy.sh",
 			"type": "shell",
@@ -99,7 +91,6 @@
 			"start web server",
 			"terminate",
 			"terraform plan",
-			"terraform apply",
 			"terraform destroy"
 		]
 	}
