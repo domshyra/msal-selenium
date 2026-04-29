@@ -14,12 +14,12 @@ dayjs.extend(duration);
  * @returns An object containing the current time, time to expire in milliseconds, and the expiration date.
  */
 export function getExpirationTimes(expiresOn: string) {
-	const expiresOnDt = new Date(JSON.parse(expiresOn));
+	const expiresOnDate = new Date(JSON.parse(expiresOn));
 	const currentTime = new Date();
-	const expiresOnDtDayJs = dayjs(expiresOnDt);
+	const expiresOnDtDayJs = dayjs(expiresOnDate);
 	const currentTimeDayJs = dayjs(currentTime);
 	const timeToExpireInMilliseconds = expiresOnDtDayJs.diff(currentTimeDayJs);
-	return { currentTime, timeToExpireInMilliseconds, expiresOnDt };
+	return { currentTime, timeToExpireInMilliseconds, expiresOnDt: expiresOnDate };
 }
 
 //For more formats see: https://day.js.org/docs/en/display/format
